@@ -4,8 +4,9 @@ Usage: python3 build/mi_usage.py > build/mi_usage.json"""
 import asyncio, json, os
 from playwright.async_api import async_playwright
 import shutil
-SRC = '/home/claude/src/motivational'; PROBE = '/home/claude/qa/mi_probe'
-URL = 'http://127.0.0.1:8765/qa/mi_probe/'
+WORK = os.environ.get('PS_WORK', '/home/claude')
+SRC = WORK + '/src/motivational'; PROBE = WORK + '/qa/mi_probe'
+URL = os.environ.get('PS_URL', 'http://127.0.0.1:8765/PsychStudy/').replace('PsychStudy/', 'qa/mi_probe/')
 def make_probe():   # copy of the original with the search index's section loop removed (it reads every block at load)
     if os.path.exists(PROBE): shutil.rmtree(PROBE)
     shutil.copytree(SRC, PROBE, ignore=shutil.ignore_patterns('.git', 'sw.js'))
