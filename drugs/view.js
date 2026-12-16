@@ -394,7 +394,7 @@
     area.querySelectorAll('[data-opt]').forEach(function (b) {
       b.addEventListener('click', function () {
         q.pick = +b.getAttribute('data-opt'); var ok = q.choices[q.pick] === q.right; if (ok) mech.score++;
-        var st = store.get('drugMechStats', { n: 0, right: 0 }); st.n++; if (ok) st.right++; store.set('drugMechStats', st);
+        var st = store.get('drugMechStats', { n: 0, right: 0 }); st.n++; if (ok) st.right++; store.set('drugMechStats', st); if (window.PS_DAILY) window.PS_DAILY.log('q');
         drawMech(); var nx = document.getElementById('mech-next'); if (nx) nx.focus();
       });
     });
@@ -488,7 +488,7 @@
     var sh = area.querySelector('#deck-show'); if (sh) sh.addEventListener('click', function () { deck.shown = true; drawDeck(); var b = area.querySelector('[data-g="3"]'); if (b) b.focus(); });
     area.querySelectorAll('[data-g]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var g = +b.getAttribute('data-g'), all = srs(); all[c.id] = srsNext(all[c.id], g); store.set('drugSRS', all);
+        var g = +b.getAttribute('data-g'), all = srs(); all[c.id] = srsNext(all[c.id], g); store.set('drugSRS', all); if (window.PS_DAILY) window.PS_DAILY.log('c');
         deck.queue.shift(); if (g === 1) deck.queue.splice(Math.min(3, deck.queue.length), 0, c);
         deck.shown = false; deck.done++; drawDeck();
       });

@@ -266,3 +266,29 @@ textarea.share__input{min-height:96px;resize:vertical}
   .x-row__lab{display:none}
   .x-row__un{display:block}
 }
+
+/* Weak topics by tag, drill my 3 weakest (pass 6b) */
+.x-w3__what{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 4px}
+.x-w3__i{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.x-wt__ch{font-weight:600;color:var(--ink-2)}
+.x-wt__nq{font-size:.86rem;align-self:center}
+/* Streak and daily goal (pass 6b) */
+.x-gl__bar{display:block;height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:4px 0 8px}
+.x-gl__bar span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.x-gl__parts{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:4px}
+.x-gl__parts li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.x-gl__parts b{font-variant-numeric:tabular-nums}
+.x-gl__own{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.x-gl__own .share__input{width:6.5em;min-height:40px}
+.x-gcal,.x-gcal__h{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px}
+.x-gcal__h{margin-bottom:6px}
+.x-gcal__h li{text-align:center;font-size:.74rem;color:var(--ink-3);font-weight:600}
+.x-gc{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:.8rem;font-variant-numeric:tabular-nums;border:1px solid var(--rule);background:var(--surface);color:var(--ink-3)}
+.x-gc.is-none{background:var(--surface)}
+.x-gc.is-some{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--ink);border-color:transparent}
+.x-gc.is-met{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.x-gc.is-fut{background:transparent;border-style:dashed;opacity:.45}
+.x-gc.is-today{outline:2px solid var(--ink);outline-offset:1px}
+.x-gcal__key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:.86rem;color:var(--ink-2)}
+.x-gcal__key span{display:inline-flex;align-items:center;gap:6px}
+.x-gcal__key i.x-gc{width:16px;height:16px;aspect-ratio:auto;border-radius:4px}

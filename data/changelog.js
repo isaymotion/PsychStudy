@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '2026-12-17',
+    title: 'Weak topics by tag, drill your 3 weakest, and a streak with a daily goal',
+    items: [
+      { type: 'feature', text: 'Weak topics now looks inside your five weakest chapters and ranks the topics you miss most (the tag each book gives its cards and questions, such as “Ch 5 · Differential”), each with its own drill.', href: '#/weak' },
+      { type: 'feature', text: 'Drill my 3 weakest: one tap for up to 20 untimed questions from your three weakest topics (or whole chapters when a topic has no questions).' },
+      { type: 'feature', text: 'Streak and daily goal: set how many cards and questions you want to do each day; the home page shows today’s progress and your streak, and a five-week calendar shows the days you reached it.', href: '#/goal' },
+      { type: 'update', text: 'Flashcards rated inside the Kaplan, Stahl and Shea sections, DSM-5-TR answers and ratings, MI cards and quiz answers, and Kaplan and Stahl exam answers all count toward the daily goal.' }
+    ]
+  },
+  {
     version: '1.7.0',
     date: '2026-12-17',
     title: 'Board exam by chapter, unseen questions first, score trend, and download all',

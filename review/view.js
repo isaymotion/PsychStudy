@@ -26,6 +26,8 @@
   function hset(k, v) { rset(HUB + k, v); }
   function bget(b, k, d) { return rget(BK[b].prefix + k, d); }
   function bset(b, k, v) { rset(BK[b].prefix + k, v); }
+  /* Streak and daily goal (pass 6b): count a card rated ('c') or a question answered ('q') today; see js/app.js DAILY. */
+  function daily(k) { try { if (window.PS_DAILY) window.PS_DAILY.log(k); } catch (e) {} }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var XREF = /\[\[([a-z]+):([^|\]]+)(?:\|([^\]]+))?\]\]/g;
@@ -140,6 +142,7 @@
   }
   function rate(r, g) {
     var key = cardKey(r);
+    daily('c');
     if (r.b === 'shea') {
       var p = sheaProg(), e = p.cards[key] && typeof p.cards[key] === 'object' ? p.cards[key] : { box: 0, due: 0, reps: 0 };
       var box = g === 1 ? 0 : Math.min(5, e.box + (g === 4 ? 2 : 1));
@@ -404,7 +407,7 @@
       '<p class="dacts"><button type="button" class="btn btn--solid" id="x-ex-go">Start exam</button></p></section>' +
       trendSection() +
       (H.length ? '<h2>Past exams</h2><div class="x-list">' + H.map(function (h) {
-        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : h.kind === 'topic' ? ' · topic: ' + esc(h.topic && h.topic.name || '') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name + (h.part && h.part[b] ? ' ' + h.part[b] : '') : b; }).join(', ') + (h.timed ? ' · timed' : '') + (h.fresh ? ' · ' + h.fresh + ' unseen' : '') + '</span></span></a>';
+        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? (h.focus ? ' · weak-spot drill' : ' · topic drill') : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : h.kind === 'topic' ? ' · topic: ' + esc(h.topic && h.topic.name || '') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name + (h.part && h.part[b] ? ' ' + h.part[b] : '') : b; }).join(', ') + (h.timed ? ' · timed' : '') + (h.fresh ? ' · ' + h.fresh + ' unseen' : '') + '</span></span></a>';
       }).join('') + '</div>' : '') +
       '</div>';
   }
@@ -623,7 +626,7 @@
   }
   function wireExam(box, ex) {
     function upd(fn) { var e = hget('xExam', null); fn(e); hset('xExam', e); drawExam(); }
-    box.querySelectorAll('[data-xa]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { e.items[e.pos].a = +b.getAttribute('data-xa'); }); }); });
+    box.querySelectorAll('[data-xa]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { if (e.items[e.pos].a == null) daily('q'); e.items[e.pos].a = +b.getAttribute('data-xa'); }); }); });
     box.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { e.pos = +b.getAttribute('data-go'); }); }); });
     var p = box.querySelector('#x-prev'), n = box.querySelector('#x-next'), f = box.querySelector('#x-flag'), d = box.querySelector('#x-end');
     if (p) p.addEventListener('click', function () { upd(function (e) { e.pos = Math.max(0, e.pos - 1); }); });
@@ -655,7 +658,7 @@
         }
         return { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
       });
-      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, part: ex.part || null, fresh: ex.fresh || 0, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
+      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, focus: ex.focus || null, part: ex.part || null, fresh: ex.fresh || 0, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
       var H = hget('xExams', []) || []; H.unshift(rec); hset('xExams', H.slice(0, 20));
       var LG = hget('xScoreLog', []) || []; LG.push({ id: rec.id, at: rec.at, s: score, n: items.length, k: rec.kind }); hset('xScoreLog', LG.slice(-100));
       try { localStorage.removeItem(HUB + 'xExam'); } catch (e) {}
@@ -674,7 +677,7 @@
     var weakCh = Object.keys(byC).map(function (k) { return byC[k]; }).filter(function (c) { return c.ok < c.n; }).sort(function (a, b) { return (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n; }).slice(0, 8);
     var qz = h.kind === 'quiz' && h.quiz, tp = h.kind === 'topic' && h.topic;
     return '<div class="wrap page x-page"><p class="crumb"><a href="' + (qz ? '#/quiz/t/' + esc(qz.path) : tp ? '#/topic/' + esc(tp.id) : '#/exam') + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + (qz ? 'Back to the quiz' : tp ? esc(tp.name) : 'Board exam') + '</a></p>' +
-      '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : tp ? '<p class="eyebrow">Topic quiz · ' + esc(tp.name) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
+      '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : tp ? '<p class="eyebrow">Topic quiz · ' + esc(tp.name) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.kind === 'drill' && h.focus ? ' · weak-spot drill: ' + esc(focusLabel(h.focus)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
       '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody>' +
         Object.keys(byB).map(function (b) { return '<tr><th scope="row">' + tagB(b) + '</th><td>' + byB[b].ok + ' of ' + byB[b].n + '</td><td>' + bar(byB[b].ok, byB[b].n) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         (weakCh.length ? '<h2 class="x-h2">Chapters to revisit</h2><ul class="x-chl">' + weakCh.map(function (c) { return '<li>' + tagB(c.b) + ' <a href="' + esc(bookUrl(c.b, BK[c.b].hy, c.ch)) + '">' + esc(chLabel(c.b, c.ch)) + '</a> <span class="muted">' + (c.n - c.ok) + ' of ' + c.n + ' wrong</span></li>'; }).join('') + '</ul>' : '') +
@@ -753,23 +756,29 @@
       bt.addEventListener('click', function () {
         var i = +bt.getAttribute('data-pick'); st.picks[st.step] = i;
         var ok = i === v.steps[st.step].answer; if (!ok) st.wrong = true;
-        if (st.step === v.steps.length - 1) { logMiQuiz(r, !st.wrong); if (st.wrong) { addMistake(r, 'mistakes'); MK.kept++; } else { clearMistake(r); MK.cleared++; } }
+        if (st.step === v.steps.length - 1) { daily('q'); logMiQuiz(r, !st.wrong); if (st.wrong) { addMistake(r, 'mistakes'); MK.kept++; } else { clearMistake(r); MK.cleared++; } }
         drawMk(); var f = box.querySelector('#x-mk-next') || box.querySelector('#x-step'); if (f) f.focus();
       });
     });
     var nx = box.querySelector('#x-mk-next'); if (nx) nx.addEventListener('click', function () { MK.queue.shift(); drawMk(); });
     var ns = box.querySelector('#x-step'); if (ns) ns.addEventListener('click', function () { st.step++; drawMk(); });
     var sh = box.querySelector('#x-show'); if (sh) sh.addEventListener('click', function () { st.shown = true; drawMk(); });
-    box.querySelectorAll('[data-mkg]').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.getAttribute('data-mkg') === '1') { clearMistake(r); MK.cleared++; } else MK.kept++; MK.queue.shift(); drawMk(); }); });
+    box.querySelectorAll('[data-mkg]').forEach(function (bt) { bt.addEventListener('click', function () { daily('c'); if (bt.getAttribute('data-mkg') === '1') { clearMistake(r); MK.cleared++; } else MK.kept++; MK.queue.shift(); drawMk(); }); });
   }
 
   /* ===================== WEAK TOPICS ===================== */
   /* Per chapter of each book, pooled from what the browser already keeps: each book's saved exams (Kaplan pre-tests
      left out), flashcard lapses (each Again is a miss), MI quiz stats, hub exams and drills, and open mistakes. */
   var WEAK_MIN = 5;
-  function weakData() {
-    var T = {};
-    function t(b, ch) { var k = b + '|' + ch; return T[k] || (T[k] = { b: b, ch: ch, n: 0, miss: 0, ex: 0, exMiss: 0, fc: 0, fcMiss: 0, open: 0 }); }
+  /* Tries and misses per question or card (pass 6b), the one source for both the chapter list and the tag list:
+     key b|ch|deck|id -> {ex, exMiss (questions), fc, fcMiss (flashcard reviews; each Again a miss), open (mistakes)}. */
+  function itemStats() {
+    var I = {};
+    function it(b, ch, deck, id) {
+      if (!CH[b] || !CH[b][ch]) return null;
+      var k = b + '|' + ch + '|' + deck + '|' + id;
+      return I[k] || (I[k] = { b: b, ch: ch, deck: deck, id: id, ex: 0, exMiss: 0, fc: 0, fcMiss: 0, open: 0 });
+    }
     function ansOf(b, key) { var p = key.split('/'), A = BK[b].ans && BK[b].ans[p[0]]; if (!A || p[1] !== BK[b].q) return null; var m = new RegExp('(^|,)' + p[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=(\\d+)').exec(A); return m ? +m[2] : null; }
     ORDER.forEach(function (b) {
       if (BK[b].kind === 'companion') (bget(b, 'examHistory', []) || []).forEach(function (ex) {
@@ -777,25 +786,106 @@
         (ex.items || []).forEach(function (x) {
           if (typeof x.a !== 'number' || !x.k) return;
           var an = ansOf(b, x.k); if (an == null) return;
-          var o = t(b, x.k.split('/')[0]); o.ex++; if (x.a !== an) o.exMiss++;
+          var p = x.k.split('/'), o = it(b, p[0], p[1], p[2]); if (!o) return;
+          o.ex++; if (x.a !== an) o.exMiss++;
         });
       });
       var S = b === 'shea' ? {} : srsOf(b);
       Object.keys(S).forEach(function (k) {
-        var r = parseKey(b, k), s = S[k]; if (!r || !CH[b][r.ch] || !s) return;
+        var r = parseKey(b, k), s = S[k]; if (!r || !s) return;
         var n = typeof s.n === 'number' ? s.n : (s.r || 0) + (s.l || 0); if (!n) return;
-        var o = t(b, r.ch); o.fc += n; o.fcMiss += Math.min(s.l || 0, n);
+        var o = it(b, r.ch, r.deck, r.id); if (!o) return;
+        o.fc += n; o.fcMiss += Math.min(s.l || 0, n);
       });
     });
     var Q = bget('mi', 'qstat', {}) || {};
-    Object.keys(Q).forEach(function (k) { var ch = k.split('/')[0]; if (!CH.mi[ch]) return; var o = t('mi', ch); o.ex += Q[k][0] + Q[k][1]; o.exMiss += Q[k][1]; });
-    (hget('xExams', []) || []).forEach(function (h) { (h.items || []).forEach(function (x) { if (x.a == null || x.b === 'mi' || !CH[x.b] || !CH[x.b][x.ch]) return; var o = t(x.b, x.ch); o.ex++; if (!x.ok) o.exMiss++; }); });
-    openMistakes().forEach(function (r) { t(r.b, r.ch).open++; });
+    Object.keys(Q).forEach(function (k) { var p = k.split('/'), o = it('mi', p[0], 'quiz', p[1]); if (!o) return; o.ex += Q[k][0] + Q[k][1]; o.exMiss += Q[k][1]; });
+    (hget('xExams', []) || []).forEach(function (h) { (h.items || []).forEach(function (x) { if (x.a == null || x.b === 'mi') return; var o = it(x.b, x.ch, x.d, x.id); if (!o) return; o.ex++; if (!x.ok) o.exMiss++; }); });
+    openMistakes().forEach(function (r) { var o = it(r.b, r.ch, r.deck, r.id); if (o) o.open++; });
+    return I;
+  }
+  function weakData() {
+    var T = {}, I = itemStats();
+    function t(b, ch) { var k = b + '|' + ch; return T[k] || (T[k] = { b: b, ch: ch, n: 0, miss: 0, ex: 0, exMiss: 0, fc: 0, fcMiss: 0, open: 0 }); }
+    Object.keys(I).forEach(function (k) { var x = I[k], o = t(x.b, x.ch); o.ex += x.ex; o.exMiss += x.exMiss; o.fc += x.fc; o.fcMiss += x.fcMiss; o.open += x.open; });
     var all = Object.keys(T).map(function (k) { var o = T[k]; o.n = o.ex + o.fc; o.miss = o.exMiss + o.fcMiss; return o; });
     var ranked = all.filter(function (o) { return o.n >= WEAK_MIN; }).sort(function (a, b) { return b.miss / b.n - a.miss / a.n || b.n - a.n; });
     var thin = all.filter(function (o) { return o.n < WEAK_MIN && (o.n || o.open); }).sort(function (a, b) { return b.open - a.open || b.miss - a.miss; });
     var byB = {}; all.forEach(function (o) { var v = byB[o.b] || (byB[o.b] = { n: 0, miss: 0 }); v.n += o.n; v.miss += o.miss; });
     return { ranked: ranked, thin: thin, byB: byB };
+  }
+  /* ===== Weak topics by tag (pass 6b) =====
+     The deck files of the TAG_CH weakest chapters are loaded (and only those) to read each item's tag: Kaplan, Stahl
+     and DSM-5-TR cards and questions carry `tag` (DSM mnemonics `short`), MI cards `tag`; MI quiz questions and Shea
+     carry none and count as "General", as in Kaplan's own Weak topics. A tag is a chapter plus that tag, pooled
+     over every deck of the chapter; it needs TAG_MIN tries to rank. Drills draw single-best-answer questions with
+     that tag from the chapter's question deck (buildFocus). */
+  var TAG_MIN = 3, TAG_CH = 5, TAG_SHOW = 10, FOCUS_N = 20, WTAG = null;
+  function chDecks(b, ch) {
+    if (BK[b].kind !== 'companion') return [BK[b].q].concat(Object.keys(BK[b].decks)).filter(function (d, i, a) { return a.indexOf(d) === i; });
+    var f = CH[b][ch][3]; return Object.keys(f).filter(function (d) { return f[d] && f[d][0]; });
+  }
+  function deckArr(b, ch, deck) {
+    var K = BK[b].kind;
+    if (K === 'companion') return ((REG[b].chapters[ch] || {})[deck] || []).map(function (c) { return { id: c.id, c: c }; });
+    if (K === 'mi') { var m = null; REG.mi.list.forEach(function (x) { if (String(x.id) === String(ch)) m = x; }); return m ? (m[deck] || []).map(function (c) { return { id: c.id, c: c }; }) : []; }
+    var sc = sheaCh(ch); if (!sc) return [];
+    return deck === 'glossary' ? (sc.glossary || []).map(function (g) { return { id: g.term, c: g }; }) : (sc.quiz || []).map(function (q, i) { return { id: 'q' + i, c: q }; });
+  }
+  function tagName(c) { return c && (c.tag || c.short) || 'General'; }
+  /* Single-best-answer questions of a chapter: [{id, tag, n (choices)}]. Needs the question deck loaded. */
+  function qPool(b, ch) { return deckArr(b, ch, BK[b].q).map(function (x) { return { id: x.id, tag: tagName(x.c), n: (x.c.choices || x.c.opts || []).length }; }).filter(function (x) { return x.n; }); }
+  function tagRank(chs) {
+    var refs = [];
+    chs.forEach(function (o) { chDecks(o.b, o.ch).forEach(function (d) { refs.push({ b: o.b, ch: o.ch, deck: d }); }); });
+    return ensure(refs).then(function (bad) {
+      var I = itemStats(), T = {}, want = {}, tagOf = {}, qn = {};
+      chs.forEach(function (o) { if (bad.indexOf(o.b) >= 0) return; want[o.b + '|' + o.ch] = 1;
+        chDecks(o.b, o.ch).forEach(function (d) { deckArr(o.b, o.ch, d).forEach(function (x) { tagOf[o.b + '|' + o.ch + '|' + d + '|' + x.id] = tagName(x.c); }); });
+        qPool(o.b, o.ch).forEach(function (q) { var k = o.b + '|' + o.ch + '|' + q.tag; qn[k] = (qn[k] || 0) + 1; });
+      });
+      Object.keys(I).forEach(function (k) {
+        var x = I[k]; if (!want[x.b + '|' + x.ch] || tagOf[k] == null) return;
+        var tg = tagOf[k], tk = x.b + '|' + x.ch + '|' + tg, o = T[tk] || (T[tk] = { b: x.b, ch: x.ch, tag: tg, ex: 0, exMiss: 0, fc: 0, fcMiss: 0, open: 0 });
+        o.ex += x.ex; o.exMiss += x.exMiss; o.fc += x.fc; o.fcMiss += x.fcMiss; o.open += x.open;
+      });
+      var all = Object.keys(T).map(function (k) { var o = T[k]; o.n = o.ex + o.fc; o.miss = o.exMiss + o.fcMiss; o.q = qn[k] || 0; return o; });
+      return { ranked: all.filter(function (o) { return o.n >= TAG_MIN && o.miss; }).sort(function (a, b) { return b.miss / b.n - a.miss / a.n || b.n - a.n; }), bad: bad, chs: chs.length };
+    });
+  }
+  /* The three weakest things to drill: tags with questions first, then whole chapters (tag null) to make up three. */
+  function weakest3(W, TR) {
+    var out = [], have = {};
+    (TR ? TR.ranked : []).forEach(function (o) { if (out.length < 3 && o.q) { out.push({ b: o.b, ch: o.ch, tag: o.tag }); have[o.b + '|' + o.ch] = 1; } });
+    W.ranked.forEach(function (o) { if (out.length < 3 && !have[o.b + '|' + o.ch] && qCount(o.b, o.ch)) { out.push({ b: o.b, ch: o.ch, tag: null }); have[o.b + '|' + o.ch] = 1; } });
+    return out;
+  }
+  function focusLabel(F) { return F.map(function (g) { return BK[g.b].name + ' Ch ' + CH[g.b][g.ch][1] + (g.tag ? ' · ' + g.tag.replace(/\*+/g, '') : ''); }).join('; '); }
+  /* A drill over groups {b, ch, tag|null}: n questions shared between the groups, each from questions with its tag
+     (any question of the chapter for tag null); short groups are filled from their chapters. Untimed. */
+  function buildFocus(groups, n) {
+    return ensure(groups.map(function (g) { return { b: g.b, ch: g.ch, deck: BK[g.b].q }; })).then(function () {
+      var used = {}, picks = [];
+      function add(g, q) { var k = g.b + '|' + g.ch + '|' + q.id; if (used[k]) return false; used[k] = 1; picks.push({ b: g.b, ch: g.ch, q: q }); return true; }
+      /* 1: each group's tagged questions up to its share; 2: top each group up to its share from its chapter;
+         3: anything still short from any group's chapter. */
+      var share = groups.map(function (g, i) { return Math.floor(n / groups.length) + (i < n % groups.length ? 1 : 0); }), got = groups.map(function () { return 0; });
+      groups.forEach(function (g, i) { shuffle(qPool(g.b, g.ch).filter(function (q) { return !g.tag || q.tag === g.tag; })).forEach(function (q) { if (got[i] < share[i] && add(g, q)) got[i]++; }); });
+      groups.forEach(function (g, i) { shuffle(qPool(g.b, g.ch)).forEach(function (q) { if (got[i] < share[i] && add(g, q)) got[i]++; }); });
+      groups.forEach(function (g) { shuffle(qPool(g.b, g.ch)).forEach(function (q) { if (picks.length < n) add(g, q); }); });
+      var items = shuffle(picks).map(function (p) { return { b: p.b, ch: p.ch, d: BK[p.b].q, id: p.q.id, o: shuffle(Array.apply(null, Array(p.q.n)).map(function (_, i) { return i; })), a: null, f: false }; });
+      var books = ORDER.filter(function (b) { return groups.some(function (g) { return g.b === b; }); });
+      return { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: false, limit: 0, used: 0, kind: 'drill', scope: null, focus: groups, topic: null, fresh: 0, pos: 0, items: items };
+    });
+  }
+  function startDrill(btn, make) {
+    var cur = hget('xExam', null);
+    if (cur && !cur.done && !window.confirm('You have an exam in progress. Start this drill and drop it?')) return;
+    var lab = btn.textContent; btn.disabled = true; btn.textContent = 'Loading…';
+    make().then(function (ex) {
+      if (!ex || !ex.items.length) { btn.disabled = false; btn.textContent = 'Could not load (offline?)'; setTimeout(function () { btn.textContent = lab; }, 2500); return; }
+      hset('xExam', ex); location.hash = '#/exam/go';
+    });
   }
   function weakHome(arg) {
     var W = weakData(), showAll = arg === 'all', list = showAll ? W.ranked : W.ranked.slice(0, 15);
@@ -811,26 +901,69 @@
     }
     var bks = Object.keys(W.byB).filter(function (b) { return W.byB[b].n; });
     return '<div class="wrap page x-page">' + crumb() +
-      '<header class="page__head"><h1>Weak topics</h1><p>Your weakest chapters across the books, worked out from what this browser already keeps: answers in each book’s exams and in PsychStudy exams, flashcard ratings (each Again is a miss), MI quiz answers, and open mistakes. A chapter needs ' + WEAK_MIN + ' tries to be ranked.</p></header>' +
-      (bks.length ? '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead><tbody>' + bks.map(function (b) { var v = W.byB[b]; return '<tr><th scope="row">' + tagB(b) + '</th><td>' + (v.n - v.miss) + ' of ' + v.n + '</td><td>' + bar(v.n - v.miss, v.n) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        '<p class="note">Topic-level detail (by card tag) is in each book’s own Weak topics page.</p></section>' : '') +
+      '<header class="page__head"><h1>Weak topics</h1><p>Your weakest chapters across the books, and the topics inside them, worked out from what this browser already keeps: answers in each book’s exams and in PsychStudy exams, flashcard ratings (each Again is a miss), MI quiz answers, and open mistakes. A chapter needs ' + WEAK_MIN + ' tries to be ranked, a topic ' + TAG_MIN + '.</p></header>' +
+      (W.ranked.length ? '<section class="card x-w3"><h2 class="x-h2">Drill my 3 weakest</h2><p class="x-w3__what" id="x-w3-what">Finding your three weakest topics…</p>' +
+        '<p class="dacts"><button type="button" class="btn btn--solid" id="x-w3-go">Drill my 3 weakest</button></p><p class="note">Up to ' + FOCUS_N + ' questions, untimed, shared between the three. Wrong answers go to each book’s Mistakes.</p></section>' : '') +
+      (bks.length ? '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead><tbody>' + bks.map(function (b) { var v = W.byB[b]; return '<tr><th scope="row">' + tagB(b) + '</th><td>' + (v.n - v.miss) + ' of ' + v.n + '</td><td>' + bar(v.n - v.miss, v.n) + '</td></tr>'; }).join('') + '</tbody></table></div></section>' : '') +
+      (W.ranked.length ? '<h2>Weakest topics in your ' + plural(Math.min(TAG_CH, W.ranked.length), 'weakest chapter') + '</h2><div id="x-wtags" aria-live="polite"><p class="muted">Loading the chapters’ cards and questions…</p></div>' : '') +
       (list.length ? '<h2>Weakest chapters</h2><ol class="x-wkl">' + list.map(item).join('') + '</ol>' + (!showAll && W.ranked.length > list.length ? '<p><a class="btn" href="#/weak/all">Show all ' + W.ranked.length + '</a></p>' : '')
         : '<div class="empty"><h2>Not enough answers yet</h2><p>Take a board exam or do a few days of review, and your weakest chapters will show here.</p><p class="dacts"><a class="btn btn--solid" href="#/exam">Take a board exam</a><a class="btn" href="#/review">Daily review</a></p></div>') +
       (W.thin.length ? '<h2>Too few answers to rank yet</h2><ul class="x-chl">' + W.thin.slice(0, 20).map(function (o) { return '<li>' + tagB(o.b) + ' ' + esc(chLabel(o.b, o.ch)) + ' <span class="muted">' + (o.n ? 'missed ' + o.miss + ' of ' + o.n : '') + (o.open ? (o.n ? ', ' : '') + plural(o.open, 'open mistake') : '') + '</span></li>'; }).join('') + '</ul>' : '') +
       '</div>';
   }
-  function afterWeak() {
-    document.querySelectorAll('[data-drill]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var p = b.getAttribute('data-drill').split('|');
-        var cur = hget('xExam', null);
-        if (cur && !cur.done && !window.confirm('You have an exam in progress. Start this drill and drop it?')) return;
-        b.disabled = true; b.textContent = 'Loading…';
-        buildExam({ books: [p[0]], n: Math.min(10, qCount(p[0], p[1])), timed: false, scope: { b: p[0], ch: p[1] } }).then(function (ex) {
-          if (!ex.items.length) { b.textContent = 'Could not load (offline?)'; return; }
-          hset('xExam', ex); location.hash = '#/exam/go';
+  function tagItem(o) {
+    var src = [];
+    if (o.ex) src.push('Questions: ' + (o.ex - o.exMiss) + ' of ' + o.ex + ' right');
+    if (o.fc) src.push('Flashcards: Again ' + o.fcMiss + ' of ' + plural(o.fc, 'review'));
+    if (o.open) src.push(plural(o.open, 'open mistake'));
+    return '<li class="card x-wk x-wt"><div class="x-wk__top"><h3>' + tagB(o.b) + ' <span class="x-wt__ch">Ch ' + esc(CH[o.b][o.ch][1]) + '</span> ' + md(o.tag) + '</h3><span class="x-wk__m">Missed ' + o.miss + ' of ' + plural(o.n, 'try', 'tries') + '</span></div>' + bar(o.n - o.miss, o.n) +
+      '<p class="muted x-wk__s">' + esc(chLabel(o.b, o.ch)) + ' · ' + src.join(' · ') + '</p><p class="dacts">' +
+      (o.q ? '<button type="button" class="btn btn--small btn--solid" data-tdrill="' + esc(o.b + '|' + o.ch + '|' + o.tag) + '">Drill ' + plural(Math.min(10, o.q), 'question') + '</button>' : '<span class="muted x-wt__nq">No questions carry this tag; it comes from flashcards.</span>') +
+      '<a class="btn btn--small" href="' + esc(bookUrl(o.b, BK[o.b].hy, o.ch)) + '">High yield</a></p></li>';
+  }
+  function afterWeak(a) {
+    function wire(root) {
+      root.querySelectorAll('[data-drill]').forEach(function (b) {
+        if (b._w) return; b._w = 1;
+        b.addEventListener('click', function () {
+          var p = b.getAttribute('data-drill').split('|');
+          startDrill(b, function () { return buildExam({ books: [p[0]], n: Math.min(10, qCount(p[0], p[1])), timed: false, scope: { b: p[0], ch: p[1] } }); });
         });
       });
+      root.querySelectorAll('[data-tdrill]').forEach(function (b) {
+        if (b._w) return; b._w = 1;
+        b.addEventListener('click', function () {
+          var s = b.getAttribute('data-tdrill'), i = s.indexOf('|'), j = s.indexOf('|', i + 1), g = { b: s.slice(0, i), ch: s.slice(i + 1, j), tag: s.slice(j + 1) };
+          var n = 0; (WTAG && WTAG.ranked || []).forEach(function (o) { if (o.b === g.b && o.ch === g.ch && o.tag === g.tag) n = o.q; });
+          startDrill(b, function () { return buildFocus([g], Math.min(10, n || 10)); });
+        });
+      });
+    }
+    wire(document);
+    var W = weakData(), box = document.getElementById('x-wtags'), what = document.getElementById('x-w3-what'), go = document.getElementById('x-w3-go');
+    if (!W.ranked.length) return;
+    var chs = W.ranked.slice(0, TAG_CH), P = tagRank(chs).then(function (TR) { WTAG = TR; return TR; }, function () { return null; });
+    var showAll = false;
+    function drawTags(TR) {
+      var bx = document.getElementById('x-wtags'); if (!bx) return;
+      if (!TR) { bx.innerHTML = '<p class="muted">The chapters could not be loaded. You may be offline: download the books on the <a href="#/books/offline">Books page</a>.</p>'; return; }
+      var L = TR.ranked, shown = showAll ? L : L.slice(0, TAG_SHOW);
+      bx.innerHTML = (TR.bad.length ? '<p class="callout x-warn">Could not load ' + TR.bad.map(function (b) { return BK[b].name; }).join(', ') + ' (offline?); its chapters are left out.</p>' : '') +
+        (L.length ? '<ol class="x-wkl">' + shown.map(tagItem).join('') + '</ol>' + (!showAll && L.length > shown.length ? '<p><button type="button" class="btn" id="x-wt-all">Show all ' + L.length + '</button></p>' : '')
+          : '<p class="muted">No topic in these chapters has ' + TAG_MIN + ' tries with a miss yet. Keep answering and the topics you miss will show here.</p>') +
+        '<p class="note">A topic is a chapter plus the tag the book gives each card or question (MI quiz and Shea questions have no tags and count as “General”). Only the ' + plural(TR.chs, 'weakest chapter') + ' are looked into, so the page stays quick.</p>';
+      wire(bx);
+      var al = document.getElementById('x-wt-all'); if (al) al.addEventListener('click', function () { showAll = true; drawTags(TR); });
+    }
+    P.then(function (TR) {
+      drawTags(TR);
+      var w = document.getElementById('x-w3-what'); if (!w) return;
+      var F = weakest3(W, TR);
+      w.innerHTML = F.length ? F.map(function (g) { return '<span class="x-w3__i">' + tagB(g.b) + ' Ch ' + esc(CH[g.b][g.ch][1]) + ' · ' + (g.tag ? md(g.tag) : esc(CH[g.b][g.ch][2]) + ' <span class="muted">(whole chapter)</span>') + '</span>'; }).join('') : 'None of your weakest chapters has questions to drill.';
+      var g2 = document.getElementById('x-w3-go'); if (g2 && !F.length) g2.disabled = true;
+    });
+    if (go) go.addEventListener('click', function () {
+      startDrill(go, function () { return P.then(function (TR) { var F = weakest3(W, TR); return F.length ? buildFocus(F, FOCUS_N) : null; }); });
     });
   }
 
@@ -1491,7 +1624,7 @@
     var sh = area.querySelector('#tt-show'); if (sh) sh.addEventListener('click', function () { TEACH.shown = true; drawTeach(); var f = area.querySelector('[data-tg="3"]'); if (f) f.scrollIntoView({ block: 'nearest' }); });
     area.querySelectorAll('[data-tg]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var g = +b.getAttribute('data-tg'), St = teachStore(); St[p.key] = srsNext(St[p.key], g); hset('xTeach', St);
+        var g = +b.getAttribute('data-tg'), St = teachStore(); St[p.key] = srsNext(St[p.key], g); hset('xTeach', St); daily('c');
         TEACH.queue.shift(); TEACH.done++; TEACH.shown = false; TEACH.draft = '';
         if (g === 1) TEACH.queue.splice(Math.min(2, TEACH.queue.length), 0, p);
         drawTeach(); var top = document.getElementById('tt-area'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView();
@@ -1639,11 +1772,51 @@
     document.title = 'Board countdown and plan — PsychStudy';
   }
 
+  /* ===================== STREAK AND DAILY GOAL (pass 6b) ===================== */
+  /* #/goal. The counting lives in js/app.js (window.PS_DAILY) so the home strip needs no module load. */
+  var SRCNAME = { ps: 'PsychStudy screens (review, exams, quizzes, drills, Drugs)', kaplan: 'Kaplan', stahl: 'Stahl', dsm: 'DSM-5-TR', shea: 'Shea', mi: 'Motivational Interviewing' };
+  function goalHtml() {
+    var DL = window.PS_DAILY; if (!DL) return '<div class="wrap page x-page">' + crumb() + '<p>Not available.</p></div>';
+    var S = DL.stats(), p = Math.min(100, Math.round(S.today / S.goal * 100)), t = S.day;
+    var parts = DL.SRC.filter(function (k) { return S.parts[k]; });
+    var start = mondayOf(t) - 28, cells = '';
+    for (var d = start; d < start + 35; d++) {
+      var n = DL.sum(S.days[d]), fut = d > t, cls = fut ? 'is-fut' : n >= S.goal ? 'is-met' : n ? 'is-some' : 'is-none';
+      cells += '<li class="x-gc ' + cls + (d === t ? ' is-today' : '') + '"' + (fut ? ' aria-hidden="true"' : ' aria-label="' + esc(fmtDay(d, true)) + ': ' + n + (n >= S.goal ? ', goal reached' : '') + '"') + '><span>' + new Date(d * 864e5).getUTCDate() + '</span></li>';
+    }
+    return '<div class="wrap page x-page x-goal">' + crumb() +
+      '<header class="page__head"><h1>Streak and daily goal</h1><p>Every flashcard you rate and every question you answer counts toward today, in PsychStudy and inside the books. Reach your goal on consecutive days to build a streak.</p></header>' +
+      '<div class="x-bcount"><div><strong>' + S.today + '/' + S.goal + '</strong><span>today' + (S.met ? ': goal reached' : '') + '</span></div>' +
+        '<div><strong>' + S.streak + '</strong><span>' + (S.streak === 1 ? 'day' : 'days') + ' in a row' + (S.streak && !S.met ? '; reach today’s goal to keep it' : '') + '</span></div>' +
+        '<div><strong>' + S.best + '</strong><span>best streak</span></div></div>' +
+      '<section class="card"><h2 class="x-h2">Today</h2><span class="x-gl__bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + S.goal + '" aria-valuenow="' + Math.min(S.today, S.goal) + '" aria-label="Today’s goal"><span style="width:' + p + '%"></span></span>' +
+        '<p class="muted">' + (S.met ? 'Goal reached. Anything more is a bonus.' : (S.goal - S.today) + ' more to reach your goal of ' + S.goal + '.') + '</p>' +
+        (parts.length ? '<ul class="x-gl__parts">' + parts.map(function (k) { return '<li><span>' + esc(SRCNAME[k]) + '</span><b>' + S.parts[k] + '</b></li>'; }).join('') + '</ul>' : '') +
+        '<p class="dacts"><a class="btn btn--solid" href="#/review">Daily review</a><a class="btn" href="#/exam">Board exam</a><a class="btn" href="#/mistakes">Mistakes</a></p></section>' +
+      '<section class="card"><h2 class="x-h2">Your daily goal</h2><p class="muted">Cards rated plus questions answered per day.' + (S.set ? '' : ' It starts at 20; choose what fits your rotation.') + '</p>' +
+        '<fieldset class="setting"><legend class="sr-only">Daily goal</legend><div class="seg">' + DL.GOALS.map(function (g) { return '<label><input type="radio" name="xgoal" value="' + g + '"' + (g === S.goal ? ' checked' : '') + '><span>' + g + '</span></label>'; }).join('') + '</div></fieldset>' +
+        '<p class="x-gl__own"><label for="x-goal-n">Or your own number</label> <input id="x-goal-n" class="share__input" type="number" min="1" max="500" inputmode="numeric" value="' + (DL.GOALS.indexOf(S.goal) < 0 ? S.goal : '') + '"> <button type="button" class="btn btn--small" id="x-goal-set">Set</button></p>' +
+        '<p class="note">Changing the goal also re-scores past days, so your streak follows the new goal.</p></section>' +
+      '<section class="card"><h2 class="x-h2">Last five weeks</h2><ol class="x-gcal__h" aria-hidden="true">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ol>' +
+        '<ol class="x-gcal">' + cells + '</ol>' +
+        '<p class="x-gcal__key"><span><i class="x-gc is-met"></i>Goal reached</span><span><i class="x-gc is-some"></i>Some study</span><span><i class="x-gc is-none"></i>None</span></p></section>' +
+      '<p class="note">What counts: ratings and answers in PsychStudy’s own screens; flashcards rated inside the Kaplan, Stahl and Shea sections; Kaplan and Stahl exam and quiz answers; every DSM-5-TR answer and rating; MI flashcards and quiz answers. Shea quiz answers inside Shea are not dated by the book, so they do not count. Everything stays on this device.</p></div>';
+  }
+  function goalAfter(rerender) {
+    var DL = window.PS_DAILY; if (!DL) return;
+    document.querySelectorAll('input[name="xgoal"]').forEach(function (c) { c.addEventListener('change', function () { DL.setGoal(+c.value); rerender(); }); });
+    var b = document.getElementById('x-goal-set'), n = document.getElementById('x-goal-n');
+    function set() { var v = +n.value; if (v >= 1 && v <= 500) { DL.setGoal(v); rerender(); } else n.focus(); }
+    if (b) b.addEventListener('click', set);
+    if (n) n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); set(); } });
+  }
+
   /* ===================== hub entry points ===================== */
-  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan' };
+  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal' };
   window.PSX_VIEW = {
     html: function (key, a) {
       if (key === 'quiz') return quizHtml(a);
+      if (key === 'goal') return goalHtml();
       if (key === 'topic') return topicHtml(a);
       if (key === 'board') return a[0] === 'setup' ? boardSetup(bPrefs(), false) : boardHome();
       if (key === 'review') return reviewHome();
@@ -1658,11 +1831,12 @@
       if (key === 'quiz') { REV = null; quizAfter(a); return; }
       if (key === 'topic') { topicAfter(a); return; }
       if (key === 'board') { afterBoard(a, rerender); return; }
+      if (key === 'goal') { REV = null; goalAfter(rerender); return; }
       if (key !== 'review' || (REV && REV.topic)) REV = null;
       if (key === 'review') afterReview(rerender);
       else if (key === 'exam') { if (a[0] === 'go') afterExamGo(rerender); else if (a[0] === 'r') afterExamResult(a[1]); else afterExamSetup(rerender); }
       else if (key === 'mistakes') { if (a[0] === 'go') afterMistakesGo(a[1] || 'all'); }
-      else afterWeak();
+      else afterWeak(a);
     }
   };
 })();

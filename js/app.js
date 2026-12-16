@@ -120,6 +120,7 @@
     { label: 'Board exam', href: '#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Mistakes', href: '#/mistakes', icon: 'info', group: 'Exam prep', tile: false },
     { label: 'Weak topics', href: '#/weak', icon: 'star', group: 'Exam prep', tile: false },
+    { label: 'Streak and daily goal', href: '#/goal', icon: 'calendar', group: 'Exam prep', tile: false },
     { label: 'Topic mode', href: '#/topic', icon: 'book', group: 'Exam prep', tile: false },
     { label: 'Board countdown and plan', href: '#/board', icon: 'calendar', group: 'Exam prep', tile: false },
     { label: 'Monthly quiz builder', href: '#/quiz', icon: 'list', group: 'Exam prep', tile: false },
@@ -145,7 +146,7 @@
   (window.PS_TOPICS || []).forEach(function (x) { SEARCH_INDEX.push({ title: x.name, text: 'topic ' + x.name + ' ' + (x.also || ''), href: '#/topic/' + x.id, kind: 'Topic' }); });
   [['Topic mode', 'topic mode one disorder across all books overview teach it back', '#/topic'], ['Board countdown and plan', 'board exam countdown study plan schedule weeks Philippine boards', '#/board'], ['Monthly quiz builder', 'monthly quiz builder make a quiz share link QR code print answer key projector team round Kaplan Stahl DSM', '#/quiz'],
    ['Board exam', 'board exam timed mixed questions all books', '#/exam'], ['Daily review', 'daily review due flashcards all books', '#/review'],
-   ['Mistakes', 'mistakes redo wrong answers', '#/mistakes'], ['Weak topics', 'weak topics weakest chapters drill', '#/weak']].forEach(function (x) {
+   ['Mistakes', 'mistakes redo wrong answers', '#/mistakes'], ['Weak topics', 'weak topics weakest chapters tags drill my 3 weakest', '#/weak'], ['Streak and daily goal', 'streak daily goal cards questions per day', '#/goal']].forEach(function (x) {
     SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Exam prep' });
   });
   function shellIndex() {
@@ -700,12 +701,71 @@
     mk += Object.keys(store.get('xMistakes', {}) || {}).length;
     return { due: due, mk: mk, exam: store.get('xExam', null) };
   }
+  /* ===== Streak and daily goal (pass 6b) =====
+     A day's count is cards rated plus questions answered, gathered from:
+       p:v1:xDaily {day: {c, q, bk: {kaplan, stahl, shea}}}
+                              c, q: PsychStudy's own screens (Daily review, Board exam, quizzes, drills, Topic mode,
+                              Mistakes, Drugs); bk: flashcards rated inside the Kaplan, Stahl and Shea sections,
+                              counted by js/ps-bridge.js because those books keep no dates for their reviews
+       ks:v1: / sp:v1:examHistory   questions answered in Kaplan and Stahl exams and quizzes (day of the exam)
+       dsm:v1:activity {day: n}     every DSM-5-TR answer and card rating (the book's own log)
+       mt:v1:days {day: {c, q}}     MI flashcards and quiz answers (the book's own log)
+     Shea quiz answers inside Shea are not dated, so they are not counted. day = local day number, as in every book.
+     Goal: p:v1:xGoal (default 20). A day counts toward the streak when it reaches the goal; today joins the streak
+     once it does. */
+  var DAILY = (function () {
+    var GOALS = [10, 20, 30, 50, 100], SRC = ['ps', 'kaplan', 'stahl', 'dsm', 'shea', 'mi'];
+    function dayNo(t) { var d = t ? new Date(t) : new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+    function log(kind, n) {
+      var D = store.get('xDaily', {}) || {}, d = dayNo(), e = D[d] || (D[d] = { c: 0, q: 0 });
+      e[kind === 'q' ? 'q' : 'c'] = (e[kind === 'q' ? 'q' : 'c'] || 0) + (n || 1);
+      var ks = Object.keys(D).map(Number).sort(function (a, b) { return a - b; });
+      while (ks.length > 400) delete D[ks.shift()];
+      store.set('xDaily', D);
+    }
+    function exams(pre, add, src) {
+      (rawJSON(pre + 'examHistory') || []).forEach(function (ex) {
+        if (!ex || !ex.at) return;
+        var n = (ex.items || []).filter(function (x) { return x && x.a != null; }).length;
+        if (n) add(dayNo(ex.at), src, n);
+      });
+    }
+    function days() {
+      var out = {};
+      function add(d, src, n) { n = +n || 0; if (n <= 0) return; var e = out[d] || (out[d] = {}); e[src] = (e[src] || 0) + n; }
+      var X = store.get('xDaily', {}) || {};
+      Object.keys(X).forEach(function (d) { var e = X[d] || {}, bk = e.bk || {}; add(d, 'ps', (e.c || 0) + (e.q || 0)); Object.keys(bk).forEach(function (b) { add(d, b, bk[b]); }); });
+      exams('ks:v1:', add, 'kaplan'); exams('sp:v1:', add, 'stahl');
+      var A = rawJSON('dsm:v1:activity') || {}; Object.keys(A).forEach(function (d) { add(d, 'dsm', A[d]); });
+      var M = rawJSON('mt:v1:days') || {}; Object.keys(M).forEach(function (d) { var e = M[d] || {}; add(d, 'mi', (e.c || 0) + (e.q || 0)); });
+      return out;
+    }
+    function sum(e) { var s = 0; if (e) Object.keys(e).forEach(function (k) { s += e[k]; }); return s; }
+    function goal() { var g = store.get('xGoal', null); return typeof g === 'number' && g > 0 ? Math.round(g) : 20; }
+    function stats() {
+      var D = days(), t = dayNo(), g = goal(), T = sum(D[t]), n = 0, d = T >= g ? t : t - 1;
+      while (sum(D[d]) >= g) { n++; d--; }
+      var best = 0, run = 0, prev = null;
+      Object.keys(D).map(Number).filter(function (k) { return sum(D[k]) >= g; }).sort(function (a, b) { return a - b; }).forEach(function (k) { run = prev !== null && k === prev + 1 ? run + 1 : 1; if (run > best) best = run; prev = k; });
+      return { day: t, today: T, goal: g, set: store.get('xGoal', null) != null, parts: D[t] || {}, streak: n, best: best, met: T >= g, days: D };
+    }
+    return { log: log, stats: stats, sum: sum, dayNo: dayNo, goal: goal, setGoal: function (g) { store.set('xGoal', Math.max(1, Math.min(500, Math.round(g)))); }, GOALS: GOALS, SRC: SRC };
+  })();
+  window.PS_DAILY = DAILY;
+  function goalStrip() {
+    var S = DAILY.stats(), p = Math.min(100, Math.round(S.today / S.goal * 100));
+    var sub = S.streak ? S.streak + '-day streak' + (S.met ? '' : ' · reach today’s goal to keep it') : S.best ? 'Best streak ' + S.best + ' day' + (S.best === 1 ? '' : 's') + ' · start a new one today' : 'Cards rated and questions answered, in every book';
+    return '<a class="goal" href="#/goal" aria-label="Daily goal: ' + S.today + ' of ' + S.goal + ' today. ' + esc(sub) + '">' +
+      '<span class="goal__n"><b>' + S.today + '</b><small>of ' + S.goal + '</small></span>' +
+      '<span class="goal__body"><span class="goal__t">' + (S.met ? 'Daily goal reached' : 'Today’s goal') + '</span><span class="goal__bar" aria-hidden="true"><span style="width:' + p + '%"></span></span><span class="goal__m">' + esc(sub) + '</span></span>' +
+      icon('chevron', 'goal__go') + '</a>';
+  }
   /* Exam-prep tiles. */
   var PREP = [
     { t: 'Daily review', m: function (c) { return c.due ? c.due + ' card' + (c.due === 1 ? '' : 's') + ' due across your books' : 'Due cards from all five books'; }, href: '#/review', ico: 'calendar' },
     { t: 'Board exam', m: function (c) { return c.exam ? 'Exam in progress · tap to resume' : 'Timed, mixed from Kaplan, Stahl, DSM-5-TR, MI and Shea'; }, href: function (c) { return c.exam ? '#/exam/go' : '#/exam'; }, ico: 'list' },
     { t: 'Mistakes', m: function (c) { return c.mk ? c.mk + ' question' + (c.mk === 1 ? '' : 's') + ' to redo' : 'Questions you miss in any book'; }, href: '#/mistakes', ico: 'info' },
-    { t: 'Weak topics', m: 'Your weakest chapters across the books', href: '#/weak', ico: 'star' },
+    { t: 'Weak topics', m: 'Your weakest chapters and topics, and a drill of your 3 weakest', href: '#/weak', ico: 'star' },
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
     { t: 'Monthly quiz builder', m: function () { var n = (store.get('xQuizzes', []) || []).length; return n ? n + ' saved quiz' + (n === 1 ? '' : 'zes') + ' · share by link, QR or print' : 'Kaplan, Stahl and DSM-5-TR · share by link, QR or print'; }, href: '#/quiz', ico: 'list' },
@@ -726,6 +786,7 @@
       '<div class="home2__head"><p class="home2__eyebrow">Board, monthly quiz and Quiz Bee prep</p><h1 class="home2__h">Kaplan, Stahl, DSM-5-TR, Shea and MI: every review tool in one place</h1></div>' +
       '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + esc(t('search.placeholder')) + '</span></button>' +
       (resume ? '<a class="resume" href="' + esc(resume.href) + '"><span class="resume__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="resume__body"><span class="resume__k">' + esc(t('home.resume')) + '</span><span class="resume__t">' + esc(resume.title) + '</span><span class="resume__m">' + esc(resume.meta) + '</span></span>' + icon('chevron', 'resume__go') + '</a>' : '') +
+      goalStrip() +
       '<h2 class="home2__sec">Books</h2><div class="bks">' + BOOKS.map(function (b) {
         var ready = b.status === 'ready';
         return '<a class="bk' + (ready ? '' : ' bk--soon') + '" href="' + esc(ready ? b.href : '#/books/' + b.id) + '">' + dot(b) +
@@ -776,8 +837,8 @@
     xLoad.catch(function () { xLoad = null; });
     return xLoad;
   }
-  ['review', 'exam', 'mistakes', 'weak', 'quiz', 'topic', 'board'].forEach(function (key) {
-    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan' }[key];
+  ['review', 'exam', 'mistakes', 'weak', 'quiz', 'topic', 'board', 'goal'].forEach(function (key) {
+    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal' }[key];
     VIEWS[key] = function () {
       var a = [].slice.call(arguments);
       if (window.PSX_VIEW) return window.PSX_VIEW.html(key, a);
