@@ -14,10 +14,17 @@ window.BOOKS = [
     ]
   },
   {
-    id: 'stahl', href: 'stahl/', status: 'soon', pass: 2, dot: '#2F8F6B',
+    id: 'stahl', href: 'stahl/', status: 'ready', dot: '#2F8F6B',
     name: 'Stahl', short: 'Stahl', source: 'Essential Psychopharmacology, 5th ed.',
-    stat: '13 chapters · coming in pass 2',
-    tools: [['High yield'], ['Drug, mechanism, clinical, vignette and case decks'], ['Drugs'], ['Targets'], ['Neurotransmitters'], ['Circuits'], ['Diagrams'], ['Monitoring'], ['Mechanism grid'], ['Reasoning drills'], ['Warm-up'], ['Cheat sheets'], ['Glossary'], ['Exam'], ['Teaching mode']]
+    stat: '13 chapters · 2,000 cards and questions',
+    counts: [['13', 'chapters'], ['1,102', 'high-yield points'], ['1,194', 'flashcards'], ['608', 'board questions'], ['170', 'two-step vignettes'], ['183', 'drugs'], ['105', 'receptors and targets'], ['62', 'chapter cases']],
+    tools: [
+      ['High yield', '#/c/ch01/high-yield'], ['Cases & updates', '#/c/ch01/guide'], ['Daily review', '#/review'], ['Board exam', '#/exam'],
+      ['Warm-up', '#/warmup'], ['Mistakes', '#/mistakes'], ['Topics and weak spots', '#/topics'], ['Reasoning', '#/reason'],
+      ['Drugs', '#/drugs'], ['Receptors & targets', '#/targets'], ['Neurotransmitters', '#/nt'], ['Circuits', '#/circuits'],
+      ['Diagrams', '#/diagrams'], ['Monitoring', '#/monitoring'], ['Cheat sheets', '#/cheat'], ['Glossary', '#/glossary'],
+      ['Diagnostic helpers', '#/helpers'], ['All high-yield (PDF)', '#/print-all'], ['Post-publication updates', '#/updates'], ['Teaching mode', '#/teach'], ['Chapters', '#/chapters']
+    ]
   },
   {
     id: 'dsm', href: 'dsm/', status: 'soon', pass: 3, dot: '#A33A55',
@@ -36,5 +43,17 @@ window.BOOKS = [
     name: 'Motivational Interviewing', short: 'MI', source: 'SAMHSA TIP 35 (2019)',
     stat: '8 chapters · coming in pass 4',
     tools: [['High yield'], ['Flashcards'], ['Quizzes'], ['Glossary'], ['Screening tools'], ['Stages of change'], ['Role-play'], ['Writing drills'], ['Pocket card']]
+  }
+];
+
+/* Hub sections that draw on more than one book. Shown on the Books page (with their own offline download), not in
+   the home Books grid. `base` is the folder holding offline-files.json; `open` is the hub route. */
+window.EXTRAS = [
+  {
+    id: 'drugs', base: 'drugs/', open: '#/drugs', href: '', status: 'ready', dot: '#6E58B0', extra: true,
+    name: 'Drugs: Kaplan + Stahl', short: 'Drugs', source: 'Kaplan’s drug chapter and Stahl’s drug library, merged',
+    stat: '255 drugs · 124 in both books',
+    counts: [['255', 'drugs'], ['124', 'in both books'], ['72', 'Kaplan only'], ['59', 'Stahl only'], ['28', 'classes and families']],
+    tools: [['All drugs', '#/drugs'], ['Compare', '#/drugs/compare'], ['Mechanism drill', '#/drugs/mech'], ['Drug deck', '#/drugs/deck'], ['Monitoring sheet', '#/drugs/monitor']]
   }
 ];

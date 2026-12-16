@@ -9,7 +9,7 @@ SP.add = function (id, key, value) {
   (SP.chapters[id] = SP.chapters[id] || {})[key] = value;
 };
 SP.BOOK = "Stahl’s Essential Psychopharmacology, 5th ed.";
-SP.CHAPTER_FILES = ['guide', 'highyield', 'cards-mech', 'cards-drugs', 'cards-clinical', 'cards-cases', 'glossary'];
+SP.CHAPTER_FILES = ['selfcheck', 'highyield', 'cards-mech', 'cards-drugs', 'cards-clinical', 'cards-cases', 'glossary'];
 /* every chapter has two-step vignettes (R9: Ch 1–7, R10: Ch 8–13) */
 SP.VIGNETTE_FILES = SP.CHAPTER_FILES.concat(['cards-vignettes']);
 

@@ -111,6 +111,8 @@
     { label: 'Home', tkey: 'nav.home', href: '#/', icon: 'home', group: 'Start', tile: false },
     { label: 'All books', href: '#/books', icon: 'book', group: 'Books', tile: false },
     { label: 'Kaplan', href: 'kaplan/', icon: 'book', group: 'Books', tile: false },
+    { label: 'Stahl', href: 'stahl/', icon: 'book', group: 'Books', tile: false },
+    { label: 'Drugs: Kaplan + Stahl', href: '#/drugs', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Kaplan board exam', href: 'kaplan/#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Offline downloads', href: '#/books/offline', icon: 'clock', group: 'App', tile: false },
@@ -127,6 +129,9 @@
   (window.BOOKS || []).forEach(function (b) {
     SEARCH_INDEX.push({ title: b.name, text: b.source + ' ' + b.stat + ' ' + b.tools.map(function (x) { return x[0]; }).join(' '), href: b.status === 'ready' ? b.href : '#/books/' + b.id, kind: 'Book' });
     if (b.status === 'ready') b.tools.forEach(function (x) { SEARCH_INDEX.push({ title: b.short + ': ' + x[0], text: b.name + ' ' + x[0], href: b.href + x[1], kind: b.short }); });
+  });
+  (window.DRUG_NAMES || []).forEach(function (d) {
+    SEARCH_INDEX.push({ title: d[1], text: 'drug ' + d[1] + (d[2] === 'ks' ? ' Kaplan Stahl' : d[2] === 'k' ? ' Kaplan' : ' Stahl'), href: '#/drugs/d/' + d[0], kind: 'Drugs' });
   });
   function shellIndex() {
     return [
@@ -598,7 +603,8 @@
      The Example screen below shows the reusable classes from css/app.css. Delete it when you no longer need it. */
   /* ===== PsychStudy screens: home, Books, offline downloads ===== */
   var BOOKS = window.BOOKS || [];
-  function bookById(id) { for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i]; return null; }
+  var EXTRAS = window.EXTRAS || [];
+  function bookById(id) { var all = BOOKS.concat(EXTRAS); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
   function fmtMB(b) { return (b / 1e6).toFixed(b > 1e7 ? 0 : 1) + ' MB'; }
   function dot(b) { return '<span class="bk__dot" aria-hidden="true" style="background:' + esc(b.dot) + '"></span>'; }
 
@@ -612,9 +618,10 @@
   /* Exam-prep tiles. Kaplan's tools are live now; the cross-book tools arrive in pass 5. */
   var PREP = [
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
-    { t: 'Board-style exam', m: 'Kaplan now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
-    { t: 'Daily review', m: 'Kaplan now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
-    { t: 'Mistakes and weak topics', m: 'Kaplan now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
+    { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
+    { t: 'Board-style exam', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
+    { t: 'Daily review', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
+    { t: 'Mistakes and weak topics', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
     { t: 'Monthly quiz builder', m: 'Kaplan, Stahl and DSM-5-TR · pass 5', soon: true },
     { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
     { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }
@@ -644,17 +651,39 @@
     '</div>';
   };
 
+  /* Drugs: Kaplan + Stahl. The data (about 0.8 MB) and the view code load only when #/drugs opens. */
+  TITLES.drugs = 'Drugs';
+  var drugsLoad = null;
+  function loadDrugs() {
+    if (drugsLoad) return drugsLoad;
+    function js(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error(src)); }; document.head.appendChild(s); }); }
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'drugs/drugs.css?v=' + META.version; document.head.appendChild(l);
+    drugsLoad = js('drugs/data.js?v=' + META.version).then(function () { return js('drugs/view.js?v=' + META.version); });
+    drugsLoad.catch(function () { drugsLoad = null; });
+    return drugsLoad;
+  }
+  VIEWS.drugs = function () {
+    var a = [].slice.call(arguments);
+    if (window.PSDrugs) return window.PSDrugs.html(a);
+    loadDrugs().then(function () { if (parts()[0] === 'drugs') route({ keepScroll: true }); }, function () {
+      if (parts()[0] !== 'drugs') return;
+      main.innerHTML = '<div class="wrap page">' + crumb('#/', t('nav.home')) + '<header class="page__head"><h1>Drugs</h1><p>The Drugs section could not load. You may be offline: connect once, or download it for offline use on the <a href="#/books/drugs">Books page</a>.</p></header></div>';
+    });
+    return '<div class="wrap page"><header class="page__head"><h1>Drugs: Kaplan + Stahl</h1><p>Loading…</p></header></div>';
+  };
+  AFTER.drugs = function () { if (window.PSDrugs) window.PSDrugs.after([].slice.call(arguments), function () { route({ keepScroll: true }); }); };
+
   /* Books page: what each book contains, open it, and keep it offline. #/books/<id> scrolls to one book. */
   TITLES.books = 'Books';
   VIEWS.books = function () {
     var off = store.get('offline', {});
     return '<div class="wrap page">' + crumb('#/', t('nav.home')) +
       '<header class="page__head"><h1>Books</h1><p>Each book opens in its own section and loads only when you open it, so PsychStudy stays light on your phone. Download a book to use it with no connection. The study guides stay in the original apps; everything else is here.</p></header>' +
-      BOOKS.map(function (b) {
+      BOOKS.concat(EXTRAS).map(function (b) {
         var ready = b.status === 'ready', o = off[b.id];
         return '<section class="card bkd" id="bk-' + b.id + '">' +
           '<div class="bkd__head">' + dot(b) + '<div><h2>' + esc(b.name) + '</h2><p>' + esc(b.source) + '</p></div>' +
-            (ready ? '<a class="btn btn--solid" href="' + esc(b.href) + '">Open</a>' : '<span class="bk__soon">Coming in pass ' + b.pass + '</span>') + '</div>' +
+            (ready ? '<a class="btn btn--solid" href="' + esc(b.open || b.href) + '">Open</a>' : '<span class="bk__soon">Coming in pass ' + b.pass + '</span>') + '</div>' +
           (b.counts ? '<dl class="bkd__counts">' + b.counts.map(function (c) { return '<div><dt>' + esc(c[0]) + '</dt><dd>' + esc(c[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
           '<p class="bkd__k">' + (ready ? 'Open a tool' : 'What will be here') + '</p><p class="bkd__tools">' + b.tools.map(function (x) {
             return ready && x[1] ? '<a class="chip" href="' + esc(b.href + x[1]) + '">' + esc(x[0]) + '</a>' : '<span class="chip chip--plain">' + esc(x[0]) + '</span>';
@@ -688,7 +717,7 @@
     var b = bookById(id); if (!b || busy[id]) return;
     if (!navigator.onLine) { toastMsg('You are offline. Connect to download.'); return; }
     busy[id] = true;
-    var box = offBox(id), base = new URL(b.href, location.href);
+    var box = offBox(id), base = new URL(b.base || b.href, location.href);
     if (box) box.innerHTML = '<p class="bkd__st">Getting the file list…</p><div class="meter__bar"><span style="width:0%"></span></div>';
     fetch(new URL('offline-files.json', base).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
       return caches.open('psychstudy-book-' + id).then(function (cache) {
@@ -729,7 +758,7 @@
     var off = store.get('offline', {});
     Object.keys(off).forEach(function (id) {
       var b = bookById(id); if (!b || !navigator.onLine) return;
-      fetch(new URL('offline-files.json', new URL(b.href, location.href)).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+      fetch(new URL('offline-files.json', new URL(b.base || b.href, location.href)).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
         if (list.version !== off[id].version) { var st = document.querySelector('[data-off="' + id + '"] .bkd__st'); if (st) st.innerHTML += ' · <b>Update available</b>'; }
       }).catch(function () {});
     });

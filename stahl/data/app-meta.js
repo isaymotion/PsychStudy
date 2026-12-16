@@ -1,10 +1,10 @@
 /* App identity. */
 window.APP_META = {
-  name: 'Stahl Study Companion',
+  name: 'PsychStudy Stahl',
   short: 'Stahl',
   tagline: 'Essential Psychopharmacology companion',
-  version: '34.5.0',
-  repo: 'Stahl',
+  version: '35.0.0',
+  repo: 'PsychStudy',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 

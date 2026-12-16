@@ -4,14 +4,14 @@ Board, monthly quiz and Quiz Bee prep for psychiatry residents: the high-yield l
 
 **Live site:** https://isaymotion.github.io/PsychStudy/
 
-Version 1.0.0 (December 2026). App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
+Version 1.1.0 (December 2026). App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
 ## What is ready
 
 | Book | Folder | Status |
 |---|---|---|
 | Kaplan & Sadock's Synopsis of Psychiatry, 12th ed. | `kaplan/` | Ready (pass 1) |
-| Stahl's Essential Psychopharmacology, 5th ed. | `stahl/` | Data copied; section in pass 2 |
+| Stahl's Essential Psychopharmacology, 5th ed. | `stahl/` | Ready (pass 2) |
 | DSM-5-TR | `dsm/` | Data copied; section in pass 3 |
 | Shea, Psychiatric Interviewing, 3rd ed. | `shea/` | Data copied; section in pass 4 |
 | Motivational Interviewing (SAMHSA TIP 35) | `mi/` | Data copied; section in pass 4 |
@@ -26,10 +26,20 @@ Every chapter's high-yield list (with *Hide key facts*), the four flashcard deck
 
 Kaplan keeps Kaplan Study's storage prefix (`ks:v1:`), so a resident's flashcard schedule, mistakes, exams and settings from the Kaplan Study app show up here on the same device.
 
+### Stahl section
+
+Every chapter's high-yield list and PDF handout, the mechanism, drug and clinical card decks, board questions, two-step vignettes, warm-up tests, topics and weak spots, daily review, exams, mistakes, reasoning questions, diagrams, teaching mode, all high-yield (PDF), and the library: drugs, receptors and targets, neurotransmitters, circuits, monitoring, mechanism grid, cheat sheets, diagnostic helpers, glossary and post-publication updates.
+
+**Cases & updates** replaces the study guide in each chapter: section titles with the chapter's clinical vignettes, interactive diagrams and post-publication updates (`data/chNN/selfcheck.js`). High yield is each chapter's first page; page chips open it. Stahl keeps its storage prefix (`sp:v1:`).
+
+### Drugs: Kaplan + Stahl (`#/drugs`)
+
+One page per drug (255: 124 in both books, 72 Kaplan only, 59 Stahl only), every field tagged with its book; side effects with Kaplan's rating beside Stahl's mechanism (rows join only where Stahl names the same effect; nothing is inferred); a mechanism-to-effect drill; compare 2 to 4 drugs; Kaplan class and Stahl family pages; one combined drug deck with spaced repetition (`p:v1:drugSRS`); and a printable monitoring sheet. The data in `drugs/data.js` is generated from the two book sections by `build/build_drugs.js` on the dev-tools branch; it and `drugs/view.js` load only when the tab opens, and can be downloaded for offline use on the Books page.
+
 ## How it is put together
 
 - `index.html`, `css/`, `js/app.js`: the PsychStudy home (books, exam prep, Books page with offline downloads, What's new, About, search).
-- `kaplan/` (and later `stahl/`, `dsm/`, `shea/`, `mi/`): each book is its own page and loads only when opened. Its code is the original app's, with the study guides taken out.
+- `kaplan/`, `stahl/` (and later `dsm/`, `shea/`, `mi/`): each book is its own page and loads only when opened. Its code is the original app's, with the study guides taken out.
 - `js/ps-bridge.js`: loaded first on every book page. Shares one theme and text size across PsychStudy and adds the PsychStudy home button.
 - `js/ps-schemes.js`: the four PsychStudy colour schemes (Lavender dusk, the default; Lagoon; Sage and clay; Harbor), each light and dark, shown first in Aa above the shared isaymotion colour themes. `js/skins.js` is the shared file and is not edited.
 - `sw.js`: one service worker for the whole app. It keeps the home page offline, and keeps a book offline only after **Download for offline** on the Books page (cache `psychstudy-book-<book>`, kept across updates and refreshed whenever its files load online). `<book>/offline-files.json` lists what a book needs.

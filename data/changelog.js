@@ -4,6 +4,20 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.1.0',
+    date: '2026-12-16',
+    title: 'Stahl, and one Drugs section for both books',
+    items: [
+      { type: 'feature', text: 'Stahl is ready: high-yield lists and PDF handouts, five card decks, two-step vignettes, board questions, warm-ups, exams, reasoning questions, diagrams, teaching mode and the whole drug, receptor, neurotransmitter, circuit and monitoring library. Each chapter has a new Cases & updates page.', href: 'stahl/' },
+      { type: 'feature', text: 'Drugs: Kaplan + Stahl. One page per drug (255 drugs) with both books side by side and the book named on every field.', href: '#/drugs' },
+      { type: 'feature', text: 'Side effects and why: Kaplan’s rating of each effect next to the mechanism Stahl gives for it. Where only one book covers an effect, the row says so.', href: '#/drugs/d/clozapine' },
+      { type: 'feature', text: 'Mechanism drill: why does this drug cause that side effect? Built from Stahl’s side-effect mechanisms.', href: '#/drugs/mech' },
+      { type: 'feature', text: 'Compare two to four drugs, browse by Kaplan class or Stahl family, and drill one combined drug deck (Kaplan drill cards plus Stahl’s drug cards) with spaced repetition.', href: '#/drugs/compare' },
+      { type: 'feature', text: 'Printable monitoring sheet: pick a patient’s drugs and print Kaplan’s monitoring points with Stahl’s checklists and tick boxes.', href: '#/drugs/monitor' },
+      { type: 'update', text: 'Drugs can be downloaded for offline use on the Books page, like the books.', href: '#/books/drugs' }
+    ]
+  },
+  {
     version: '1.0.0',
     date: '2026-12-16',
     title: 'PsychStudy opens with Kaplan',
