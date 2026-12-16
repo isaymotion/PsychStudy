@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 16 Dec 2026, after pass 4)
+# PsychStudy handoff (updated 16 Dec 2026, after pass 5a)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -30,6 +30,17 @@ data/books.js                    window.BOOKS [{id, href, status:'ready'|'soon',
                                  window.EXTRAS [{id:'drugs', base:'drugs/', open:'#/drugs', ...}] = hub sections shown on the Books page with
                                  their own offline download (bookById searches BOOKS+EXTRAS; downloads use b.base || b.href)
 data/drugnames.js                [id, name, 'k'|'s'|'ks'] for hub search (generated)
+review/index.js view.js review.css  Cross-book Daily review / Board exam / Mistakes / Weak topics (pass 5a). In the SW shell (CORE).
+                                 Lazy: hub VIEWS review|exam|mistakes|weak call loadX() in js/app.js, then PSX_VIEW.html(key,args) /
+                                 PSX_VIEW.after(key,args,rerender). index.js = window.PSX (build/build_xindex.js): per book its
+                                 chapters, which file holds each deck, counts, and the answer index of every single-best-answer
+                                 question (no study text). view.js fetches the book's OWN data files and evals them with a shim
+                                 (new Function('window','KS','SP', text)) into its own registry, so downloaded books work offline.
+                                 Routes: #/review, #/exam, #/exam/go, #/exam/r/<id>, #/mistakes, #/mistakes/go/<book|all>, #/weak[/all].
+                                 Writes back only in each book's format: <prefix>srs SM-2 (Kaplan adds n), newToday {day,n},
+                                 <prefix>mistakes {n,t,src} (MI {n,t}), mt:v1:qstat [right,wrong], Shea pit.progress.v1 cards
+                                 {box,due,reps} (rest of the blob kept). Hub keys: xReviewPrefs, xExamPrefs, xExam (in progress),
+                                 xExams (last 20), xMistakes (Shea quiz misses; Shea has no mistakes store).
 <book>/search-index.js           home search index for each ready book (build/build_search.js): window.PS_SEARCH.<book> =
                                  {kinds, url templates, ch numbers, e:[[kind,title,text≤200 chars,ch,id]]}. Hub loads them on the
                                  first search (loadBookIndexes in js/app.js); in the book folder so offline downloads include them.
@@ -91,12 +102,13 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Rebuild DSM: `python3 build/build_dsm.py && node build/build_search.js && python3 build/offline_lists.py dsm`. Pass 3 QA: `python3 build/qa6.py` (expects "checks 45 of 45"; its one logged error is the font request made while offline).
 - Home search: `node build/build_search.js && python3 build/offline_lists.py kaplan stahl` after any book data change; add each new book to build_search.js when its section goes ready (pass 3: DSM). Test: `python3 build/qa5.py`. Kaplan index is 5.0 MB (1.45 MB gzipped), Stahl 0.7 MB.
 - `build/hub_views.js` is reference only; it is already merged into `js/app.js`.
+- Pass 5a: `node build/build_xindex.js` after ANY book data change (chapters, deck files or question answers), then bump the hub version. QA: `python3 build/qa8.py` (expects "checks 37 of 37", "errors 0"; seeds real ids from `build/qa8_fixture.js`; screenshots qa/p5a-*; includes an offline exam from downloaded MI). qa2 still expects "cached 632".
 - Push: `git -c push.negotiate=true push`.
 
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.3.0 (sw `psychstudy-1.3.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.4.0 (sw `psychstudy-1.4.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -104,7 +116,9 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Home search covers book content (v1.1.1, aa0170e); verified live | Done |
 | Pass 3: DSM-5-TR section (v61.0.0; 26 chapters, 3,429 HY points, 3,216 cards + mnemonics, 996 board questions, 600 vignettes, 1,080 drills and traps, 304 disorders, 41 helpers; 10.5 MB offline); DSM in home search; library entries ranked above cards | Done, hub v1.2.0, pushed (0421ffb), verified live |
 | Pass 4: Shea section (v12.0.0; 18 chapters, 587 HY items, 75 cases, 87 practice moments, 108 quiz Qs, 385 glossary cards, 19 sims, 13 drills; 1.3 MB offline) and MI section (v2.0.0; 8 chapters, 159 HY points, 27 key messages, 403 cards, 160 quiz Qs, 179 terms, 14 tools; 0.8 MB offline); both in home search | Done, hub v1.3.0, pushed (4675bd5), verified live in the built-in browser |
-| Pass 5: cross-book Daily review, Board exam, Mistakes, Weak topics; Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js); Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
+| Pass 5a: cross-book Daily review (due cards from all 5 books; optional new cards at each book's own allowance), Board exam (20–150 Qs, 1 min/Q timer, flags, grid, resume, results by book/chapter, full review), Mistakes (all books, redo clears in the book), Weak topics (chapter level, 10-Q drill); home tiles show live due/mistake counts | Done, hub v1.4.0, pushed (394f52b; tools cc12a46), live verified (app-meta 1.4.0) |
+| Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js) | To do (next) |
+| Pass 5c: Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
 ## 7. What pass 2 decided (for reference)
@@ -127,11 +141,27 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Leak check: Shea 400 samples → 4 hits (2 in selfcheck "words to use" phrases, which are the high-yield box's own phrases echoed in the guide's dialogues; 2 search index). MI 400 → 10 hits, all in highYield/cards/glossary, tools.js, practice.js and the search index. Fine.
 - Not changed: MI's own top bar is still the older layout (search field on phones, separate theme button); a design refresh of MI belongs in the original app first.
 
-## 7c. Next step: pass 5 (split it; one chat per part)
-- **5a, cross-book Daily review, Board exam, Mistakes, Weak topics** in the hub (new hub routes, e.g. `#/review`, `#/exam`, `#/mistakes`, `#/weak`). Read each book's own cards/questions and its saved progress under its prefix (section 2); never write into a book's keys except through that book's own format. Sources: Kaplan, Stahl, DSM (Companion format, load like build_search.js `load()`), MI (`MI_CHAPTERS` cards/quiz), Shea (chapter `quiz` and glossary cards). Replace the three "now · all books in pass 5" PREP tiles in `js/app.js` with the hub routes. Hub **1.4.0**: `sw.js` VERSION `psychstudy-1.4.0`, `data/app-meta.js`, new first entry in `data/changelog.js`. New `build/qa8.py`.
+## 7e. Pass 5a notes (done)
+- Exam bank = single-best-answer only: Kaplan `cases`, Stahl `cases`, DSM `cases`, MI `quiz`, Shea `quiz`. Multi-step vignettes are in Daily review and Mistakes (stepped), not in the exam. Exam defaults: Kaplan+Stahl+DSM, 50 Qs, timed, mix by bank size; Stahl note says untick if the board excludes it.
+- Exam items store `o` (shuffled choice order) and `a` (original choice index). Wrong answers -> that book's mistakes (src 'exam'/'drill'); MI questions also update qstat.
+- Daily review respects each book's `reviewPrefs.decks`; new cards are taken in book order, off by default (hub pref). Shea new glossary cards are left to Shea's own Review screen.
+- Weak topics is chapter level by design (tag-level would need every card file loaded); it pools book examHistory (Kaplan `pre` excluded) scored via the index answer keys, SRS tries/lapses (Shea excluded: Leitner keeps no lapses), MI qstat, hub exams, open mistakes; min 5 tries to rank.
+- Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
+- "Monthly quiz builder", "Topic mode", "Board countdown and plan" tiles still say "pass 5" (soon).
+
+## 7c. Next step: pass 5b / 5c (one chat per part)
 - **5b, Monthly quiz builder** (Kaplan + Stahl + DSM, share via QR/link; reuse Kaplan `kaplan/js/bee.js` and `qr.js`). Hub 1.5.0.
 - **5c, Topic mode** (one disorder across all five books; see the `topic-review-cross-book` skill) and **Board countdown + plan** (Philippine boards, Kaplan-focused; Stahl as a toggle until she confirms).
-- Ask her first if unsure which of 5a–5c she wants next; default to 5a.
+- Ask her first if unsure which of 5b–5c she wants next; default to 5b. 5b can reuse review/view.js's loader (`ensure`, `rawItem`) and the index answer keys; consider moving the exam runner into a shared function so quiz-builder quizzes use the same screen.
+- Improvement ideas offered to her 16 Dec (not yet approved): see section 10.
+
+## 10. Suggested improvements (offered 16 Dec 2026, awaiting her choice)
+1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
+2. Weak topics by tag (load only the top weak chapters' card files) and a "drill my 3 weakest" button.
+3. A streak + daily goal across books on home (cards and questions per day), with an email nudge option.
+4. Board exam score trend chart on #/exam (last 20 exams).
+5. Install/offline prompt: "Download all five books" one-tap on the Books page.
+6. MI top bar refresh in the original MI app, then re-copy (from 7d).
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
