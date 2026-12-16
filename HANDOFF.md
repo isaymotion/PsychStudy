@@ -129,6 +129,9 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 5a: cross-book Daily review (due cards from all 5 books; optional new cards at each book's own allowance), Board exam (20–150 Qs, 1 min/Q timer, flags, grid, resume, results by book/chapter, full review), Mistakes (all books, redo clears in the book), Weak topics (chapter level, 10-Q drill); home tiles show live due/mistake counts | Done, hub v1.4.0, pushed (394f52b; tools cc12a46), live verified (app-meta 1.4.0) |
 | Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM; chapters and counts per book; preview with answers, swap/remove; share by link + QR; same questions, order and answer order for everyone; taken in the Board exam screen; print sheet + answer key; projector round with team scores from the Quiz Bee team round; "leave out used questions") | Done, hub v1.5.0, pushed (f558686; tools on dev-tools) |
 | Pass 5c: Topic mode (28 topics; overview with each book's high yield, mixed quiz, topic flashcards, teach it back with SM-2) and Board countdown + plan (her exam date; Kaplan core, Stahl switch on, DSM switch off; topic-by-topic weeks, review weeks, ticks, restart) | Done, hub v1.6.0, pushed (cae7153; tools on dev-tools). Topic mappings marked `check` await her OK (7g) |
+| Pass 6a: exam chapter picker + unseen first, score trend chart, download all books (hub 1.7.0) | To do (next) |
+| Pass 6b: weak topics by tag + drill 3 weakest, streak + daily goal (hub 1.8.0) | To do |
+| Pass 6c: MI top bar refresh in the original MI app, then re-copy | To do |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
 ## 7. What pass 2 decided (for reference)
@@ -159,8 +162,11 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
 - All home tiles are live since 1.6.0 (Monthly quiz builder 1.5.0; Topic mode and Board countdown 1.6.0).
 
-## 7c. Next step
-- Pass 5 is complete. Next: get her answers on the topic mappings marked `check` (7g) and on whether the Philippine board covers Stahl (then flip the Stahl defaults in Board exam and the plan), and her choice among the section 10 improvements.
+## 7c. Next step: pass 6 (all six section 10 ideas, approved 17 Dec 2026)
+- **6a, hub 1.7.0** (review/view.js, js/app.js): (1) Board exam chapter picker per book (e.g. Kaplan Ch 1–20) and an "unseen questions first" option (unseen = not in any book examHistory, hub xExams or mistakes); (4) score trend chart of the last 20 exams on #/exam (load the `dataviz` skill first; inline SVG, no library); (5) "Download all five books" one tap on the Books page, reusing downloadBook() in sequence with progress. New qa11.py.
+- **6b, hub 1.8.0**: (2) Weak topics by tag: load card files of the weakest ~5 chapters only, rank tags (card `tag`/`short`) by miss rate, and a "Drill my 3 weakest" button (buildExam over those chapters/tags); (3) streak + daily goal on home: count cards rated + questions answered per day across books (hub key e.g. `xDaily {day: {c, q}}`, written by review/exam/quiz/topic code paths; book-side activity can only be counted where the book records dates), goal set by the resident. The "email nudge" cannot come from the app (no server): offer her a Claude scheduled task that emails a daily reminder to isaynavi@gmail.com, and ask before creating it.
+- **6c**: MI top bar refresh in the ORIGINAL app `isaymotion/motivational` (add_repo push), using the `isaymotion-app-design` restyle workflow (Dec 2026 phone top bar: ☰, back, forward, brand, search icon, Aa; keep MI's hue, content and `mt:v1:` prefix; bump its version + What's new). Then re-copy into PsychStudy: `python3 build/mi_usage.py > build/mi_usage.json` (check the 33 blocks still match), `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`, qa7 must still pass. Bump hub.
+- One chat per part (6a, 6b, 6c). Still open with her: the `check` topic mappings (7g) and whether the Philippine board covers Stahl (then flip the Stahl defaults in Board exam and the plan).
 - The "where the books differ" flags and "On our formulary" tag wait for late January 2027 (section 6).
 
 ## 7f. Pass 5b notes (done)
@@ -179,7 +185,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - **Board plan** (`p:v1:board` {date, start, stahl, dsm, skip}, `p:v1:boardDone`): exam date entered by the resident (never guessed). Units = topics in Kaplan order with the chosen books' chapters (each chapter once); chapters are spread over study weeks by running weight (cards + questions), grouped by topic within a week; review weeks = 15% of weeks (max 4) if 12+ weeks, 2 if 6+, 1 if 3+. Count tiles: days, plan week, chapters done, chapters behind. Restart = start this Monday and leave ticked chapters out.
 - Coverage (questions per topic): largest Development 933, Neuroscience 540, Psychotherapy 377, Substance 374, Depression 349; smallest Dissociative and Elimination 63, Gender 68. Kaplan-only topics: Systems, Neuroscience, Development.
 
-## 10. Suggested improvements (offered 16 Dec 2026, awaiting her choice)
+## 10. Improvements (offered 16 Dec 2026; ALL SIX approved 17 Dec 2026, scheduled as pass 6 in 7c)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
 2. Weak topics by tag (load only the top weak chapters' card files) and a "drill my 3 weakest" button.
 3. A streak + daily goal across books on home (cards and questions per day), with an email nudge option.
