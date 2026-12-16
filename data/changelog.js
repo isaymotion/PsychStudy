@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.6.0',
+    date: '2026-12-16',
+    title: 'Topic mode, and a board countdown and plan',
+    items: [
+      { type: 'feature', text: 'Topic mode gathers each disorder or theme from every book that covers it: the DSM-5-TR, Kaplan, Stahl, Shea and MI chapters, with each chapter’s high-yield points side by side.', href: '#/topic' },
+      { type: 'feature', text: 'Each topic has a mixed quiz from all its books and a flashcard session (cards due first, then new ones); answers and ratings are saved in each book.' },
+      { type: 'feature', text: 'Teach it back: explain the criteria, differential, treatment, mechanism or interview from memory, then compare with the books’ high yield and grade yourself. Prompts come back on a spaced schedule.' },
+      { type: 'feature', text: 'Board countdown and plan: enter the Philippine board exam date and get a week-by-week plan to it, topic by topic through Kaplan (plus Stahl and DSM-5-TR if you choose), with review weeks at the end, chapter ticks and an on-track count.', href: '#/board' },
+      { type: 'update', text: 'Topics are in the home search, and the topic list shows how you are doing in each from your exams, quizzes and flashcards.' }
+    ]
+  },
+  {
     version: '1.5.0',
     date: '2026-12-16',
     title: 'Monthly quiz builder',

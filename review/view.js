@@ -4,6 +4,8 @@
      #/exam                    Board exam setup, history;  #/exam/go  the exam;  #/exam/r/<id>  results and review
      #/mistakes                open mistakes from every book;  #/mistakes/go/<book|all>  redo them
      #/weak                    weakest chapters across the books, from everything this browser already keeps
+     #/board                   Board countdown and plan (pass 5c): #/board/setup
+     #/topic                   Topic mode (pass 5c): one topic across all five books (see TOPIC MODE below)
      #/quiz                    Monthly quiz builder (pass 5b): #/quiz/edit, #/quiz/s/<id>, and for a shared quiz
                                #/quiz/t|host|print|key/<link payload> (see MONTHLY QUIZ BUILDER below)
    Rules:
@@ -327,7 +329,7 @@
     else if (/^[1-4]$/.test(k) && area.querySelector('[data-g="' + k + '"]')) { e.preventDefault(); area.querySelector('[data-g="' + k + '"]').click(); }
     else if (/^[a-e]$/i.test(k)) { var b = area.querySelector('[data-pick="' + 'abcde'.indexOf(k.toLowerCase()) + '"]:not([disabled])'); if (b) { e.preventDefault(); b.click(); } }
   }
-  document.addEventListener('keydown', function (e) { if (location.hash.indexOf('#/review') === 0) keyReview(e); });
+  document.addEventListener('keydown', function (e) { if (location.hash.indexOf('#/review') === 0 || /^#\/topic\/[^\/]+\/cards/.test(location.hash)) keyReview(e); });
 
   /* ===================== BOARD EXAM ===================== */
   function qCount(b, ch) { var c = CH[b][ch], f = c[3]; return BK[b].kind === 'companion' ? (f[BK[b].q] ? f[BK[b].q][1] : 0) : f.quiz || 0; }
@@ -348,7 +350,7 @@
       '<fieldset class="setting"><legend>Mix</legend>' + seg('xmix', [['size', 'By bank size (mostly Kaplan)'], ['equal', 'Equal from each book']], P.mix) + '</fieldset>' +
       '<p class="dacts"><button type="button" class="btn btn--solid" id="x-ex-go">Start exam</button></p></section>' +
       (H.length ? '<h2>Past exams</h2><div class="x-list">' + H.map(function (h) {
-        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name : b; }).join(', ') + (h.timed ? ' · timed' : '') + '</span></span></a>';
+        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : h.kind === 'topic' ? ' · topic: ' + esc(h.topic && h.topic.name || '') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name : b; }).join(', ') + (h.timed ? ' · timed' : '') + '</span></span></a>';
       }).join('') + '</div>' : '') +
       '</div>';
   }
@@ -376,13 +378,14 @@
   }
   /* Draw n questions: split across books, then uniformly within each book (so a chapter's share follows its size). */
   function buildExam(o) {
-    var books = o.books.filter(function (b) { return bankSize(b) > 0; }), per = {};
+    function size(b) { return o.chs ? (o.chs[b] || []).reduce(function (s, ch) { return s + qCount(b, ch); }, 0) : bankSize(b); }
+    var books = (o.chs ? ORDER.filter(function (b) { return o.chs[b]; }) : o.books).filter(function (b) { return size(b) > 0; }), per = {};
     if (o.scope) { per[o.scope.b] = o.n; books = [o.scope.b]; }
     else if (o.mix === 'equal') books.forEach(function (b, i) { per[b] = Math.floor(o.n / books.length) + (i < o.n % books.length ? 1 : 0); });
-    else { var tot = books.reduce(function (s, b) { return s + bankSize(b); }, 0), left = o.n; books.forEach(function (b, i) { per[b] = i === books.length - 1 ? left : Math.round(o.n * bankSize(b) / tot); left -= per[b]; }); }
+    else { var tot = books.reduce(function (s, b) { return s + size(b); }, 0), left = o.n; books.forEach(function (b, i) { per[b] = i === books.length - 1 ? left : Math.round(o.n * size(b) / tot); left -= per[b]; }); }
     var picks = [];
     books.forEach(function (b) {
-      var chs = BK[b].ch.filter(function (c) { return !o.scope || c[0] === o.scope.ch; }), slots = [];
+      var chs = BK[b].ch.filter(function (c) { return o.scope ? c[0] === o.scope.ch : !o.chs || o.chs[b].indexOf(c[0]) >= 0; }), slots = [];
       chs.forEach(function (c) { for (var i = 0; i < qCount(b, c[0]); i++) slots.push([c[0], i]); });
       shuffle(slots).slice(0, Math.min(per[b] || 0, slots.length)).forEach(function (s) { picks.push({ b: b, ch: s[0], deck: BK[b].q, idx: s[1] }); });
     });
@@ -396,7 +399,7 @@
         var id = BK[p.b].kind === 'shea' ? 'q' + p.idx : c.id, n = (c.choices || c.opts || []).length;
         items.push({ b: p.b, ch: p.ch, d: p.deck, id: id, o: shuffle(Array.apply(null, Array(n)).map(function (_, i) { return i; })), a: null, f: false });
       });
-      return { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: !!o.timed, limit: o.timed ? items.length * 60 : 0, used: 0, kind: o.scope ? 'drill' : 'exam', scope: o.scope || null, pos: 0, items: items };
+      return { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: !!o.timed, limit: o.timed ? items.length * 60 : 0, used: 0, kind: o.kind || (o.scope ? 'drill' : 'exam'), scope: o.scope || null, topic: o.topic || null, pos: 0, items: items };
     });
   }
   function itemRef(x) { return { b: x.b, ch: x.ch, deck: x.d, id: x.id }; }
@@ -424,7 +427,7 @@
     var box = document.getElementById('x-ex'), ex = hget('xExam', null); if (!box || !ex) return;
     var x = ex.items[ex.pos], r = qOf(x);
     var answered = ex.items.filter(function (i) { return i.a != null; }).length;
-    var top = (ex.quiz ? '<p class="eyebrow x-qtitle">' + esc(ex.quiz.t) + '</p>' : '') + '<div class="x-exbar"><span>Question ' + (ex.pos + 1) + ' of ' + ex.items.length + ' · ' + answered + ' answered</span>' + (ex.timed ? '<span class="x-clock" id="x-clock">' + clock(ex.limit - ex.used) + '</span>' : '') + '</div>';
+    var top = (ex.quiz ? '<p class="eyebrow x-qtitle">' + esc(ex.quiz.t) + '</p>' : ex.topic ? '<p class="eyebrow x-qtitle">Topic quiz · ' + esc(ex.topic.name) + '</p>' : '') + '<div class="x-exbar"><span>Question ' + (ex.pos + 1) + ' of ' + ex.items.length + ' · ' + answered + ' answered</span>' + (ex.timed ? '<span class="x-clock" id="x-clock">' + clock(ex.limit - ex.used) + '</span>' : '') + '</div>';
     if (!r) { box.innerHTML = top + '<div class="card dq"><p>This question could not be loaded' + (bad && bad.length ? ' (you may be offline; download ' + esc(BK[x.b].name) + ' on the Books page)' : '') + '. It will be left unanswered.</p>' + navBtns(ex) + '</div>'; wireExam(box, ex); return; }
     var s = stepOf(r);
     box.innerHTML = top + '<div class="card dq">' + metaLine(r) + '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' +
@@ -473,12 +476,12 @@
         var r = qOf(x), ok = false;
         if (r && x.a != null) {
           ok = x.a === stepOf(r).answer;
-          if (ok) score++; else addMistake(r, ex.kind === 'drill' ? 'drill' : ex.kind === 'quiz' ? 'quiz' : 'exam');
+          if (ok) score++; else addMistake(r, ex.kind === 'drill' || ex.kind === 'quiz' || ex.kind === 'topic' ? ex.kind : 'exam');
           logMiQuiz(r, ok);
         }
         return { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
       });
-      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
+      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
       var H = hget('xExams', []) || []; H.unshift(rec); hset('xExams', H.slice(0, 20));
       try { localStorage.removeItem(HUB + 'xExam'); } catch (e) {}
       location.hash = '#/exam/r/' + ex.id;
@@ -494,9 +497,9 @@
       var k = x.b + '|' + x.ch, c = byC[k] || (byC[k] = { b: x.b, ch: x.ch, n: 0, ok: 0 }); c.n++; if (x.ok) c.ok++;
     });
     var weakCh = Object.keys(byC).map(function (k) { return byC[k]; }).filter(function (c) { return c.ok < c.n; }).sort(function (a, b) { return (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n; }).slice(0, 8);
-    var qz = h.kind === 'quiz' && h.quiz;
-    return '<div class="wrap page x-page"><p class="crumb"><a href="' + (qz ? '#/quiz/t/' + esc(qz.path) : '#/exam') + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + (qz ? 'Back to the quiz' : 'Board exam') + '</a></p>' +
-      '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
+    var qz = h.kind === 'quiz' && h.quiz, tp = h.kind === 'topic' && h.topic;
+    return '<div class="wrap page x-page"><p class="crumb"><a href="' + (qz ? '#/quiz/t/' + esc(qz.path) : tp ? '#/topic/' + esc(tp.id) : '#/exam') + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + (qz ? 'Back to the quiz' : tp ? esc(tp.name) : 'Board exam') + '</a></p>' +
+      '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : tp ? '<p class="eyebrow">Topic quiz · ' + esc(tp.name) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
       '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody>' +
         Object.keys(byB).map(function (b) { return '<tr><th scope="row">' + tagB(b) + '</th><td>' + byB[b].ok + ' of ' + byB[b].n + '</td><td>' + bar(byB[b].ok, byB[b].n) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         (weakCh.length ? '<h2 class="x-h2">Chapters to revisit</h2><ul class="x-chl">' + weakCh.map(function (c) { return '<li>' + tagB(c.b) + ' <a href="' + esc(bookUrl(c.b, BK[c.b].hy, c.ch)) + '">' + esc(chLabel(c.b, c.ch)) + '</a> <span class="muted">' + (c.n - c.ok) + ' of ' + c.n + ' wrong</span></li>'; }).join('') + '</ul>' : '') +
@@ -1101,11 +1104,373 @@
     document.title = t + ' — PsychStudy';
   }
 
+  /* ===================== TOPIC MODE (pass 5c) ===================== */
+  /* One topic (a disorder family or theme) across all five books, from data/topics.js (window.PS_TOPICS):
+     #/topic                 all topics, with how well you do in each and teach-back prompts due
+     #/topic/<id>            overview: one panel per book with its chapters and their high-yield points; mixed quiz
+     #/topic/<id>/cards      flashcards from the topic's chapters in every book (due first, then new), rated into each book
+     #/topic/<id>/teach      teach it back: explain from memory, reveal the books' high yield, grade yourself (SM-2)
+     Hub keys: xTeach {topic:book:prompt -> SM-2 record}, xTopicPrefs {n}. Quiz answers and card ratings go to the books. */
+  var TCODE = { d: 'dsm', k: 'kaplan', s: 'stahl', h: 'shea', m: 'mi' }, TORDER = ['dsm', 'kaplan', 'stahl', 'shea', 'mi'];
+  function topics() { return window.PS_TOPICS || []; }
+  function topicById(id) { var L = topics(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function tChs(t) { var by = {}; Object.keys(TCODE).forEach(function (c) { var b = TCODE[c]; (t[c] || []).forEach(function (ch) { if (CH[b] && CH[b][ch]) (by[b] = by[b] || []).push(ch); }); }); return by; }
+  function tBooks(t) { var by = tChs(t); return TORDER.filter(function (b) { return by[b] && by[b].length; }); }
+  function tQCount(t) { var by = tChs(t), n = 0; Object.keys(by).forEach(function (b) { by[b].forEach(function (ch) { n += qCount(b, ch); }); }); return n; }
+  function cardDecks(b) { return reviewDecksOf(b).filter(function (d) { return d !== BK[b].q; }); }
+  function tCardCount(b, ch) { var f = CH[b][ch][3]; return cardDecks(b).reduce(function (s, d) { var v = f[d]; return s + (Array.isArray(v) ? v[1] : typeof v === 'number' ? v : 0); }, 0); }
+  function hyFile(b, ch) {
+    var K = BK[b].kind, f = CH[b][ch][3];
+    if (K === 'companion') { var first = null; Object.keys(f).forEach(function (d) { if (!first && Array.isArray(f[d])) first = f[d][0]; }); return first ? first.replace(/[^\/]+$/, 'highyield.js') : null; }
+    if (K === 'mi') return f.file;
+    return 'content/selfcheck-' + ch + '.js';
+  }
+  function loadTopic(t) {
+    var by = tChs(t), jobs = [], failed = {};
+    Object.keys(by).forEach(function (b) { by[b].forEach(function (ch) { var f = hyFile(b, ch); if (f) jobs.push(loadFile(b, f).catch(function () { failed[b] = 1; })); }); });
+    return Promise.all(jobs).then(function () { return Object.keys(failed); });
+  }
+  /* High yield of one chapter as [{topic, items:[html]}], from the book's own high-yield data. */
+  function hyOf(b, ch) {
+    var K = BK[b].kind, R = REG[b];
+    if (K === 'companion') return ((R.chapters[ch] || {}).highYield || []).map(function (s) { return { topic: s.topic, items: (s.items || []).map(function (x) { return md(x); }) }; });
+    if (K === 'mi') {
+      var m = null; R.list.forEach(function (x) { if (String(x.id) === String(ch)) m = x; }); if (!m) return [];
+      var out = []; if (m.keyMessages && m.keyMessages.length) out.push({ topic: 'Key messages', items: m.keyMessages.map(function (x) { return miHtml(x); }) });
+      if (m.highYield && m.highYield.length) out.push({ topic: 'High yield', items: m.highYield.map(function (x) { return miHtml(x); }) });
+      return out;
+    }
+    var g = R.trainer.guides && R.trainer.guides[ch], h = g && g.highYield; if (!h) return [];
+    var o = [];
+    if (h.mustKnow && h.mustKnow.length) o.push({ topic: 'Must know', items: h.mustKnow.map(esc) });
+    if (h.pitfalls && h.pitfalls.length) o.push({ topic: 'Pitfalls', items: h.pitfalls.map(esc) });
+    if (h.phrases && h.phrases.length) o.push({ topic: 'Words to use', items: h.phrases.map(function (p) { return typeof p === 'string' ? esc(p) : '“' + esc(p.say) + '”' + (p.when ? ' <span class="muted">' + esc(p.when) + '</span>' : ''); }) });
+    return o;
+  }
+  function hyCount(b, ch) { return hyOf(b, ch).reduce(function (s, x) { return s + x.items.length; }, 0); }
+  function chHy(b, ch) { return bookUrl(b, BK[b].hy, ch); }
+  function tBack(t) { return qBack(t ? '#/topic/' + t.id : '#/topic', t ? t.name : 'Topic mode'); }
+  /* Weak-topic score: the chapter scores from Weak topics, added up over the topic's chapters. */
+  function topicScores() {
+    var W = weakData(), all = W.ranked.concat(W.thin), by = {}, out = {};
+    all.forEach(function (o) { by[o.b + '|' + o.ch] = o; });
+    topics().forEach(function (t) { var C = tChs(t), n = 0, miss = 0; Object.keys(C).forEach(function (b) { C[b].forEach(function (ch) { var o = by[b + '|' + ch]; if (o) { n += o.n; miss += o.miss; } }); }); out[t.id] = { n: n, miss: miss }; });
+    return out;
+  }
+
+  /* --- teach it back: prompts and their SM-2 records --- */
+  var TPROMPTS = {
+    dsm: [['criteria', 'Explain the diagnostic criteria and specifiers'], ['differential', 'Explain the differential: what else could it be, and how do you tell?']],
+    kaplan: [['course', 'Explain the epidemiology, causes and course'], ['treatment', 'Explain the treatment']],
+    stahl: [['mechanism', 'Explain the mechanism, and how the drugs work']],
+    shea: [['interview', 'How would you interview a patient about it? What would you ask, and what would you watch for?']],
+    mi: [['mi', 'How would you use motivational interviewing here?']]
+  };
+  function tPrompts(t) { var out = []; tBooks(t).forEach(function (b) { (TPROMPTS[b] || []).forEach(function (p) { out.push({ key: t.id + ':' + b + ':' + p[0], b: b, text: p[1] }); }); }); return out; }
+  function teachStore() { var S = hget('xTeach', {}); return S && typeof S === 'object' ? S : {}; }
+  function teachDue(t) { var S = teachStore(), d = today(); return tPrompts(t).filter(function (p) { return S[p.key] && S[p.key].d <= d; }); }
+  function teachNew(t) { var S = teachStore(); return tPrompts(t).filter(function (p) { return !S[p.key]; }); }
+  function allTeachDue() { return topics().reduce(function (s, t) { return s + teachDue(t).length; }, 0); }
+
+  /* --- topic list --- */
+  function topicHome() {
+    var sc = topicScores(), due = allTeachDue();
+    return '<div class="wrap page x-page x-tp">' + crumb() +
+      '<header class="page__head"><h1>Topic mode</h1><p>Study one disorder or theme across all five books at once: DSM-5-TR criteria, Kaplan, Stahl’s mechanisms and drugs, Shea’s interviewing and MI. Each topic has an overview of every book’s high yield, a mixed quiz, flashcards and a teach-it-back drill.</p></header>' +
+      (due ? '<a class="resume" href="#/topic/due"><span class="resume__body"><span class="resume__k">Teach it back</span><span class="resume__t">' + plural(due, 'explanation') + ' due today</span><span class="resume__m">Across your topics</span></span></a>' : '') +
+      '<label class="sr-only" for="tp-q">Filter topics</label><input id="tp-q" class="share__input x-tp__q" type="search" placeholder="Filter topics, e.g. lithium, PTSD, delirium" autocomplete="off">' +
+      '<div class="x-tps" id="tp-list">' + topics().map(function (t) {
+        var C = tChs(t), s = sc[t.id], nq = tQCount(t), td = teachDue(t).length;
+        return '<a class="x-tpc" href="#/topic/' + esc(t.id) + '" data-tq="' + esc((t.name + ' ' + (t.also || '')).toLowerCase()) + '"><span class="x-tpc__t">' + esc(t.name) + '</span>' +
+          '<span class="x-tpc__b">' + tBooks(t).map(function (b) { return '<span class="x-book">' + dot(b) + esc(BK[b].name) + ' <span class="muted">' + C[b].length + '</span></span>'; }).join('') + '</span>' +
+          '<span class="x-tpc__m">' + nq.toLocaleString() + ' questions' + (td ? ' · ' + td + ' to teach back' : '') + '</span>' +
+          (s && s.n >= WEAK_MIN ? bar(s.n - s.miss, s.n) : '') + '</a>';
+      }).join('') + '</div><p class="note" id="tp-none" hidden>No topic matches. Try a disorder or drug name.</p>' +
+      '<p class="note">A topic’s chapters come from each book’s own table of contents; a chapter can belong to more than one topic. Scores come from Weak topics once a topic has ' + WEAK_MIN + ' answers.</p></div>';
+  }
+  function afterTopicHome() {
+    var q = document.getElementById('tp-q'); if (!q) return;
+    q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase(), shown = 0;
+      document.querySelectorAll('[data-tq]').forEach(function (a) { var ok = !v || v.split(/\s+/).every(function (w) { return a.getAttribute('data-tq').indexOf(w) >= 0; }); a.hidden = !ok; if (ok) shown++; });
+      document.getElementById('tp-none').hidden = shown > 0;
+    });
+  }
+
+  /* --- one topic --- */
+  function topicPage(t) {
+    var C = tChs(t), books = tBooks(t), gaps = TORDER.filter(function (b) { return books.indexOf(b) < 0; }), sc = topicScores()[t.id], nq = tQCount(t);
+    return '<div class="wrap page x-page x-tp">' + qBack('#/topic', 'Topic mode') +
+      '<header class="page__head"><p class="eyebrow">Topic</p><h1>' + esc(t.name) + '</h1><p>' + books.map(function (b) { return esc(BK[b].name) + ' ' + C[b].map(function (ch) { return CH[b][ch][1]; }).join(', '); }).join(' · ') + '</p>' +
+      (gaps.length ? '<p class="muted">Not covered in ' + gaps.map(function (b) { return BK[b].name; }).join(', ') + '.</p>' : '') + '</header>' +
+      '<section class="card"><h2 class="x-h2">Practice this topic</h2>' +
+        (sc && sc.n >= WEAK_MIN ? '<p class="x-tp__sc">Your answers so far: ' + bar(sc.n - sc.miss, sc.n) + ' <span class="muted">' + (sc.n - sc.miss) + ' of ' + sc.n + ' right</span></p>' : '') +
+        '<p class="dacts">' + (nq ? [10, 20, 40].filter(function (n, i) { return !i || n <= nq; }).map(function (n, i) { return '<button type="button" class="btn' + (i ? '' : ' btn--solid') + '" data-tquiz="' + Math.min(n, nq) + '">Quiz · ' + Math.min(n, nq) + '</button>'; }).join('') : '') +
+        '<a class="btn" href="#/topic/' + esc(t.id) + '/cards">Flashcards</a><a class="btn" href="#/topic/' + esc(t.id) + '/teach">Teach it back' + (teachDue(t).length ? ' · ' + teachDue(t).length + ' due' : '') + '</a></p>' +
+        '<p class="note">The quiz mixes single-best-answer questions from every book in this topic (untimed); wrong answers go to each book’s Mistakes.</p></section>' +
+      '<div id="tp-panels" aria-live="polite">' + books.map(function (b) { return panel(b, C[b], false); }).join('') + '</div></div>';
+  }
+  function panel(b, chs, loaded) {
+    return '<section class="card x-tpp" data-tpb="' + b + '"><h2 class="x-h2">' + dot(b) + ' ' + esc(BK[b].full) + '</h2>' + chs.map(function (ch) {
+      var c = CH[b][ch], hy = loaded ? hyOf(b, ch) : null, nh = hy ? hy.reduce(function (s, x) { return s + x.items.length; }, 0) : 0, nc = tCardCount(b, ch), nq = qCount(b, ch);
+      return '<div class="x-tpch"><h3><a href="' + esc(chHy(b, ch)) + '">Ch ' + esc(c[1]) + ' · ' + esc(c[2]) + '</a></h3>' +
+        '<p class="muted x-tpch__m">' + [hy ? plural(nh, 'high-yield point') : '', nc ? plural(nc, 'card') : '', nq ? plural(nq, 'question') : ''].filter(Boolean).join(' · ') + '</p>' +
+        (hy ? (hy.length ? '<details class="x-tphy"><summary>' + esc(hy.map(function (x) { return x.topic; }).join(' · ')) + '</summary>' + hy.map(function (x) { return '<h4>' + esc(x.topic) + '</h4><ul>' + x.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>'; }).join('') + '<p><a class="btn btn--small" href="' + esc(chHy(b, ch)) + '">Open in ' + esc(BK[b].name) + '</a></p></details>' : '<p class="muted">No high-yield points in this chapter.</p>') : '<p class="muted">Loading high yield…</p>') +
+        '</div>';
+    }).join('') + '</section>';
+  }
+  function afterTopicPage(t) {
+    var C = tChs(t);
+    loadTopic(t).then(function (bad) {
+      var box = document.getElementById('tp-panels'); if (!box) return;
+      box.innerHTML = (bad.length ? '<p class="callout x-warn">Could not load ' + bad.map(function (b) { return BK[b].name; }).join(', ') + '. You may be offline: download it on the <a href="#/books/offline">Books page</a>.</p>' : '') +
+        tBooks(t).map(function (b) { return panel(b, C[b], bad.indexOf(b) < 0); }).join('');
+    });
+    document.querySelectorAll('[data-tquiz]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cur = hget('xExam', null);
+        if (cur && !cur.done && !window.confirm('You have an exam in progress. Start this quiz and drop it?')) return;
+        btn.disabled = true; btn.textContent = 'Loading…';
+        buildExam({ chs: C, n: +btn.getAttribute('data-tquiz'), timed: false, kind: 'topic', topic: { id: t.id, name: t.name } }).then(function (ex) {
+          if (!ex.items.length) { btn.textContent = 'Could not load (offline?)'; return; }
+          hset('xExam', ex); location.hash = '#/exam/go';
+        });
+      });
+    });
+  }
+
+  /* --- topic flashcards: the review screen, fed with this topic's cards --- */
+  function topicCards(t) {
+    var P = hget('xTopicPrefs', null) || {}, n = P.n || 20;
+    return '<div class="wrap page x-page x-tp">' + tBack(t) +
+      '<header class="page__head"><p class="eyebrow">Flashcards</p><h1>' + esc(t.name) + '</h1><p>Cards from this topic’s chapters in ' + tBooks(t).map(function (b) { return BK[b].name; }).join(', ') + ': cards due first, then cards you have not seen. Ratings are saved in each book, as in Daily review.</p></header>' +
+      '<section class="card"><fieldset class="setting"><legend>How many</legend><div class="seg">' + [10, 20, 40].map(function (x) { return '<label><input type="radio" name="tcn" value="' + x + '"' + (x === n ? ' checked' : '') + '><span>' + x + '</span></label>'; }).join('') + '</div></fieldset>' +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="tc-go">Start</button></p></section><div id="x-area" aria-live="polite"></div></div>';
+  }
+  function afterTopicCards(t) {
+    var go = document.getElementById('tc-go'); if (!go) return;
+    if (REV && REV.topic === t.id) { drawReview(); }
+    go.addEventListener('click', function () {
+      var s = document.querySelector('input[name="tcn"]:checked'), n = s ? +s.value : 20;
+      hset('xTopicPrefs', { n: n });
+      var C = tChs(t), refs = [];
+      Object.keys(C).forEach(function (b) { C[b].forEach(function (ch) { cardDecks(b).forEach(function (d) { if (BK[b].kind !== 'companion' || CH[b][ch][3][d]) refs.push({ b: b, ch: ch, deck: d }); }); }); });
+      REV = { queue: [], done: 0, right: 0, loading: true, failed: [], topic: t.id };
+      drawReview();
+      ensure(refs).then(function (failed) {
+        var due = [], fresh = [], d0 = today(), now = endOfDay();
+        refs.forEach(function (rf) {
+          var b = rf.b, S = srsOf(b), ids;
+          if (BK[b].kind === 'companion') ids = ((REG[b].chapters[rf.ch] || {})[rf.deck] || []).map(function (x) { return x.id; });
+          else if (BK[b].kind === 'mi') ids = (function () { var m = null; REG.mi.list.forEach(function (x) { if (String(x.id) === rf.ch) m = x; }); return m ? (m[rf.deck] || []).map(function (x) { return x.id; }) : []; })();
+          else ids = sheaItems(rf.ch, rf.deck);
+          ids.forEach(function (id) {
+            var r = { b: b, ch: rf.ch, deck: rf.deck, id: id }, s = S[cardKey(r)];
+            if (!s) { r.fresh = true; fresh.push(r); } else if (b === 'shea' ? s.due <= now : s.d <= d0) due.push(r);
+          });
+        });
+        var pick = shuffle(due).slice(0, n); pick = pick.concat(shuffle(fresh).slice(0, n - pick.length));
+        REV.queue = pick.map(function (r) { r.c = rawItem(r.b, r.ch, r.deck, r.id); return r; }).filter(function (r) { return r.c; });
+        REV.failed = failed; REV.loading = false; REV.total = REV.queue.length;
+        drawReview();
+      });
+    });
+  }
+
+  /* --- teach it back --- */
+  var TEACH = null;   // { t, queue:[prompt], done, shown }
+  function topicTeach(t) {
+    var S = teachStore(), P = t ? tPrompts(t) : [], d0 = today();
+    return '<div class="wrap page x-page x-tp">' + (t ? tBack(t) : qBack('#/topic', 'Topic mode')) +
+      '<header class="page__head"><p class="eyebrow">Teach it back</p><h1>' + esc(t ? t.name : 'Due today') + '</h1><p>Explain it out loud or in writing as if teaching a first year, then compare with the books’ high yield and grade yourself. Each prompt comes back on a spaced schedule: sooner if you missed it, later if you got it.</p></header>' +
+      (t ? '<section class="card"><h2 class="x-h2">Prompts</h2><ul class="x-tpl">' + P.map(function (p) {
+        var s = S[p.key];
+        return '<li>' + tagB(p.b) + ' <span>' + esc(p.text) + '</span> <span class="muted">' + (!s ? 'new' : s.d <= d0 ? 'due' : 'next ' + esc(fmtDate(s.d * 864e5 + 432e5))) + '</span></li>';
+      }).join('') + '</ul><p class="dacts"><button type="button" class="btn btn--solid" id="tt-go">Start</button></p></section>' : '') +
+      '<div id="tt-area" aria-live="polite"></div></div>';
+  }
+  function startTeach(t) {
+    var list;
+    if (t) { var due = teachDue(t), fresh = teachNew(t); list = due.concat(fresh); if (!list.length) list = tPrompts(t); list = list.map(function (p) { p.t = t; return p; }); }
+    else { list = []; topics().forEach(function (x) { teachDue(x).forEach(function (p) { p.t = x; list.push(p); }); }); }
+    TEACH = { queue: list, done: 0, shown: false, topic: t ? t.id : 'due' };
+    var need = {}; list.forEach(function (p) { need[p.t.id] = p.t; });
+    var area = document.getElementById('tt-area'); if (area) area.innerHTML = '<div class="card dq"><p>Loading…</p></div>';
+    Promise.all(Object.keys(need).map(function (k) { return loadTopic(need[k]); })).then(drawTeach);
+  }
+  function drawTeach() {
+    var area = document.getElementById('tt-area'); if (!area || !TEACH) return;
+    var p = TEACH.queue[0];
+    if (!p) { area.innerHTML = '<div class="card dq"><h2>' + (TEACH.done ? 'Done' : 'Nothing due') + '</h2><p>' + (TEACH.done ? plural(TEACH.done, 'explanation') + ' graded.' : 'No teach-back prompts are due. Open a topic and start its prompts.') + '</p><p class="dacts"><a class="btn btn--solid" href="#/topic">All topics</a></p></div>'; return; }
+    var chs = tChs(p.t)[p.b] || [], S = teachStore()[p.key];
+    area.innerHTML = '<div class="card dq"><p class="x-prog">' + TEACH.queue.length + ' left · ' + TEACH.done + ' done</p><p class="dq__n">' + tagB(p.b) + '<span>' + esc(p.t.name) + '</span></p>' +
+      '<p class="dq__stem x-big">' + esc(p.text) + '</p>' +
+      '<label class="share__label" for="tt-txt">Your explanation (type, or use your keyboard’s dictation)</label><textarea id="tt-txt" class="share__input x-tt__txt" rows="5">' + esc(TEACH.draft || '') + '</textarea>' +
+      (TEACH.shown ? '<div class="x-tt__src"><p class="eyebrow">What ' + esc(BK[p.b].name) + ' says</p>' + chs.map(function (ch) {
+          var hy = hyOf(p.b, ch);
+          return '<h3><a href="' + esc(chHy(p.b, ch)) + '">Ch ' + esc(CH[p.b][ch][1]) + ' · ' + esc(CH[p.b][ch][2]) + '</a></h3>' + (hy.length ? hy.map(function (x) { return '<details class="x-tphy"><summary>' + esc(x.topic) + ' <span class="muted">(' + x.items.length + ')</span></summary><ul>' + x.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></details>'; }).join('') : '<p class="muted">High yield could not be loaded (offline?). Open the chapter instead.</p>');
+        }).join('') + '</div>' +
+        '<div class="drate x-rate x-rate--3" role="group" aria-label="How did you do?">' + [[3, 'Got it'], [2, 'Partly'], [1, 'Missed']].map(function (g) { return '<button type="button" class="btn drate__b drate__b--' + (g[0] === 3 ? 4 : g[0] === 1 ? 1 : 2) + '" data-tg="' + g[0] + '">' + g[1] + '<small>' + ivLabel(srsNext(S, g[0]).i) + '</small></button>'; }).join('') + '</div>'
+        : '<p class="dacts"><button type="button" class="btn btn--solid" id="tt-show">Show what the book says</button></p>') + '</div>';
+    var txt = area.querySelector('#tt-txt'); txt.addEventListener('input', function () { TEACH.draft = txt.value; });
+    var sh = area.querySelector('#tt-show'); if (sh) sh.addEventListener('click', function () { TEACH.shown = true; drawTeach(); var f = area.querySelector('[data-tg="3"]'); if (f) f.scrollIntoView({ block: 'nearest' }); });
+    area.querySelectorAll('[data-tg]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = +b.getAttribute('data-tg'), St = teachStore(); St[p.key] = srsNext(St[p.key], g); hset('xTeach', St);
+        TEACH.queue.shift(); TEACH.done++; TEACH.shown = false; TEACH.draft = '';
+        if (g === 1) TEACH.queue.splice(Math.min(2, TEACH.queue.length), 0, p);
+        drawTeach(); var top = document.getElementById('tt-area'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView();
+      });
+    });
+  }
+  function afterTopicTeach(t) {
+    if (TEACH && TEACH.topic === (t ? t.id : 'due')) { drawTeach(); }
+    else if (!t) startTeach(null);
+    var go = document.getElementById('tt-go'); if (go) go.addEventListener('click', function () { startTeach(t); });
+  }
+
+  function topicHtml(a) {
+    if (!a[0]) return topicHome();
+    if (a[0] === 'due') return topicTeach(null);
+    var t = topicById(a[0]);
+    if (!t) return '<div class="wrap page x-page">' + qBack('#/topic', 'Topic mode') + '<header class="page__head"><h1>Topic not found</h1><p><a href="#/topic">See all topics</a>.</p></header></div>';
+    if (a[1] === 'cards') return topicCards(t);
+    if (a[1] === 'teach') return topicTeach(t);
+    return topicPage(t);
+  }
+  function topicAfter(a) {
+    var t = a[0] && a[0] !== 'due' ? topicById(a[0]) : null;
+    if (a[1] !== 'cards' && REV && REV.topic) REV = null;
+    if (a[1] !== 'teach' && a[0] !== 'due') TEACH = null;
+    if (!a[0]) afterTopicHome();
+    else if (a[0] === 'due') afterTopicTeach(null);
+    else if (t && a[1] === 'cards') afterTopicCards(t);
+    else if (t && a[1] === 'teach') afterTopicTeach(t);
+    else if (t) afterTopicPage(t);
+    document.title = (t ? t.name : 'Topic mode') + ' — PsychStudy';
+  }
+
+  /* ===================== BOARD COUNTDOWN AND PLAN (pass 5c) ===================== */
+  /* #/board: days to the Philippine board exam and a week-by-week plan to it, built from the topics (data/topics.js) so
+     each week studies one disorder family across the chosen books. Kaplan is the core; Stahl is a switch (on, like the
+     Board exam, until the program confirms the board covers it); DSM-5-TR chapters can be added. The last weeks are
+     kept for review (board exams, Mistakes, Weak topics). Hub keys: board {date, start, stahl, dsm, skip:[b|ch]},
+     boardDone {b|ch: time}. The exam date is never guessed: the resident enters it from the official announcement. */
+  var BCODE = { kaplan: 'k', stahl: 's', dsm: 'd' };
+  function bPrefs() { var p = hget('board', null) || {}; return { date: p.date || '', start: p.start || '', stahl: p.stahl !== false, dsm: !!p.dsm, skip: p.skip || [] }; }
+  function bDone() { var d = hget('boardDone', {}); return d && typeof d === 'object' ? d : {}; }
+  function dayOf(iso) { var p = String(iso).split('-'); return p.length === 3 ? Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5) : null; }
+  function isoOf(day) { var d = new Date(day * 864e5); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+  function mondayOf(day) { return day - ((new Date(day * 864e5).getUTCDay() + 6) % 7); }
+  function fmtDay(day, long) { try { return new Date(day * 864e5).toLocaleDateString(undefined, long ? { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (e) { return isoOf(day); } }
+  function chWeight(b, ch) { var f = CH[b][ch][3], n = 0; Object.keys(f).forEach(function (d) { var v = f[d]; n += Array.isArray(v) ? v[1] : typeof v === 'number' ? v : 0; }); return n || 1; }
+  /* Study units in plan order: one per topic (Kaplan order), each with the not-yet-planned chapters of the chosen books. */
+  function bUnits(P) {
+    var books = ['kaplan'].concat(P.stahl ? ['stahl'] : []).concat(P.dsm ? ['dsm'] : []), seen = {}, units = [];
+    function kIdx(t) { var k = t.k || []; return k.length ? Math.min.apply(null, k.map(function (c) { return chIdx('kaplan', c); })) : 999; }
+    topics().slice().sort(function (a, b) { return kIdx(a) - kIdx(b); }).forEach(function (t) {
+      var chs = [];
+      books.forEach(function (b) { (t[BCODE[b]] || []).forEach(function (ch) { var k = b + '|' + ch; if (CH[b][ch] && !seen[k]) { seen[k] = 1; chs.push({ b: b, ch: ch, w: chWeight(b, ch) }); } }); });
+      if (chs.length) units.push({ t: t, chs: chs, w: chs.reduce(function (s, c) { return s + c.w; }, 0) });
+    });
+    return units;
+  }
+  function bPlan(P) {
+    var exam = dayOf(P.date), t0 = today(); if (exam == null) return null;
+    var start = P.start ? dayOf(P.start) : mondayOf(t0); if (start == null || start > exam) start = mondayOf(t0);
+    var nWeeks = Math.max(1, Math.ceil((exam - start) / 7)), reviewW = nWeeks >= 12 ? Math.min(4, Math.round(nWeeks * 0.15)) : nWeeks >= 6 ? 2 : nWeeks >= 3 ? 1 : 0, studyW = nWeeks - reviewW;
+    var skip = {}; P.skip.forEach(function (k) { skip[k] = 1; });
+    var units = bUnits(P).map(function (u) { u.chs = u.chs.filter(function (c) { return !skip[c.b + '|' + c.ch]; }); u.w = u.chs.reduce(function (s, c) { return s + c.w; }, 0); return u; }).filter(function (u) { return u.chs.length; });
+    var total = units.reduce(function (s, u) { return s + u.w; }, 0), acc = 0, weeks = [];
+    for (var i = 0; i < nWeeks; i++) weeks.push({ no: i + 1, from: start + i * 7, to: Math.min(start + i * 7 + 6, exam), units: [], review: i >= studyW });
+    /* chapters go to weeks by running weight (book order within each topic), so a large topic spills into the next week;
+       within a week, the chapters of one topic stay together under that topic */
+    units.forEach(function (u) {
+      u.chs.forEach(function (c) {
+        var g = Math.max(0, Math.min(studyW - 1, Math.floor((acc + c.w / 2) / (total / Math.max(1, studyW))))), W = weeks[g], last = W.units[W.units.length - 1];
+        if (!last || last.t !== u.t) { last = { t: u.t, chs: [] }; W.units.push(last); }
+        last.chs.push(c); acc += c.w;
+      });
+    });
+    return { exam: exam, start: start, weeks: weeks, studyW: studyW, reviewW: reviewW, skipped: P.skip.length };
+  }
+  function curWeek(plan) { var t = today(); for (var i = 0; i < plan.weeks.length; i++) if (t >= plan.weeks[i].from && t <= plan.weeks[i].to) return plan.weeks[i]; return null; }
+  function planChs(plan) { var out = []; plan.weeks.forEach(function (w) { w.units.forEach(function (u) { u.chs.forEach(function (c) { out.push(c.b + '|' + c.ch); }); }); }); return out; }
+  function boardStatus() {
+    var P = bPrefs(), plan = bPlan(P); if (!plan) return null;
+    var D = bDone(), all = planChs(plan), done = all.filter(function (k) { return D[k]; }).length, t = today(), due = 0;
+    plan.weeks.forEach(function (w) { if (w.to < t) w.units.forEach(function (u) { due += u.chs.length; }); });
+    return { days: Math.max(0, plan.exam - t), done: done, total: all.length, behind: Math.max(0, due - done), plan: plan };
+  }
+  function boardHome() {
+    var P = bPrefs(), plan = bPlan(P);
+    if (!plan) return boardSetup(P, true);
+    var D = bDone(), st = boardStatus(), cw = curWeek(plan), past = plan.exam < today();
+    function chLine(c) {
+      var k = c.b + '|' + c.ch;
+      return '<li><label class="check"><input type="checkbox" data-bd="' + esc(k) + '"' + (D[k] ? ' checked' : '') + '><span>' + tagB(c.b) + ' <a href="' + esc(chHy(c.b, c.ch)) + '">Ch ' + esc(CH[c.b][c.ch][1]) + ' · ' + esc(CH[c.b][c.ch][2]) + '</a></span></label></li>';
+    }
+    function weekHtml(w) {
+      var on = cw && cw.no === w.no, n = 0, d = 0; w.units.forEach(function (u) { u.chs.forEach(function (c) { n++; if (D[c.b + '|' + c.ch]) d++; }); });
+      return '<section class="card x-bw' + (on ? ' is-now' : '') + (w.to < today() ? ' is-past' : '') + '" id="bw' + w.no + '"><h2 class="x-h2">Week ' + w.no + ' <span class="muted">' + esc(fmtDay(w.from)) + ' – ' + esc(fmtDay(w.to)) + '</span>' + (on ? ' <span class="x-now">This week</span>' : '') + '</h2>' +
+        (w.review ? '<p>Review week: a timed board exam, your mistakes and your weakest topics.</p><p class="dacts"><a class="btn btn--small btn--solid" href="#/exam">Board exam</a><a class="btn btn--small" href="#/mistakes">Mistakes</a><a class="btn btn--small" href="#/weak">Weak topics</a></p>'
+          : (n ? '<p class="muted x-bw__m">' + d + ' of ' + plural(n, 'chapter') + ' done</p>' : '<p class="muted">Catch-up week.</p>') + w.units.map(function (u) {
+            return '<div class="x-bu"><h3><a href="#/topic/' + esc(u.t.id) + '">' + esc(u.t.name) + '</a></h3><ul class="x-bul">' + u.chs.map(chLine).join('') + '</ul><p class="dacts x-bu__a"><a class="btn btn--small" href="#/topic/' + esc(u.t.id) + '">Topic overview</a><a class="btn btn--small" href="#/topic/' + esc(u.t.id) + '/teach">Teach it back</a></p></div>';
+          }).join('')) + '</section>';
+    }
+    return '<div class="wrap page x-page x-bd">' + crumb() +
+      '<header class="page__head"><h1>Board countdown and plan</h1><p>Philippine board exam on ' + esc(fmtDay(plan.exam, true)) + '. Kaplan-focused' + (P.stahl ? ', with Stahl' : '') + (P.dsm ? ', with DSM-5-TR' : '') + '; each week takes one or two topics through every chosen book, and the last ' + plural(plan.reviewW, 'week') + ' are for review.</p></header>' +
+      '<div class="x-bcount"><div><strong>' + st.days + '</strong><span>' + (st.days === 1 ? 'day' : 'days') + ' to the exam</span></div>' +
+        (cw ? '<div><strong>' + cw.no + '/' + plan.weeks.length + '</strong><span>plan week' + (cw.review ? ' (review)' : '') + '</span></div>' : '') +
+        '<div><strong>' + st.done + '/' + st.total + '</strong><span>chapters done</span></div>' +
+        '<div><strong>' + (st.behind ? st.behind : '✓') + '</strong><span>' + (st.behind ? plural(st.behind, 'chapter') + ' behind' : 'on track') + '</span></div></div>' +
+      (past ? '<p class="callout">The exam date has passed. Set the next one in <a href="#/board/setup">Plan settings</a>.</p>' : '') +
+      '<p class="dacts"><a class="btn btn--small" href="#/board/setup">Plan settings</a><button type="button" class="btn btn--small" id="bd-restart">Restart from this week</button>' + (cw ? '<a class="btn btn--small" href="#bw' + cw.no + '" id="bd-jump">Go to this week</a>' : '') + '</p>' +
+      (plan.skipped ? '<p class="note">' + plural(plan.skipped, 'chapter') + ' you had already done when you restarted are left out of the weeks below.</p>' : '') +
+      plan.weeks.map(weekHtml).join('') +
+      '<p class="note">Ticks are saved on this device. The plan never adds study content of its own: each chapter link opens the book’s high yield.</p></div>';
+  }
+  function boardSetup(P, first) {
+    return '<div class="wrap page x-page x-bd">' + (first ? crumb() : qBack('#/board', 'Board countdown and plan')) +
+      '<header class="page__head"><h1>' + (first ? 'Board countdown and plan' : 'Plan settings') + '</h1><p>Enter the date of the Philippine board exam from the official announcement, and the plan spreads Kaplan (and the books you add) over the weeks until then, topic by topic, with review weeks at the end.</p></header>' +
+      '<section class="card"><label class="share__label" for="bd-date">Exam date</label><input id="bd-date" class="share__input x-bd__date" type="date" value="' + esc(P.date) + '" min="' + isoOf(today()) + '">' +
+      '<fieldset class="setting x-bd__books"><legend>Books</legend>' +
+        '<label class="check"><input type="checkbox" checked disabled> <span><b>Kaplan & Sadock’s Synopsis</b>: the core of the board exam (always included)</span></label>' +
+        '<label class="check"><input type="checkbox" id="bd-stahl"' + (P.stahl ? ' checked' : '') + '> <span><b>Stahl</b>: included until your program confirms whether the board covers it; untick it if not</span></label>' +
+        '<label class="check"><input type="checkbox" id="bd-dsm"' + (P.dsm ? ' checked' : '') + '> <span><b>DSM-5-TR</b>: add its chapters to the same topics</span></label></fieldset>' +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="bd-save">' + (first ? 'Make my plan' : 'Save') + '</button></p><p class="note" id="bd-msg" aria-live="polite"></p></section></div>';
+  }
+  function afterBoard(a, rerender) {
+    var save = document.getElementById('bd-save');
+    if (save) save.addEventListener('click', function () {
+      var d = document.getElementById('bd-date').value, P = bPrefs();
+      if (!d || dayOf(d) == null || dayOf(d) <= today()) { document.getElementById('bd-msg').textContent = 'Enter an exam date after today.'; return; }
+      P.date = d; P.stahl = document.getElementById('bd-stahl').checked; P.dsm = document.getElementById('bd-dsm').checked;
+      if (!P.start) P.start = isoOf(mondayOf(today()));
+      hset('board', P); if (location.hash === '#/board') rerender(); else location.hash = '#/board';
+    });
+    document.querySelectorAll('[data-bd]').forEach(function (c) {
+      c.addEventListener('change', function () { var D = bDone(), k = c.getAttribute('data-bd'); if (c.checked) D[k] = Date.now(); else delete D[k]; hset('boardDone', D); });
+    });
+    var rs = document.getElementById('bd-restart');
+    if (rs) rs.addEventListener('click', function () {
+      if (!window.confirm('Spread the chapters you have not ticked over the weeks from this week to the exam? Your ticks are kept.')) return;
+      var P = bPrefs(), D = bDone(); P.start = isoOf(mondayOf(today()));
+      P.skip = bUnits(P).reduce(function (o, u) { u.chs.forEach(function (c) { if (D[c.b + '|' + c.ch]) o.push(c.b + '|' + c.ch); }); return o; }, []);
+      hset('board', P); rerender();
+    });
+    var j = document.getElementById('bd-jump');
+    if (j) j.addEventListener('click', function (e) { e.preventDefault(); var el = document.getElementById(j.getAttribute('href').slice(1)); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } });
+    document.title = 'Board countdown and plan — PsychStudy';
+  }
+
   /* ===================== hub entry points ===================== */
-  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder' };
+  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan' };
   window.PSX_VIEW = {
     html: function (key, a) {
       if (key === 'quiz') return quizHtml(a);
+      if (key === 'topic') return topicHtml(a);
+      if (key === 'board') return a[0] === 'setup' ? boardSetup(bPrefs(), false) : boardHome();
       if (key === 'review') return reviewHome();
       if (key === 'exam') return a[0] === 'go' ? examGo() : a[0] === 'r' ? examResult(a[1]) : examSetup();
       if (key === 'mistakes') return a[0] === 'go' ? mistakesGo(a[1] || 'all') : mistakesHome();
@@ -1116,7 +1481,9 @@
       if (key !== 'exam' || a[0] !== 'go') clearInterval(TICK);
       if (key !== 'quiz' || a[0] !== 'host') stopHost();
       if (key === 'quiz') { REV = null; quizAfter(a); return; }
-      if (key !== 'review') REV = null;
+      if (key === 'topic') { topicAfter(a); return; }
+      if (key === 'board') { afterBoard(a, rerender); return; }
+      if (key !== 'review' || (REV && REV.topic)) REV = null;
       if (key === 'review') afterReview(rerender);
       else if (key === 'exam') { if (a[0] === 'go') afterExamGo(rerender); else if (a[0] === 'r') afterExamResult(a[1]); else afterExamSetup(rerender); }
       else if (key === 'mistakes') { if (a[0] === 'go') afterMistakesGo(a[1] || 'all'); }

@@ -120,6 +120,8 @@
     { label: 'Board exam', href: '#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Mistakes', href: '#/mistakes', icon: 'info', group: 'Exam prep', tile: false },
     { label: 'Weak topics', href: '#/weak', icon: 'star', group: 'Exam prep', tile: false },
+    { label: 'Topic mode', href: '#/topic', icon: 'book', group: 'Exam prep', tile: false },
+    { label: 'Board countdown and plan', href: '#/board', icon: 'calendar', group: 'Exam prep', tile: false },
     { label: 'Monthly quiz builder', href: '#/quiz', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Offline downloads', href: '#/books/offline', icon: 'clock', group: 'App', tile: false },
@@ -140,7 +142,8 @@
   (window.DRUG_NAMES || []).forEach(function (d) {
     SEARCH_INDEX.push({ title: d[1], text: 'drug ' + d[1] + (d[2] === 'ks' ? ' Kaplan Stahl' : d[2] === 'k' ? ' Kaplan' : ' Stahl'), href: '#/drugs/d/' + d[0], kind: 'Drugs' });
   });
-  [['Monthly quiz builder', 'monthly quiz builder make a quiz share link QR code print answer key projector team round Kaplan Stahl DSM', '#/quiz'],
+  (window.PS_TOPICS || []).forEach(function (x) { SEARCH_INDEX.push({ title: x.name, text: 'topic ' + x.name + ' ' + (x.also || ''), href: '#/topic/' + x.id, kind: 'Topic' }); });
+  [['Topic mode', 'topic mode one disorder across all books overview teach it back', '#/topic'], ['Board countdown and plan', 'board exam countdown study plan schedule weeks Philippine boards', '#/board'], ['Monthly quiz builder', 'monthly quiz builder make a quiz share link QR code print answer key projector team round Kaplan Stahl DSM', '#/quiz'],
    ['Board exam', 'board exam timed mixed questions all books', '#/exam'], ['Daily review', 'daily review due flashcards all books', '#/review'],
    ['Mistakes', 'mistakes redo wrong answers', '#/mistakes'], ['Weak topics', 'weak topics weakest chapters drill', '#/weak']].forEach(function (x) {
     SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Exam prep' });
@@ -473,7 +476,7 @@
         if (iT >= 0) score += iT === 0 ? 6 : 4;
         if (iX >= 0) score += 1;
       });
-      if (ok) out.push({ e: e, score: score });
+      if (ok) out.push({ e: e, score: score + (e.kind === 'Topic' ? 8 : 0) });   // a whole topic before single cards
     });
     out = out.concat(bookHits(ts));
     out.sort(function (a, b) { return b.score - a.score; });
@@ -706,8 +709,13 @@
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
     { t: 'Monthly quiz builder', m: function () { var n = (store.get('xQuizzes', []) || []).length; return n ? n + ' saved quiz' + (n === 1 ? '' : 'zes') + ' · share by link, QR or print' : 'Kaplan, Stahl and DSM-5-TR · share by link, QR or print'; }, href: '#/quiz', ico: 'list' },
-    { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
-    { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }
+    { t: 'Topic mode', m: function () { return (window.PS_TOPICS || []).length + ' topics, each across all five books: overview, quiz, cards, teach it back'; }, href: '#/topic', ico: 'book' },
+    { t: 'Board countdown and plan', m: function () {
+        var b = store.get('board', null), p = b && b.date && String(b.date).split('-');
+        if (!p || p.length !== 3) return 'Philippine boards · set your exam date for a week-by-week plan';
+        var d0 = new Date(); d0.setHours(0, 0, 0, 0); var n = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - d0) / 864e5);
+        return n >= 0 ? n + ' day' + (n === 1 ? '' : 's') + ' to the boards · your week-by-week plan' : 'Exam date passed · set the next one';
+      }, href: '#/board', ico: 'calendar' }
   ];
 
   VIEWS.home = function () {
@@ -768,8 +776,8 @@
     xLoad.catch(function () { xLoad = null; });
     return xLoad;
   }
-  ['review', 'exam', 'mistakes', 'weak', 'quiz'].forEach(function (key) {
-    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder' }[key];
+  ['review', 'exam', 'mistakes', 'weak', 'quiz', 'topic', 'board'].forEach(function (key) {
+    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan' }[key];
     VIEWS[key] = function () {
       var a = [].slice.call(arguments);
       if (window.PSX_VIEW) return window.PSX_VIEW.html(key, a);
