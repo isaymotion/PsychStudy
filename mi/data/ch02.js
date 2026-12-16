@@ -1,5 +1,6 @@
 /* Chapter 2 — Motivational Counseling and Brief Intervention. Source: SAMHSA TIP 35 (2019), pp. 17–33. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 2,
  "title": "Motivational Counseling and Brief Intervention",
@@ -12,6 +13,113 @@ window.MI_CHAPTERS.push({
   "Personalized feedback about a client’s use of substances relative to others and level of health-related risk can enhance client motivation to change substance use behaviors.",
   "Counselor focus and motivational counseling strategies should be tailored to the client’s stage in the Stages of Change (SOC) model.",
   "Effective motivational counseling approaches can be brief — a brief intervention (BI) or brief treatment (BT) — or comprehensive, as in screening, brief intervention, and referral to treatment (SBIRT)."
+ ],
+ "sections": [
+  {
+   "id": "elements",
+   "h": "Elements of Effective Motivational Counseling",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "FRAMES (Miller & Sanchez, 1994)"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Letter",
+      "Element",
+      "What it means"
+     ],
+     "rows": [
+      [
+       "F",
+       "Feedback",
+       "On personal risk relative to population norms, given after substance use assessment."
+      ],
+      [
+       "R",
+       "Responsibility",
+       "Responsibility for change is placed with the client."
+      ],
+      [
+       "A",
+       "Advice",
+       "About changing substance use, given by the counselor nonjudgmentally."
+      ],
+      [
+       "M",
+       "Menu of options",
+       "Treatment alternatives offered to the client."
+      ],
+      [
+       "E",
+       "Empathic counseling style",
+       "Warmth, respect and understanding, demonstrated and emphasized by the counselor."
+      ],
+      [
+       "S",
+       "Self-efficacy",
+       "Supported by the counselor to encourage client change."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "culture",
+   "h": "Special Applications and Cultural Responsiveness",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 2.4 — RESPECT: a mnemonic for cultural responsiveness"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Letter",
+      "Principle",
+      "What to do"
+     ],
+     "rows": [
+      [
+       "R",
+       "Respect",
+       "Understand how respect is shown in different cultures; show it verbally and nonverbally."
+      ],
+      [
+       "E",
+       "Explanatory model",
+       "Explore the client’s understanding of their use and cultural beliefs about misuse and how people change."
+      ],
+      [
+       "S",
+       "Sociocultural context",
+       "Recognize how class, gender, race, ethnicity, sexual or gender identity, age, SES and other characteristics may affect treatment."
+      ],
+      [
+       "P",
+       "Power",
+       "Acknowledge the power differential between counselor and client."
+      ],
+      [
+       "E",
+       "Empathy",
+       "Express genuine interest in the client’s perspective and concerns."
+      ],
+      [
+       "C",
+       "Concerns and fears",
+       "Elicit concerns about seeking help and entering treatment."
+      ],
+      [
+       "T",
+       "Trust / therapeutic alliance",
+       "Trust must be earned; act in ways that enhance the relationship."
+      ]
+     ]
+    }
+   ]
+  }
  ],
  "highYield": [
   "Any clinical strategy that enhances client motivation for change is a <strong>motivational intervention</strong> — counseling, assessment or feedback.",

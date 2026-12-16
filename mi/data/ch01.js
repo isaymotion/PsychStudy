@@ -1,5 +1,6 @@
 /* Chapter 1 — A New Look at Motivation. Source: SAMHSA TIP 35 (2019), pp. 1–16. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 1,
  "title": "A New Look at Motivation",
@@ -13,6 +14,7 @@ window.MI_CHAPTERS.push({
   "Counselor use of empathy, not authority and power, is essential to enhancing client motivation to change.",
   "The Transtheoretical Model (TTM) of the Stages of Change (SOC) is a useful overarching framework that helps you tailor specific counseling strategies to the different stages."
  ],
+ "sections": [],
  "highYield": [
   "Motivation is a <strong>dynamic, fluid, multidimensional state</strong> — not a static client trait. No one is totally unmotivated.",
   "Two components of motivation predict good outcomes: <strong>importance</strong> of change and <strong>confidence</strong> in the ability to change.",

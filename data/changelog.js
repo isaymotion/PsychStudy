@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.3.0',
+    date: '2026-12-16',
+    title: 'Shea and Motivational Interviewing join PsychStudy',
+    items: [
+      { type: 'feature', text: 'Shea is ready: each chapter’s high-yield box (must know, pitfalls, words to use) with its summarized cases and practice links, quick review, response practice, chapter quizzes, simulated interviews, technique drills, flashcards and Sa Tagalog.', href: 'shea/' },
+      { type: 'feature', text: 'Motivational Interviewing (SAMHSA TIP 35) is ready: key messages and high-yield points, flashcards, quizzes, exams, daily review, stage by stage, skill drills, writing practice, role-play, the pocket card and the screening tools.', href: 'mi/' },
+      { type: 'feature', text: 'All five books are now open, and the home search looks inside Shea and MI too.', href: '#/search/change%20talk' },
+      { type: 'update', text: 'Progress in the Shea Trainer and the MI Trainer carries over on the same device.' }
+    ]
+  },
+  {
     version: '1.2.0',
     date: '2026-12-16',
     title: 'DSM-5-TR joins PsychStudy',

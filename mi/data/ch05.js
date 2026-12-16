@@ -1,5 +1,6 @@
 /* Chapter 5 — From Contemplation to Preparation: Increasing Commitment. Source: SAMHSA TIP 35 (2019), pp. 83–93. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 5,
  "title": "From Contemplation to Preparation: Increasing Commitment",
@@ -13,6 +14,77 @@ window.MI_CHAPTERS.push({
   "You can use motivational counseling strategies to help clients resolve ambivalence about change.",
   "When using a decisional balance (DB) strategy, you briefly reflect clients’ reasons for continuing substance use (sustain talk) but emphasize clients’ reasons for change (change talk).",
   "Motivational counseling strategies to enhance commitment to change move clients closer to the Preparation stage and taking steps to change."
+ ],
+ "sections": [
+  {
+   "id": "intro",
+   "h": "Contemplation: Counseling Strategies",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 5.1 — Counseling strategies for Contemplation"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Area",
+      "Content"
+     ],
+     "rows": [
+      [
+       "Client motivation",
+       "Acknowledges concerns and is considering change but is ambivalent and uncertain. Begins to reflect on substance use and consider choices and options for change."
+      ],
+      [
+       "Counselor focus",
+       "Normalize and resolve ambivalence. Help the client tip the DB scales toward change."
+      ],
+      [
+       "Counseling strategies",
+       "Shift focus from extrinsic to intrinsic motivation. Summarize client concerns. Assess where the client is on the decisional scale. Explore pros and cons of use and of change. Reexplore values. Emphasize personal choice and responsibility. Explore understanding of change and expectations of treatment. Reintroduce feedback. Explore self-efficacy. Summarize change talk. Enhance commitment to change."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "db",
+   "h": "Help Tip the Decisional Balance Toward Change",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Assess where the client is on the decisional scale"
+    },
+    {
+     "t": "h3",
+     "x": "Explore the pros and cons"
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 5.3 — Decisional Balance Sheet (Connors et al., 2013)"
+    },
+    {
+     "t": "table",
+     "head": [
+      "",
+      "Reasons to continue use (status quo)",
+      "Reasons to change use (change)"
+     ],
+     "rows": [
+      [
+       "About substance use",
+       "Positives of substance use",
+       "Negatives of substance use"
+      ],
+      [
+       "About changing",
+       "Negatives of changing substance use",
+       "Positives of changing substance use"
+      ]
+     ]
+    }
+   ]
+  }
  ],
  "highYield": [
   "Contemplation: concerns recognized, but strong ambivalence. Counselor focus: normalize and resolve ambivalence; tip the DB toward change.",

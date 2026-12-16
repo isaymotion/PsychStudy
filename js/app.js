@@ -113,6 +113,8 @@
     { label: 'Kaplan', href: 'kaplan/', icon: 'book', group: 'Books', tile: false },
     { label: 'Stahl', href: 'stahl/', icon: 'book', group: 'Books', tile: false },
     { label: 'DSM-5-TR', href: 'dsm/', icon: 'book', group: 'Books', tile: false },
+    { label: 'Shea', href: 'shea/', icon: 'book', group: 'Books', tile: false },
+    { label: 'Motivational Interviewing', href: 'mi/', icon: 'book', group: 'Books', tile: false },
     { label: 'Drugs: Kaplan + Stahl', href: '#/drugs', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Kaplan board exam', href: 'kaplan/#/exam', icon: 'list', group: 'Exam prep', tile: false },
@@ -675,9 +677,9 @@
   var PREP = [
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
-    { t: 'Board-style exam', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
-    { t: 'Daily review', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
-    { t: 'Mistakes and weak topics', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
+    { t: 'Board-style exam', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
+    { t: 'Daily review', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
+    { t: 'Mistakes and weak topics', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
     { t: 'Monthly quiz builder', m: 'Kaplan, Stahl and DSM-5-TR · pass 5', soon: true },
     { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
     { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }

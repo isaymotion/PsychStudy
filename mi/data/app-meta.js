@@ -1,10 +1,10 @@
 /* App identity. Edit these values (or let the scaffolding script fill the placeholders). */
 window.APP_META = {
-  name: 'MI Trainer',
+  name: 'PsychStudy MI',
   short: 'MI',
   tagline: 'Motivational Interviewing study app',
-  version: '1.20.0',
-  repo: 'motivational',
+  version: '2.0.0',
+  repo: 'PsychStudy',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 

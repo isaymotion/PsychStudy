@@ -1,4 +1,4 @@
-/* The five books in PsychStudy. status: 'ready' (section open) or 'soon' (data copied, section coming in a later pass).
+/* The five books in PsychStudy. status: 'ready' (section open) or 'soon' (section coming in a later pass).
    Each ready book lives in its own folder (href) and loads only when opened. Counts are for the home and Books pages. */
 window.BOOKS = [
   {
@@ -40,16 +40,26 @@ window.BOOKS = [
     ]
   },
   {
-    id: 'shea', href: 'shea/', status: 'soon', pass: 4, dot: '#3E7A4A',
+    id: 'shea', href: 'shea/', status: 'ready', dot: '#3E7A4A',
     name: 'Shea', short: 'Shea', source: 'Psychiatric Interviewing, 3rd ed.',
-    stat: '23 chapters · coming in pass 4',
-    tools: [['Quick review'], ['Response practice'], ['Chapter quizzes'], ['Simulated interviews'], ['Technique drills'], ['Flashcards'], ['Sa Tagalog']]
+    stat: '18 chapters · 1,200 points, cards and questions',
+    counts: [['18', 'chapters'], ['587', 'high-yield points'], ['75', 'chapter cases'], ['87', 'response-practice moments'], ['108', 'quiz questions'], ['385', 'glossary flashcards'], ['19', 'simulated interviews'], ['13', 'technique drills']],
+    tools: [
+      ['High yield', '#/learn/ch1'], ['Quick review', '#/learn/ch1/review'], ['Response practice', '#/practice/all'], ['Chapter quizzes', '#/quiz'],
+      ['Simulated interviews', '#/simulate'], ['Technique drills', '#/drills'], ['Flashcards', '#/cards/all'], ['Sa Tagalog', '#/tagalog'],
+      ['Bookmarks', '#/bookmarks'], ['Progress', '#/progress'], ['Chapters', '#/learn']
+    ]
   },
   {
-    id: 'mi', href: 'mi/', status: 'soon', pass: 4, dot: '#B7791F',
+    id: 'mi', href: 'mi/', status: 'ready', dot: '#B7791F',
     name: 'Motivational Interviewing', short: 'MI', source: 'SAMHSA TIP 35 (2019)',
-    stat: '8 chapters · coming in pass 4',
-    tools: [['High yield'], ['Flashcards'], ['Quizzes'], ['Glossary'], ['Screening tools'], ['Stages of change'], ['Role-play'], ['Writing drills'], ['Pocket card']]
+    stat: '8 chapters · 750 points, cards and questions',
+    counts: [['8', 'chapters'], ['159', 'high-yield points'], ['27', 'key messages'], ['403', 'flashcards'], ['160', 'quiz questions'], ['179', 'glossary terms'], ['14', 'screening tools']],
+    tools: [
+      ['High yield', '#/c/1/hy'], ['Today', '#/today'], ['Daily review', '#/review'], ['Exam', '#/exam'], ['Mistakes', '#/mistakes'],
+      ['Stage by stage', '#/stages'], ['Skill drills', '#/drills'], ['Write a response', '#/write'], ['Role-play', '#/roleplay'],
+      ['Pocket card', '#/pocket'], ['Screening tools', '#/tools'], ['Glossary', '#/glossary'], ['Progress', '#/progress'], ['Chapters', '#/chapters']
+    ]
   }
 ];
 

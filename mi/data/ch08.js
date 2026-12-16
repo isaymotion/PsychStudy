@@ -1,5 +1,6 @@
 /* Chapter 8 — Integrating Motivational Approaches in SUD Treatment Settings. Source: SAMHSA TIP 35 (2019), pp. 125–135. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 8,
  "title": "Integrating Motivational Approaches in SUD Treatment Settings",
@@ -13,6 +14,7 @@ window.MI_CHAPTERS.push({
   "Adaptations of MI in group counseling, the use of technology, and blended counseling approaches enhance the implementation and integration of motivational interventions into standard treatment methods.",
   "Training and ongoing supervision of counselors are essential for workforce development and integration of motivational counseling approaches into SUD treatment."
  ],
+ "sections": [],
  "highYield": [
   "Integrating MI takes more than workshops: the spirit of MI must run through the whole organization, which goes through its own SOC.",
   "Three adaptations: group counseling, technology, blended approaches.",

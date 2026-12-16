@@ -1,5 +1,6 @@
 /* Chapter 7 — From Action to Maintenance: Stabilizing Change. Source: SAMHSA TIP 35 (2019), pp. 109–124. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 7,
  "title": "From Action to Maintenance: Stabilizing Change",
@@ -12,6 +13,155 @@ window.MI_CHAPTERS.push({
   "In the Maintenance stage of the Stages of Change (SOC) model, clients work toward stabilizing the substance use behavioral changes they have made.",
   "You can support clients in the Maintenance stage by helping them stay motivated, identify triggers that might lead to a return to substance misuse, and develop a plan for coping with situational triggers when they arise.",
   "Relapse prevention counseling (RPC) using a motivational counseling style can prevent a return to substance misuse and help clients reenter the cycle of change quickly if they do return to substance use."
+ ],
+ "sections": [
+  {
+   "id": "intro",
+   "h": "Maintenance and Relapse: Counseling Strategies",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 7.1 — Counseling strategies for Maintenance and Relapse"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Stage",
+      "Client motivation",
+      "Counselor focus",
+      "Counseling strategies"
+     ],
+     "rows": [
+      [
+       "Maintenance",
+       "Has achieved initial goals (abstinence, reduced use, entering treatment) and is working to maintain them.",
+       "Stabilize client change. Support lifestyle changes.",
+       "Engage and retain the client in SUD treatment. Create a coping plan. Identify new behaviors that reinforce change. Identify recovery capital (RC). Reinforce family and social support."
+      ],
+      [
+       "Relapse and recycle",
+       "Returns to substance misuse and temporarily exits the change cycle.",
+       "Help the client reenter the change cycle.",
+       "Provide RPC. Reenter the cycle of change."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "triggers",
+   "h": "Identify High-Risk Situations, Triggers and Coping Strategies",
+   "blocks": [
+    {
+     "t": "ul",
+     "items": [
+      "Explain the purpose and <strong>ask permission</strong> (“…Once we know what has ‘triggered’ your drinking or drug use in the past, we can brainstorm ways to cope with those triggers now… Is that okay?”).",
+      "Draw a four-column table (Exhibit 7.3).",
+      "Open with: “Tell me about situations in which you have been most likely to drink or use drugs in the past, or times when you have tended to drink or use more than expected…”",
+      "Elicit how the client resisted temptation before, and strategies to avoid situations and external triggers and manage internal ones now; ask for elaboration.",
+      "Use the Confidence Ruler on each strategy and evoke confidence talk."
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 7.3 — Triggers and coping strategies"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Column",
+      "Example"
+     ],
+     "rows": [
+      [
+       "High-risk situation (who, where, when)",
+       "“Watching a football game with my drinking buddies.”"
+      ],
+      [
+       "External trigger (what)",
+       "“A beer commercial comes on.”"
+      ],
+      [
+       "Internal trigger (thoughts, feelings, impulses, cravings)",
+       "“My mouth waters, and I think about how good a beer would taste.”"
+      ],
+      [
+       "Coping strategy",
+       "“I could go to the refrigerator and get a cold soft drink instead of a beer.”"
+      ]
+     ]
+    },
+    {
+     "t": "note",
+     "title": "Careful with reflections here",
+     "x": "While exploring triggers, <strong>don’t rely solely on reflective listening</strong> — it may accidentally evoke sustain talk and weaken commitment to coping. Use affirmations and reflections that <strong>reinforce commitment to coping strategies</strong> as an alternative to use."
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 7.4 — A menu of coping strategies"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Client",
+      "Situation",
+      "Options"
+     ],
+     "rows": [
+      [
+       "X",
+       "Uses cocaine when a cousin who uses drops by.",
+       "Ask the cousin not to come; ask him not to bring cocaine; be out when he usually comes; have another household member present."
+      ],
+      [
+       "Y",
+       "Uses with a friend group, one of whom brings drugs; most vulnerable when they all drink.",
+       "Different friends; only non-drinking activities with this group; leave when drinking seems imminent; tell the supplier she’s staying off cocaine; ask friends not to use around her or to tell the supplier to stop offering."
+      ],
+      [
+       "Z",
+       "Uses when tired or stressed.",
+       "Schedule more sleep; 1 hour of relaxation a day; learn stress reduction and relaxation techniques; learn problem solving."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ctraps",
+   "h": "C-TRAPS: The Five Components of RPC",
+   "blocks": [
+    {
+     "t": "table",
+     "head": [
+      "Component",
+      "What it involves"
+     ],
+     "rows": [
+      [
+       "C — Cognitive traps",
+       "Cognitive distortions that work against recovery; early warning signs. <strong>All-or-nothing thinking</strong> and overt justifications (“My divorce was finalized today, and I really need something to take the edge off”); <strong>minimizing</strong> (“Just one cigarette won’t push me over the edge”); <strong>apparently irrelevant decisions</strong> that set up high-risk situations (Ginny buys wine “just in case” Pam comes over and puts it in the liquor cabinet she just cleared with her sponsor). Counter by slowing thinking, mapping the steps to the decision, checking them against recovery goals, and exploring alternatives."
+      ],
+      [
+       "T — Temptations",
+       "Urges or impulses tied to feelings or cravings — the attraction of immediate positive effects. <strong>Cravings are the desire; urges are the intention</strong> to use. They can seem to come out of the blue (“cunning, baffling, powerful!”). Help clients map temptations and plan responses."
+      ],
+      [
+       "RA — Replacement activities",
+       "Activities that give fulfillment and long-term satisfaction in place of the short-term pleasure of use; use OARS and brainstorming."
+      ],
+      [
+       "P — Preparation for relapse",
+       "Anticipate it; take a nonjudgmental stance if clients lapse; explain that relapse is avoidable but setbacks should be prepared for, and how to manage them; <strong>reframe a recurrence as a learning opportunity</strong>."
+      ],
+      [
+       "S — Strategies for coping",
+       "Ways of thinking and acting that reduce risk, build self-efficacy, manage cravings, reduce stress and solve problems: psychoeducation; stress reduction and mindfulness; brainstorming; deconstructing negative thinking; sharing others’ strategies; modeling positive self-talk and communication; rehearsing high-risk situations; refusal skills; nonjudgmental feedback in RPC groups."
+      ]
+     ]
+    }
+   ]
+  }
  ],
  "highYield": [
   "Maintenance: initial goals achieved; now maintaining them. Counselor focus: stabilize change and support lifestyle change.",

@@ -1,5 +1,6 @@
 /* Chapter 3 — Motivational Interviewing as a Counseling Style. Source: SAMHSA TIP 35 (2019), pp. 35–64. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 3,
  "title": "Motivational Interviewing as a Counseling Style",
@@ -13,6 +14,652 @@ window.MI_CHAPTERS.push({
   "Ambivalence about change is normal; resolving clients’ ambivalence about substance use is a key MI focus.",
   "Resistance to change is an expression of ambivalence about change, not a client trait or characteristic.",
   "Reflective listening is fundamental to the four MI processes (engaging, focusing, evoking and planning) and core counseling strategies."
+ ],
+ "sections": [
+  {
+   "id": "spirit",
+   "h": "The Spirit of MI",
+   "blocks": [
+    {
+     "t": "table",
+     "head": [
+      "Element (PACE)",
+      "What it means"
+     ],
+     "rows": [
+      [
+       "Partnership",
+       "Active collaboration between you and the client. The client is more willing to express concerns when you are empathetic and genuinely curious. You are influential, but <strong>the client drives the conversation</strong>."
+      ],
+      [
+       "Acceptance",
+       "Respect for and approval of the client — not agreeing with everything, but showing your intention to understand the client’s point of view. Has four components (below)."
+      ],
+      [
+       "Compassion",
+       "Active promotion of the client’s welfare and prioritization of client needs."
+      ],
+      [
+       "Evocation",
+       "Eliciting and exploring the motivations, values, strengths and resources the client <strong>already has</strong>."
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "The four components of acceptance"
+    },
+    {
+     "t": "ul",
+     "items": [
+      "<strong>Absolute worth</strong> — prizing the inherent worth and potential of the client.",
+      "<strong>Accurate empathy</strong> — active interest in, and effort to understand, the client’s internal perspective, shown by genuine curiosity and reflective listening.",
+      "<strong>Autonomy support</strong> — honoring the client’s right to and capacity for self-direction.",
+      "<strong>Affirmation</strong> — acknowledging the client’s values and strengths."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ambivalence",
+   "h": "Ambivalence, Change Talk and Sustain Talk",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "DARN-CAT: kinds of change talk"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Type",
+      "Expressed as",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Desire",
+       "Wanting something different",
+       "“I want to find an AA meeting.” / “I hope to start going to AA.”"
+      ],
+      [
+       "Ability",
+       "Self-perception of capability",
+       "“I could start going to AA.”"
+      ],
+      [
+       "Reasons",
+       "Arguments for change",
+       "“Going to AA would help me feel more supported.”"
+      ],
+      [
+       "Need",
+       "Importance or urgency",
+       "“I have to stop drinking.”"
+      ],
+      [
+       "Commitment",
+       "A promise to change",
+       "“I swear I will go to an AA meeting this year.”"
+      ],
+      [
+       "Activation",
+       "Movement toward action",
+       "“I’m ready to go to my first AA meeting.”"
+      ],
+      [
+       "Taking steps",
+       "Something already done to change",
+       "“I went to an AA meeting.” / “I avoided a party where friends would be doing drugs.”"
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 3.3 — Change talk vs sustain talk"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Type",
+      "Change talk",
+      "Sustain talk"
+     ],
+     "rows": [
+      [
+       "Desire",
+       "“I want to cut down on my drinking.”",
+       "“I love how cocaine makes me feel.”"
+      ],
+      [
+       "Ability",
+       "“I could cut back to 1 drink with dinner on weekends.”",
+       "“I can manage my life just fine without giving up the drug.”"
+      ],
+      [
+       "Reasons",
+       "“I’ll miss less time at work if I cut down.”",
+       "“Getting high helps me feel energized.”"
+      ],
+      [
+       "Need",
+       "“I have to cut down. My doctor told me that the amount I am drinking puts my health at risk.”",
+       "“I need to get high to keep me going every day.”"
+      ],
+      [
+       "Commitment",
+       "“I promise to cut back this weekend.”",
+       "“I am going to keep snorting cocaine.”"
+      ],
+      [
+       "Activation",
+       "“I am ready to do something about the drinking.”",
+       "“I am not ready to give up the cocaine.”"
+      ],
+      [
+       "Taking steps",
+       "“I only had one drink with dinner on Saturday.”",
+       "“I am still snorting cocaine every day.”"
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Making use of change talk and sustain talk"
+    }
+   ]
+  },
+  {
+   "id": "oars",
+   "h": "Core Skills of MI: OARS — Open Questions and Affirming",
+   "blocks": [
+    {
+     "t": "p",
+     "x": "<strong>OARS</strong>: asking <strong>O</strong>pen questions, <strong>A</strong>ffirming, <strong>R</strong>eflective listening, <strong>S</strong>ummarizing. Used throughout your work, they bring greater success in engaging clients and less discord."
+    },
+    {
+     "t": "h3",
+     "x": "Asking open questions"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Closed question",
+      "Open question"
+     ],
+     "rows": [
+      [
+       "“So you are here because you are concerned about your use of alcohol, correct?”",
+       "“What is it that brings you here today?”"
+      ],
+      [
+       "“How many children do you have?”",
+       "“Tell me about your family.”"
+      ],
+      [
+       "“Do you agree that it would be a good idea for you to go through detoxification?”",
+       "“What do you think about the possibility of going through detoxification?”"
+      ],
+      [
+       "“On a typical day, how much marijuana do you smoke?”",
+       "“Tell me about your marijuana use on a typical day.”"
+      ],
+      [
+       "“Did your doctor tell you to quit smoking?”",
+       "“What did your doctor tell you about the health risks of smoking?”"
+      ],
+      [
+       "“How has your drug use been this week compared with last week: more, less, or about the same?”",
+       "“What has your drug use been like during the past week?”"
+      ],
+      [
+       "“Do you think you use amphetamines too often?”",
+       "“In what ways are you concerned about your use of amphetamines?”"
+      ],
+      [
+       "“How long ago did you have your last drink?”",
+       "“Tell me about the last time you drank.”"
+      ],
+      [
+       "“Are you sure that your probation officer told you that it’s only cocaine he is concerned about in your urine screens?”",
+       "“Tell me more about the conditions of your probation.”"
+      ],
+      [
+       "“When do you plan to quit drinking?”",
+       "“What do you think you want to do about your drinking?”"
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Affirming"
+    },
+    {
+     "t": "ul",
+     "items": [
+      "Emphasize strengths, past successes and efforts to take steps, however small.",
+      "Don’t confuse affirming with <strong>praise</strong>, which can be a roadblock to listening.",
+      "Frame affirmations with <strong>“you,” not “I”</strong> — not “I am proud of you” but “You have worked really hard to get to where you are now in your life.”",
+      "Examples: “You took a big step in coming here today.” “You got discouraged last week but kept going to your AA meetings. You are persistent.” “Although things didn’t turn out the way you hoped, you tried really hard, and that means a lot.” “That’s a good idea for how you can avoid situations where you might be tempted to drink.”"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reflective",
+   "h": "Reflective Listening",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 3.5 — Gordon’s 12 roadblocks to active listening"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Roadblock",
+      "Why it blocks"
+     ],
+     "rows": [
+      [
+       "1. Ordering, directing, commanding",
+       "Direction given with a voice of authority; communicates that the speaker is the expert."
+      ],
+      [
+       "2. Warning, cautioning, threatening",
+       "Overt or covert threat of consequences — “If you don’t stop drinking, you are going to die.”"
+      ],
+      [
+       "3. Giving advice or solutions prematurely or unsolicited",
+       "Recommends a course of action from your own experience — “What I would do is…”"
+      ],
+      [
+       "4. Persuading with logic, arguing, lecturing",
+       "Assumes the client hasn’t reasoned it through; trying to prove your position most likely makes the client take the opposite one."
+      ],
+      [
+       "5. Moralizing, preaching, telling what they should do",
+       "“Should” and “ought” convey negative judgment."
+      ],
+      [
+       "6. Judging, criticizing, disagreeing, blaming",
+       "Implies something is wrong with the client; even simple disagreement may feel critical."
+      ],
+      [
+       "7. Agreeing, approving, praising",
+       "An obstacle if it sanctions whatever the client said, or is too frequent or general (“great job”)."
+      ],
+      [
+       "8. Shaming, ridiculing, labeling",
+       "Express disapproval; damage self-esteem and the alliance."
+      ],
+      [
+       "9. Interpreting or analyzing",
+       "Imposes hidden meaning; implies you know the “real” problem and puts you one-up."
+      ],
+      [
+       "10. Reassuring, sympathizing, consoling",
+       "Sympathy is not empathy; reassurance interrupts communication and careful listening."
+      ],
+      [
+       "11. Questioning or probing",
+       "Not the same as listening; intensive questioning can feel like interrogation."
+      ],
+      [
+       "12. Withdrawing, distracting, humoring, changing the subject",
+       "Sometimes helpful, but can distract and disrupt communication."
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 3.6 — Types of reflective listening responses"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Type",
+      "Client statement",
+      "Counselor response",
+      "Purpose",
+      "Special considerations"
+     ],
+     "rows": [
+      [
+       "Simple: Repeat",
+       "“My wife is nagging me about my drinking.”",
+       "“Your wife is nagging you about your drinking.”",
+       "Builds rapport. Expresses empathy.",
+       "Avoid mimicking."
+      ],
+      [
+       "Simple: Rephrase",
+       "“My wife is nagging me about my drinking.”",
+       "“Your wife is pressuring you about your drinking.”",
+       "Expresses empathy. Highlights selected meaning or feeling.",
+       "Moves the conversation along, but more slowly than complex reflections."
+      ],
+      [
+       "Complex: Feeling",
+       "“I’d like to quit smoking marijuana so that the second-hand pot smoke won’t worsen my daughter’s asthma.”",
+       "“You’re afraid that your daughter’s asthma will get worse if you continue smoking marijuana.”",
+       "Highlights selected feeling. Highlights discrepancy between values and behavior.",
+       "Selectively reinforce change talk; avoid reinforcing sustain talk."
+      ],
+      [
+       "Complex: Meaning",
+       "“I’d like to quit … because I read that second-hand pot smoke can make asthma worse and I don’t want that to happen to my daughter.”",
+       "“You want to protect your daughter from the possibility that her asthma will get worse if you continue smoking marijuana.”",
+       "Highlights selected meaning. Highlights discrepancy.",
+       "Selectively reinforce change talk; avoid reinforcing sustain talk."
+      ],
+      [
+       "Complex: Double-sided",
+       "“I know I should give up drinking, but I can’t imagine life without it.”",
+       "“Giving up drinking would be hard, <strong>and</strong> you recognize that it’s time to stop.”",
+       "Resolves ambivalence. Acknowledges sustain talk and emphasizes change talk.",
+       "Join with “and.” Start with the sustain talk reflection; <strong>end with change talk</strong>."
+      ],
+      [
+       "Complex: Amplified",
+       "“I think my cocaine use is just not a problem for me.”",
+       "“There are absolutely no negative consequences of using cocaine.”",
+       "Intensifies sustain talk to evoke change talk.",
+       "Use sparingly. Avoid getting stuck in sustain talk."
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Forming a complex reflection"
+    },
+    {
+     "t": "ol",
+     "items": [
+      "Consider possible meanings — “I drink because I am lonely” might mean “I lost my spouse,” “It is hard for me to make friends,” or “I can’t think of anything to say when I am with my family.”",
+      "Consider the larger conversational context (has the client noted not having much of a social life?).",
+      "Make your best guess about the meaning.",
+      "Offer a reflection — “You drink because it is hard for you to make friends.”",
+      "Wait for the response. If the client keeps talking and expands, you are on target.",
+      "Be open to being wrong; use feedback to form another hypothesis."
+     ]
+    },
+    {
+     "t": "note",
+     "title": "Reflection-to-question ratio",
+     "x": "Follow an open question with <strong>at least one reflection — preferably two or three</strong> — before asking another question. A higher ratio of reflections to questions consistently predicts positive client outcomes."
+    }
+   ]
+  },
+  {
+   "id": "summarizing",
+   "h": "Summarizing",
+   "blocks": [
+    {
+     "t": "table",
+     "head": [
+      "Type",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "Collecting",
+       "Recalls a series of related client statements, creating a narrative to reflect on."
+      ],
+      [
+       "Linking",
+       "Reflects a client statement and links it to an earlier statement."
+      ],
+      [
+       "Transitional",
+       "Wraps up a conversation or task; moves the client along the change process."
+      ],
+      [
+       "Ambivalence",
+       "Gathers sustain talk and change talk from a session; acknowledges sustain talk but <strong>reinforces and highlights change talk</strong>."
+      ],
+      [
+       "Recapitulation",
+       "Gathers all the change talk of many conversations; useful in the transition from one stage to the next when making a change plan."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "engaging",
+   "h": "Four Processes of MI: Engaging",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Opening strategies"
+    },
+    {
+     "t": "h3",
+     "x": "Avoiding traps"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Trap",
+      "What happens",
+      "How to avoid"
+     ],
+     "rows": [
+      [
+       "Expert",
+       "Acting as if you must have all the answers — contrary to MI spirit. Both of you have expertise.",
+       "Refrain from the <strong>righting reflex</strong> (the impulse to jump in and direct the client toward a change), which produces sustain talk and discord. Don’t argue: if you try to prove a point, the client takes the opposite side."
+      ],
+      [
+       "Labeling",
+       "Labels like “alcoholic” or “addict” evoke shame; there is no evidence forcing a label helps, and it usually evokes discord.",
+       "Don’t argue about labels. (When Jerry’s counselor instead proposed an assessment to “determine whether or not you are,” Jerry replied that counseling would not help him.)"
+      ],
+      [
+       "Question-and-answer",
+       "Focus on information gathering feels like interrogation; closed Q&A puts you in the expert role and makes the client passive.",
+       "Ask open questions and follow them with reflections."
+      ],
+      [
+       "Premature focus",
+       "Focusing on your agenda (e.g., inpatient admission) before the client is ready or before an alliance exists produces discord.",
+       "Match your approach to the client’s readiness."
+      ],
+      [
+       "Blaming",
+       "Clients arrive guarded, expecting judgment about who is to blame.",
+       "Immediately reassure them that you are not interested in blaming anyone; your role is to listen."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evoking",
+   "h": "Evoking Change Talk",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 3.8 — Open questions to evoke change talk"
+    },
+    {
+     "t": "table",
+     "head": [
+      "DARN",
+      "Sample open questions"
+     ],
+     "rows": [
+      [
+       "Desire",
+       "“How would you like for things to change?” “What don’t you like about how things are now?” “How do you want your life to be different a year from now?” “What are you looking for from this program?”"
+      ],
+      [
+       "Ability",
+       "“If you decided to quit drinking, how could you do it?” “What encourages you that you could change if you decided to?” “Of the different options you’ve considered, what seems most possible?”"
+      ],
+      [
+       "Reasons",
+       "“What are some of the reasons you have for making this change?” “What’s the downside of the way things are now?” “What might be the three best reasons for ___?”"
+      ],
+      [
+       "Need",
+       "“What needs to happen?” “How important is it for you to ___?” “How serious or urgent does this feel to you?” “What do you think has to change?”"
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Other strategies for evoking change talk"
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 3.9 — The Importance Ruler (0 = not important, 10 = extremely important)"
+    },
+    {
+     "t": "ul",
+     "items": [
+      "Initial: “On a scale of 0 to 10, how important is it for you to change [target behavior] if you decided to?”",
+      "Follow-up 1: “How are you at a [number] instead of a <strong>[lower number]</strong>?” A lower number invites reflection on how the client is already considering change (e.g., 6 not 3 → “drinking causes more problems in my life now”). A <strong>higher</strong> number (6 not 9) will likely evoke sustain talk (“I am just not ready to quit right this second”) — still useful information.",
+      "Follow-up 2: “What would help move from a [number] to a [slightly higher number]?” — invites reasons to increase readiness."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sustain-talk",
+   "h": "Responding to Change Talk and Sustain Talk",
+   "blocks": [
+    {
+     "t": "table",
+     "head": [
+      "Strategy",
+      "How",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Simple reflection",
+       "Acknowledge sustain talk; validates and sometimes elicits change talk. Let the client respond.",
+       "C: “I don’t plan to quit drinking anytime soon.” — “You don’t think that abstinence would work for you right now.”"
+      ],
+      [
+       "Amplified reflection",
+       "Reflect accurately but with emphasis (no sarcasm); overstating can nudge the client to the other side.",
+       "C: “I can’t quit smoking pot. All my friends smoke pot.” — “So you really can’t quit because you’d be too different from your friends.”"
+      ],
+      [
+       "Double-sided reflection",
+       "Acknowledge sustain talk, pair it with change talk (same or earlier statement), joined by “and,” change talk second.",
+       "C: “I know I should quit smoking now that I am pregnant. But I tried cold turkey before…” — “You’re worried that you won’t be able to quit all at once, and you want your baby to be born healthy.”"
+      ],
+      [
+       "Agreement with a twist",
+       "Agree, with a slight twist or change of direction, without emphasis or sarcasm.",
+       "C: “I can’t imagine what I would do if I stopped drinking. It’s part of who I am.” — “You just wouldn’t be you without drinking. You have to keep drinking no matter how it affects your health.”"
+      ],
+      [
+       "Reframing",
+       "Acknowledge the experience, suggest an alternative meaning; refocuses from sustain talk to change talk.",
+       "C: “My husband always nags me about my drinking and calls me an alcoholic.” — “Although your husband expresses it in a way that frustrates you, he really cares and is concerned about the drinking.”"
+      ],
+      [
+       "Shift in focus",
+       "Defuse discord by shifting the conversational focus.",
+       "C: “You think I’m an alcoholic, don’t you?” — “Labels aren’t important to me. What I care about is how to best help you.”"
+      ],
+      [
+       "Emphasis on personal autonomy",
+       "People have choices, even if all have a downside; use a neutral, nonjudgmental tone — a dismissive tone provokes strong reactions.",
+       "C: “I am really not interested in giving up drinking completely.” — “It’s really up to you. No one can make that decision for you.”"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "discrepancy",
+   "h": "Developing Discrepancy: A Values Conversation",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Other ways to facilitate discrepancy"
+    },
+    {
+     "t": "table",
+     "head": [
+      "EPE step",
+      "How"
+     ],
+     "rows": [
+      [
+       "Elicit readiness or interest",
+       "Ask permission — “Would it be okay if I shared some information with you about the health risks of using heroin?” Don’t assume they lack the knowledge; ask what they know and want to know."
+      ],
+      [
+       "Provide information neutrally",
+       "Without judgment; prioritize what they want to know; fill gaps; small chunks — too much overwhelms; invite questions."
+      ],
+      [
+       "Elicit understanding",
+       "Don’t assume their reaction: “So, what do you make of this information?” Allow time; reflect, emphasizing change talk."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "confidence",
+   "h": "Hope, Confidence and Readiness",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Evoking confidence talk"
+    },
+    {
+     "t": "ul",
+     "items": [
+      "<strong>Confidence Ruler (Exhibit 3.10)</strong>: “On a scale of 0 to 10, how confident are you that you could [stop drinking] if you decided to?” Then “How are you at [X] instead of [lower number]?” (a higher number may discourage and elicit sustain talk) and “What would help you get from [X] to [<strong>slightly</strong> higher number]?” — don’t jump much higher; it can overwhelm and lower confidence.",
+      "<strong>Open questions about strengths</strong>, followed by reflections: “Knowing yourself as well as you do, how do you think you could…?” “How have you made difficult changes in the past?” “How could you apply what you learned then to this situation?” “What gives you confidence that you could…?”"
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Recognizing signs of readiness to change"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Sign",
+      "What you observe"
+     ],
+     "rows": [
+      [
+       "Increased change talk",
+       "Commitment and activation talk begin; optimism and intention to change."
+      ],
+      [
+       "Decreased sustain talk",
+       "Change talk overtakes sustain talk."
+      ],
+      [
+       "Resolve",
+       "Client seems more relaxed, talks less about the problem, may express resolution."
+      ],
+      [
+       "Questions about change",
+       "Asks what to do, how people change — “What do people do to get off pain pills?”"
+      ],
+      [
+       "Envisioning",
+       "Talks about life after change, anticipates difficulties or advantages — imagining things different, not necessarily how to get there."
+      ],
+      [
+       "Taking steps",
+       "Experiments with small steps (an AA meeting, a few days without drinking, a self-help book). Affirm them."
+      ]
+     ]
+    }
+   ]
+  }
  ],
  "highYield": [
   "MI = a person-centered counseling style for resolving ambivalence; <strong>more directive</strong> than purely Rogerian counseling because it guides toward a client-driven change goal.",

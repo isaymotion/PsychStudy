@@ -1,5 +1,6 @@
 /* Chapter 4 — From Precontemplation to Contemplation: Building Readiness. Source: SAMHSA TIP 35 (2019), pp. 65–81. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 4,
  "title": "From Precontemplation to Contemplation: Building Readiness",
@@ -13,6 +14,88 @@ window.MI_CHAPTERS.push({
   "Counselors should be nonjudgmental about clients’ low motivation to change and instead focus on building a strong working alliance.",
   "A key strategy to help clients move from Precontemplation to contemplating change is to raise their level of concern and awareness of the risk associated with their current substance use behaviors.",
   "Involving family members and significant others (SOs) can increase clients’ concern about substance use."
+ ],
+ "sections": [
+  {
+   "id": "intro",
+   "h": "Precontemplation and How Clients Arrive",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 4.1 — Counseling strategies for Precontemplation"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Area",
+      "Content"
+     ],
+     "rows": [
+      [
+       "Client motivation",
+       "Not concerned about substance use or unaware of problems; not yet considering change, or unwilling or unable to change; often pressured by others to seek help."
+      ],
+      [
+       "Counselor focus",
+       "Develop rapport and build trust for a strong alliance. Raise doubts and concerns about the client’s substance use. Understand special motivational considerations for clients mandated to treatment."
+      ],
+      [
+       "Counseling strategies",
+       "Elicit the client’s perceptions of the problem. Explore the events that led to treatment. Assess SOC stage and readiness. Commend the client for coming. Agree on a direction. Provide information about effects and risks. Evoke concern. Give personalized feedback on assessment findings. Involve SOs. Express concern and leave the door open."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "assess",
+   "h": "Assess the Client’s SOC and Readiness to Change",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "The Importance and Confidence Rulers"
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 4.2 — Styles of Precontemplation: the 5 Rs (DiClemente, 2018)"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Style",
+      "Client presentation",
+      "Counseling approach"
+     ],
+     "rows": [
+      [
+       "Reveling",
+       "Still focused on good experiences with use; few negative consequences yet.",
+       "Objective, nonjudgmental feedback about use, health risks and other consequences to raise doubt that they can avoid negative effects."
+      ],
+      [
+       "Reluctance",
+       "Lack knowledge of the dimensions of the problem or its personal impact to think change is necessary.",
+       "Nonjudgmental feedback on how use affects their lives; reassurance that they can function without the addictive behavior."
+      ],
+      [
+       "Rebellion",
+       "Afraid of losing control; large investment in their substance of choice.",
+       "Help them make positive choices rather than rebel against pressure; <strong>emphasize personal choice and responsibility</strong>."
+      ],
+      [
+       "Resignation",
+       "Hopeless, helpless, overwhelmed by the energy change takes; many prior treatments or failed attempts.",
+       "Restore hope and optimism: explore specific barriers and successful changes in other behaviors; share how treatment has helped people who thought they couldn’t change; link to others in recovery."
+      ],
+      [
+       "Rationalization",
+       "Think they have all the answers; use is a problem for others, not them.",
+       "<strong>Double-sided reflection</strong> rather than arguing; acknowledge what they say but point out reservations they voiced earlier."
+      ]
+     ]
+    }
+   ]
+  }
  ],
  "highYield": [
   "Precontemplation: not recognizing a problem, or recognizing it but not ready to change. Clients often enter through <strong>extrinsic</strong> pressure.",

@@ -1,5 +1,6 @@
 /* Chapter 6 — From Preparation to Action: Initiating Change. Source: SAMHSA TIP 35 (2019), pp. 95–108. Study content only from the book. */
-/* PsychStudy copy: the study-guide sections are not included. */
+/* PsychStudy copy: the study guide is not included. `sections` keeps only the book exhibits that Stage by stage,
+   the drills, writing practice, pocket card and role-play read (with their headings). */
 window.MI_CHAPTERS.push({
  "id": 6,
  "title": "From Preparation to Action: Initiating Change",
@@ -12,6 +13,71 @@ window.MI_CHAPTERS.push({
   "During the Preparation stage, clients are considering possible paths toward changing substance use behaviors and beginning to take small steps to reach the final change goal.",
   "You can support clients’ movement from Preparation to Action by exploring client change goals and helping them develop a change plan.",
   "You can maintain a client-centered focus by eliciting clients’ change goals and not imposing goals on them."
+ ],
+ "sections": [
+  {
+   "id": "intro",
+   "h": "Preparation and Action: Counseling Strategies",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Exhibit 6.1 — Counseling strategies for Preparation and Action"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Stage",
+      "Client motivation",
+      "Counselor focus",
+      "Counseling strategies"
+     ],
+     "rows": [
+      [
+       "Preparation",
+       "Committed and planning to change in the near future, but still considering what to do.",
+       "Explore client change goals. Develop a change plan.",
+       "Clarify the client’s own goals. Sample goals; encourage experimenting. Elicit change strategies from the client. Offer a menu of change options. Negotiate a behavioral contract. Explore and lower barriers to action. Enlist social support."
+      ],
+      [
+       "Action",
+       "Actively taking steps to change but not yet stable.",
+       "Support the client’s action steps. Evaluate the change plan.",
+       "Help the client determine which strategies are working and which are not. Change strategies as needed."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "h": "Develop a Change Plan",
+   "blocks": [
+    {
+     "t": "h3",
+     "x": "Elicit change strategies from the client"
+    },
+    {
+     "t": "h3",
+     "x": "Exhibit 6.3 — Change Plan Worksheet (Miller & Rollnick, 2002)"
+    },
+    {
+     "t": "ol",
+     "items": [
+      "The most important reasons I want to make this change are…",
+      "My main goals for myself in making this change are…",
+      "I plan to do these things to reach my goals: specific action / when?",
+      "The first steps I plan to take in changing are…",
+      "Other people could help me in changing in these ways: person / possible ways he or she can help.",
+      "Possible obstacles to change and how I could handle them: obstacle / how to respond.",
+      "I will know that my plan is working when I see these results…"
+     ]
+    },
+    {
+     "t": "h3",
+     "x": "Making the plan realistic"
+    }
+   ]
+  }
  ],
  "highYield": [
   "Preparation: committed, planning to change soon, still deciding what to do. Counselor focus: explore goals, develop a change plan.",
