@@ -1,7 +1,7 @@
 """Home search covers book content: suggest box and search page, phone and desktop."""
 import asyncio, os
 from playwright.async_api import async_playwright
-B = os.environ.get('PS_URL', 'http://127.0.0.1:8765/PsychStudy/'); OUT = '/home/claude/qa'
+B = os.environ.get('PS_URL', 'http://127.0.0.1:8765/PsychStudy/'); OUT = os.environ.get('PS_WORK', '/home/claude') + '/qa'
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); errs = []

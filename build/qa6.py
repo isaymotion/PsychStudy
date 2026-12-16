@@ -1,7 +1,7 @@
 """Pass 3 QA: the DSM-5-TR section, home search into DSM, DSM offline download. Screenshots qa/p3-*."""
 import asyncio, os
 from playwright.async_api import async_playwright
-B = os.environ.get('PS_URL', 'http://127.0.0.1:8765/PsychStudy/'); OUT = '/home/claude/qa'
+B = os.environ.get('PS_URL', 'http://127.0.0.1:8765/PsychStudy/'); OUT = os.environ.get('PS_WORK', '/home/claude') + '/qa'
 ok = []
 def check(n, c): ok.append(c); print(('PASS ' if c else 'FAIL ') + n)
 async def main():

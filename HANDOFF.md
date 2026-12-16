@@ -62,7 +62,7 @@ Kaplan selfcheck example: `KS.add("ch05","guide",{"parts":[{"title":"…","secti
 5. In `data/app-meta.js`: name "PsychStudy <Book>", repo 'PsychStudy', version = the original's next major. Write a fresh `data/changelog.js` with one entry; the old history mentions guides.
 6. Hub: in `data/books.js` set status 'ready' and add counts and tools; update `PREP` tiles and NAV in `js/app.js` if needed; bump `sw.js` VERSION, `data/app-meta.js` version and `data/changelog.js`.
 7. Run `python3 build/offline_lists.py <book>`.
-8. Run QA (section 5), then a leak check: sample guide sentences from the original and search the copy. Overlaps found only in highyield, cards or learning are fine.
+8. Run QA (section 5), then `python3 build/leak_check.py <book>` (samples guide sentences from the original, searches the copy). Overlaps found only in highyield, cards, traps, helpers, library data or the search index are fine; a hit in selfcheck.js or app code is not. Shea and MI store their guides differently, so extend leak_check.py for them.
 
 ## 5. Commands
 ```
