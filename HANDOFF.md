@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 16 Dec 2026, after pass 5a)
+# PsychStudy handoff (updated 16 Dec 2026, after pass 5b)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -41,6 +41,9 @@ review/index.js view.js review.css  Cross-book Daily review / Board exam / Mista
                                  <prefix>mistakes {n,t,src} (MI {n,t}), mt:v1:qstat [right,wrong], Shea pit.progress.v1 cards
                                  {box,due,reps} (rest of the blob kept). Hub keys: xReviewPrefs, xExamPrefs, xExam (in progress),
                                  xExams (last 20), xMistakes (Shea quiz misses; Shea has no mistakes store).
+                                 Pass 5b adds the Monthly quiz builder in the same view.js (section "MONTHLY QUIZ BUILDER") and
+                                 review/qr.js (a copy of kaplan/js/qr.js made by build_xindex.js, in CORE so QR codes work offline).
+                                 Routes: #/quiz, #/quiz/edit, #/quiz/s/<id>, and #/quiz/t|host|print|key/<link payload>. See 7f.
 <book>/search-index.js           home search index for each ready book (build/build_search.js): window.PS_SEARCH.<book> =
                                  {kinds, url templates, ch numbers, e:[[kind,title,text≤200 chars,ch,id]]}. Hub loads them on the
                                  first search (loadBookIndexes in js/app.js); in the book folder so offline downloads include them.
@@ -102,13 +105,14 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Rebuild DSM: `python3 build/build_dsm.py && node build/build_search.js && python3 build/offline_lists.py dsm`. Pass 3 QA: `python3 build/qa6.py` (expects "checks 45 of 45"; its one logged error is the font request made while offline).
 - Home search: `node build/build_search.js && python3 build/offline_lists.py kaplan stahl` after any book data change; add each new book to build_search.js when its section goes ready (pass 3: DSM). Test: `python3 build/qa5.py`. Kaplan index is 5.0 MB (1.45 MB gzipped), Stahl 0.7 MB.
 - `build/hub_views.js` is reference only; it is already merged into `js/app.js`.
-- Pass 5a: `node build/build_xindex.js` after ANY book data change (chapters, deck files or question answers), then bump the hub version. QA: `python3 build/qa8.py` (expects "checks 37 of 37", "errors 0"; seeds real ids from `build/qa8_fixture.js`; screenshots qa/p5a-*; includes an offline exam from downloaded MI). qa2 still expects "cached 632".
+- Pass 5a: `node build/build_xindex.js` after ANY book data change (chapters, deck files or question answers), then bump the hub version. It also copies `kaplan/js/qr.js` to `review/qr.js`. QA: `python3 build/qa8.py` (expects "checks 37 of 37", "errors 0"; seeds real ids from `build/qa8_fixture.js`; screenshots qa/p5a-*; includes an offline exam from downloaded MI). qa2 still expects "cached 632".
+- Pass 5b QA: `python3 build/qa9.py` (expects "checks 54 of 54", "errors 0"; about 6 minutes because it downloads Kaplan, Stahl and DSM for the offline check; screenshots qa/p5b-*). qa7 needs `python3 build/mi_usage.py > build/mi_usage.json` first in a fresh workspace (it makes qa/mi_probe).
 - Push: `git -c push.negotiate=true push`.
 
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.4.0 (sw `psychstudy-1.4.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.5.0 (sw `psychstudy-1.5.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -117,8 +121,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 3: DSM-5-TR section (v61.0.0; 26 chapters, 3,429 HY points, 3,216 cards + mnemonics, 996 board questions, 600 vignettes, 1,080 drills and traps, 304 disorders, 41 helpers; 10.5 MB offline); DSM in home search; library entries ranked above cards | Done, hub v1.2.0, pushed (0421ffb), verified live |
 | Pass 4: Shea section (v12.0.0; 18 chapters, 587 HY items, 75 cases, 87 practice moments, 108 quiz Qs, 385 glossary cards, 19 sims, 13 drills; 1.3 MB offline) and MI section (v2.0.0; 8 chapters, 159 HY points, 27 key messages, 403 cards, 160 quiz Qs, 179 terms, 14 tools; 0.8 MB offline); both in home search | Done, hub v1.3.0, pushed (4675bd5), verified live in the built-in browser |
 | Pass 5a: cross-book Daily review (due cards from all 5 books; optional new cards at each book's own allowance), Board exam (20–150 Qs, 1 min/Q timer, flags, grid, resume, results by book/chapter, full review), Mistakes (all books, redo clears in the book), Weak topics (chapter level, 10-Q drill); home tiles show live due/mistake counts | Done, hub v1.4.0, pushed (394f52b; tools cc12a46), live verified (app-meta 1.4.0) |
-| Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js) | To do (next) |
-| Pass 5c: Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
+| Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM; chapters and counts per book; preview with answers, swap/remove; share by link + QR; same questions, order and answer order for everyone; taken in the Board exam screen; print sheet + answer key; projector round with team scores from the Quiz Bee team round; "leave out used questions") | Done, hub v1.5.0, pushed (f558686; tools on dev-tools) |
+| Pass 5c: Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do (next) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
 ## 7. What pass 2 decided (for reference)
@@ -147,13 +151,20 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Daily review respects each book's `reviewPrefs.decks`; new cards are taken in book order, off by default (hub pref). Shea new glossary cards are left to Shea's own Review screen.
 - Weak topics is chapter level by design (tag-level would need every card file loaded); it pools book examHistory (Kaplan `pre` excluded) scored via the index answer keys, SRS tries/lapses (Shea excluded: Leitner keeps no lapses), MI qstat, hub exams, open mistakes; min 5 tries to rank.
 - Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
-- "Monthly quiz builder", "Topic mode", "Board countdown and plan" tiles still say "pass 5" (soon).
+- "Topic mode" and "Board countdown and plan" tiles still say "pass 5" (soon). The Monthly quiz builder tile is live since 1.5.0.
 
-## 7c. Next step: pass 5b / 5c (one chat per part)
-- **5b, Monthly quiz builder** (Kaplan + Stahl + DSM, share via QR/link; reuse Kaplan `kaplan/js/bee.js` and `qr.js`). Hub 1.5.0.
-- **5c, Topic mode** (one disorder across all five books; see the `topic-review-cross-book` skill) and **Board countdown + plan** (Philippine boards, Kaplan-focused; Stahl as a toggle until she confirms).
-- Ask her first if unsure which of 5b–5c she wants next; default to 5b. 5b can reuse review/view.js's loader (`ensure`, `rawItem`) and the index answer keys; consider moving the exam runner into a shared function so quiz-builder quizzes use the same screen.
+## 7c. Next step: pass 5c
+- **5c, Topic mode** (one disorder across all five books; see the `topic-review-cross-book` skill) and **Board countdown + plan** (Philippine boards, Kaplan-focused; Stahl as a toggle until she confirms). Hub 1.6.0. One chat each if they get large.
+- Reuse review/view.js: `ensure`, `rawItem`, `view`, the index answer keys, and the exam runner (a quiz or topic drill is just an `xExam` with its own `kind`; see `startQuiz`).
 - Improvement ideas offered to her 16 Dec (not yet approved): see section 10.
+
+## 7f. Pass 5b notes (done)
+- **Bank:** the single-best-answer `cases` of Kaplan (4,014), Stahl (608) and DSM (996), using the ids in the index answer keys (`PSX.books.<b>.ans`), so the builder draws without loading any data; files load only for the preview, printouts and taking the quiz.
+- **Link:** `#/quiz/t/1/<secs>/<seed36>/<title>/<groups>/<order>`. Groups are `k|s|d` + chapter id without "ch" + `!prefix!suffix.suffix`, joined by `~` (Kaplan's own quiz-link compression). Order gives each question's index in the groups list in base 36 (1 char each up to 36 questions, 2 above), so swaps keep everyone's positions. Answer order per question = shuffle seeded by quiz seed XOR fnv(book|chapter|id), so it does not depend on position. A 50-question whole-book quiz link is about 770 characters (QR still fine on a projector); a monthly quiz on a few chapters is much shorter. Bad or cut links show "This quiz link does not work"; questions no longer in a book are dropped with a note.
+- **Taking:** builds an `xExam` with `kind:'quiz'`, `quiz:{t, path}`, the quiz's own seconds per question; uses the Board exam screen (quiz title shown above the bar). Results page links back to the quiz and to its answer key; wrong answers go to the book's mistakes with `src:'quiz'`; history shows the title; Weak topics counts them like exams.
+- **Hub keys:** `xQuizPrefs` (form), `xQuizDraft` (being checked), `xQuizzes` (saved, 50 max), `xHost` (projector round in progress), `xHostTeams`.
+- **Projector round** follows the Kaplan Quiz Bee team round (bee.js): timer bar, reveal, "Team +1 / No one", end early, winner screen; no teams = no scores. **Print:** question sheet with name/date/score lines; answer key table with or without explanations; the footer attribution prints.
+- `kaplan/js/bee.js` itself is unchanged; its timer/board pattern was re-implemented in view.js with `x-` classes (review.css) because bee.js needs Kaplan's own app API.
 
 ## 10. Suggested improvements (offered 16 Dec 2026, awaiting her choice)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
