@@ -10,7 +10,7 @@ def copy(src, dst, drop):
         out = [x for x in names if drop(x)]; n += len(out); return out
     shutil.copytree(src, dst, ignore=ign); return n
 # Stahl: built in full by build_stahl.py since pass 2 (do not overwrite it here)
-print('dsm guides left out', copy(S + '/DSMVapp/data', D + '/dsm/data', lambda f: f == 'guide.js'))
+# DSM-5-TR: built in full by build_dsm.py since pass 3 (do not overwrite it here)
 print('shea guides left out', copy(S + '/sheatrainer/content', D + '/shea/content', lambda f: re.match(r'guide-ch\d+\.js$', f) is not None))
 # MI: each chapter file holds the study guide as `sections`; keep everything else
 if os.path.exists(D + '/mi/data'): shutil.rmtree(D + '/mi/data')
@@ -24,6 +24,6 @@ for f in sorted(os.listdir(S + '/motivational/data')):
         open(D + '/mi/data/' + f, 'w').write(head + '\n/* PsychStudy copy: the study-guide sections are not included. */\nwindow.MI_CHAPTERS.push(' + obj + ');\n')
     else:
         shutil.copy(p, D + '/mi/data/' + f)
-for b in ('dsm', 'shea', 'mi'):
+for b in ('shea', 'mi'):
     tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(D + '/' + b) for f in fs)
     print(b, round(tot / 1e6, 1), 'MB')

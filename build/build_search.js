@@ -76,3 +76,16 @@ function chapterEntries(M, book, decks, guideKind, e) {
   ['mech', 'drugs', 'clinical', 'cases', 'vignettes'].forEach(function (d) { U[d] = 'c/{ch}/cards/' + d + '/{id}'; });
   write('stahl', U, M, { ch: 'Chapter', hy: 'High yield', guide: 'Cases & updates', mech: 'Mechanism card', drugs: 'Drug card', clinical: 'Clinical card', cases: 'Board question', vignettes: 'Vignette', glossary: 'Glossary', drug: 'Drug', nt: 'Neurotransmitter', target: 'Receptor or target', circuit: 'Circuit', monitoring: 'Monitoring' }, e);
 })();
+
+/* ---- DSM-5-TR ---- */
+(function () {
+  var M = load('dsm', 'SP'), e = [];
+  chapterEntries(M, 'dsm', ['criteria', 'differential', 'clinical', 'cases', 'vignettes', 'mnemonics'], 'guide', e);
+  M.manifest.forEach(function (m) { var ch = M.chapters[m.id]; if (ch) (ch.traps || []).forEach(function (t) { e.push(['trap', t.tag || 'Exam trap', cap(plain(t.trap) + ' ' + plain(t.truth)), m.id, '']); }); });
+  (M.glossary || []).forEach(function (g) { e.push(['glossary', g[0], cap(g[1]), 0, slug(g[0])]); });
+  (M.disorders || []).forEach(function (d) { e.push(['dx', d.name + (d.code ? ' (' + d.code + ')' : ''), cap([d.code, d.essence, d.duration, (d.aka || []).join(' ')].join(' ')), d.ch || 0, d.id]); });
+  (M.helpers || []).forEach(function (h) { e.push(['helper', h.title, cap(h.summary), 0, h.id]); });
+  var U = { ch: 'c/{ch}/high-yield', hy: 'c/{ch}/high-yield/{id}', guide: 'c/{ch}/guide/{id}', trap: 'c/{ch}/practice/traps', glossary: 'glossary/{id}', dx: 'dx/{id}', helper: 'helpers/{id}' };
+  ['criteria', 'differential', 'clinical', 'cases', 'vignettes', 'mnemonics'].forEach(function (d) { U[d] = 'c/{ch}/cards/' + d + '/{id}'; });
+  write('dsm', U, M, { ch: 'Chapter', hy: 'High yield', guide: 'Cases & updates', criteria: 'Criteria card', differential: 'Differential card', clinical: 'Specifier and course card', cases: 'Board question', vignettes: 'Board vignette', mnemonics: 'Mnemonic', trap: 'Exam trap', glossary: 'Glossary', dx: 'Disorder', helper: 'Diagnostic helper' }, e);
+})();
