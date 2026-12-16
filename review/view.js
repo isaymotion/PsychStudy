@@ -334,23 +334,77 @@
   /* ===================== BOARD EXAM ===================== */
   function qCount(b, ch) { var c = CH[b][ch], f = c[3]; return BK[b].kind === 'companion' ? (f[BK[b].q] ? f[BK[b].q][1] : 0) : f.quiz || 0; }
   function bankSize(b) { return BK[b].ch.reduce(function (s, c) { return s + qCount(b, c[0]); }, 0); }
-  function exPrefs() { var p = hget('xExamPrefs', null) || {}; return { books: p.books || ['kaplan', 'stahl', 'dsm'], n: p.n || 50, timed: p.timed !== false, mix: p.mix || 'size' }; }
+  function exPrefs() { var p = hget('xExamPrefs', null) || {}; return { books: p.books || ['kaplan', 'stahl', 'dsm'], n: p.n || 50, timed: p.timed !== false, mix: p.mix || 'size', unseen: !!p.unseen, chs: p.chs && typeof p.chs === 'object' ? p.chs : {} }; }
+  /* Chapters chosen for a book in the exam setup: all of them unless the resident picked some (stored only when not all). */
+  function exChs(P, b) { var all = BK[b].ch.map(function (c) { return c[0]; }), L = P.chs[b]; if (!Array.isArray(L)) return all; L = all.filter(function (c) { return L.indexOf(c) >= 0; }); return L.length ? L : all; }
+  /* Short label for a chapter choice: "all 84", "Ch 1–20", "Ch 3, 5" or "12 of 84 chapters". */
+  function chsLabel(b, L) {
+    var all = BK[b].ch, n = all.length; if (L.length >= n) return 'All ' + n + ' chapters';
+    var ix = L.map(function (c) { return chIdx(b, c); }).sort(function (x, y) { return x - y; }), run = ix[ix.length - 1] - ix[0] === ix.length - 1;
+    if (run) return ix.length === 1 ? 'Ch ' + all[ix[0]][1] : 'Ch ' + all[ix[0]][1] + '–' + all[ix[ix.length - 1]][1];
+    if (L.length <= 3) return 'Ch ' + ix.map(function (i) { return all[i][1]; }).join(', ');
+    return L.length + ' of ' + n + ' chapters';
+  }
+  /* Questions already met in this browser, as "book|chapter|id": each book's saved exams, its mistakes, MI quiz answers,
+     and PsychStudy exams, quizzes and drills. Anything else counts as unseen. */
+  function seenSet() {
+    var S = {};
+    function add(b, ch, id) { S[b + '|' + ch + '|' + id] = 1; }
+    ORDER.forEach(function (b) {
+      var q = BK[b].q;
+      if (BK[b].kind === 'companion') (bget(b, 'examHistory', []) || []).forEach(function (ex) { (ex && ex.items || []).forEach(function (x) { var p = String(x && x.k || '').split('/'); if (p.length === 3 && p[1] === q) add(b, p[0], p[2]); }); });
+      Object.keys(mkStore(b)).forEach(function (k) { var r = parseKey(b, k); if (r && r.deck === q) add(b, r.ch, r.id); });
+    });
+    Object.keys(bget('mi', 'qstat', {}) || {}).forEach(function (k) { var p = k.split('/'); if (p.length === 2) add('mi', p[0], p[1]); });
+    (hget('xExams', []) || []).forEach(function (h) { (h && h.items || []).forEach(function (x) { add(x.b, x.ch, x.id); }); });
+    return S;
+  }
+  /* How many questions in the chosen chapters of a book are unseen. Kaplan, Stahl and DSM ids come from the index;
+     Shea's are q0, q1, ...; MI ids are only known once its files load, so MI counts seen keys within the chapters. */
+  function unseenCount(b, L, S) {
+    var n = 0, seen = 0;
+    L.forEach(function (ch) {
+      var k = qCount(b, ch); n += k;
+      if (BK[b].kind === 'companion') qIds(b, ch).forEach(function (id) { if (S[b + '|' + ch + '|' + id]) seen++; });
+      else if (BK[b].kind === 'shea') { for (var i = 0; i < k; i++) if (S[b + '|' + ch + '|q' + i]) seen++; }
+      else { var pre = b + '|' + ch + '|', m = 0; Object.keys(S).forEach(function (s) { if (s.indexOf(pre) === 0) m++; }); seen += Math.min(m, k); }
+    });
+    return Math.max(0, n - seen);
+  }
+  function chosenSize(b, L) { return L.reduce(function (s, ch) { return s + qCount(b, ch); }, 0); }
+  function bookMeta(P, b, S) {
+    var L = exChs(P, b), size = chosenSize(b, L), all = bankSize(b), lab = BK[b].qLabel.toLowerCase();
+    return (size < all ? size.toLocaleString() + ' of ' + all.toLocaleString() : all.toLocaleString()) + '<span class="x-row__lab"> ' + esc(lab) + '</span>' + (P.unseen ? '<span class="x-row__un"> · ' + unseenCount(b, L, S).toLocaleString() + ' unseen</span>' : '');
+  }
+  function chPicker(P, b) {
+    var L = exChs(P, b), all = BK[b].ch;
+    function opt(sel) { return all.map(function (c, i) { return '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>Ch ' + esc(c[1]) + ' · ' + esc(c[2]) + '</option>'; }).join(''); }
+    var ix = L.map(function (c) { return chIdx(b, c); }).sort(function (x, y) { return x - y; });
+    return '<details class="x-chp" data-chp="' + b + '"' + (P.books.indexOf(b) < 0 ? ' hidden' : '') + '><summary>' + dot(b) + '<span class="x-chp__t">' + esc(BK[b].name) + '</span><span class="x-chp__v" data-chlab="' + b + '">' + esc(chsLabel(b, L)) + '</span></summary>' +
+      '<div class="x-chp__in"><div class="x-chp__rng"><label>From <select data-from="' + b + '">' + opt(ix[0]) + '</select></label><label>to <select data-to="' + b + '">' + opt(ix[ix.length - 1]) + '</select></label>' +
+      '<button type="button" class="btn btn--small" data-rng="' + b + '">Use this range</button></div>' +
+      '<p class="dacts"><button type="button" class="btn btn--small" data-chall="' + b + '">All chapters</button><button type="button" class="btn btn--small" data-chnone="' + b + '">Clear</button></p>' +
+      '<div class="x-chp__list">' + all.map(function (c) { return '<label class="x-chk"><input type="checkbox" data-ch="' + b + '" value="' + esc(c[0]) + '"' + (L.indexOf(c[0]) >= 0 ? ' checked' : '') + '><span><b>' + esc(c[1]) + '</b> ' + esc(c[2]) + '</span><small>' + qCount(b, c[0]) + '</small></label>'; }).join('') + '</div></div></details>';
+  }
   function examSetup() {
-    var P = exPrefs(), cur = hget('xExam', null), H = hget('xExams', []) || [];
+    var P = exPrefs(), cur = hget('xExam', null), H = hget('xExams', []) || [], S = seenSet();
     function seg(name, opts, v) { return '<div class="seg">' + opts.map(function (o) { return '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</div>'; }
     return '<div class="wrap page x-page">' + crumb() +
       '<header class="page__head"><h1>Board exam</h1><p>Single-best-answer questions drawn from every book you tick, mixed together, with a timer if you want one. Wrong answers go to each book’s own Mistakes.</p></header>' +
       (cur && !cur.done ? '<a class="resume" href="#/exam/go"><span class="resume__body"><span class="resume__k">Exam in progress</span><span class="resume__t">' + plural(cur.items.length, 'question') + ' · ' + cur.items.filter(function (x) { return x.a != null; }).length + ' answered</span><span class="resume__m">Started ' + esc(fmtDate(cur.at)) + '</span></span></a>' : '') +
       '<section class="card"><h2 class="x-h2">Set up</h2>' +
       '<fieldset class="setting"><legend>Books</legend><div class="x-rows">' + ORDER.map(function (b) {
-        return '<label class="x-row"><input type="checkbox" name="xbooks" value="' + b + '"' + (P.books.indexOf(b) >= 0 ? ' checked' : '') + '>' + dot(b) + '<span class="x-row__t">' + esc(BK[b].name) + '<small> · ' + esc(BK[b].full) + '</small></span><span class="x-row__m">' + bankSize(b).toLocaleString() + ' ' + esc(BK[b].qLabel.toLowerCase()) + '</span></label>';
+        return '<label class="x-row"><input type="checkbox" name="xbooks" value="' + b + '"' + (P.books.indexOf(b) >= 0 ? ' checked' : '') + '>' + dot(b) + '<span class="x-row__t">' + esc(BK[b].name) + '<small> · ' + esc(BK[b].full) + '</small></span><span class="x-row__m" data-bmeta="' + b + '">' + bookMeta(P, b, S) + '</span></label>';
       }).join('') + '</div><p class="note">The Philippine board exam is mainly Kaplan. Stahl is included until your program confirms whether the board covers it; untick it if not.</p></fieldset>' +
-      '<fieldset class="setting"><legend>Questions</legend>' + seg('xn', [[20, '20'], [50, '50'], [100, '100'], [150, '150']], P.n) + '</fieldset>' +
+      '<fieldset class="setting"><legend>Chapters</legend><p class="note x-chp__note">All chapters of each ticked book unless you choose. Open a book to pick a range (for example Kaplan Ch 1–20) or single chapters.</p><div class="x-chps">' + ORDER.map(function (b) { return chPicker(P, b); }).join('') + '</div></fieldset>' +
+      '<fieldset class="setting"><legend>Questions</legend>' + seg('xn', [[20, '20'], [50, '50'], [100, '100'], [150, '150']], P.n) +
+      '<label class="x-row x-row--opt"><input type="checkbox" id="x-unseen"' + (P.unseen ? ' checked' : '') + '><span class="x-row__t">Unseen questions first<small> · questions you have not met in any exam, quiz, drill or mistakes list come first; seen ones fill the rest</small></span></label></fieldset>' +
       '<fieldset class="setting"><legend>Timer</legend>' + seg('xtimed', [['1', '1 minute per question'], ['0', 'Untimed']], P.timed ? '1' : '0') + '</fieldset>' +
       '<fieldset class="setting"><legend>Mix</legend>' + seg('xmix', [['size', 'By bank size (mostly Kaplan)'], ['equal', 'Equal from each book']], P.mix) + '</fieldset>' +
       '<p class="dacts"><button type="button" class="btn btn--solid" id="x-ex-go">Start exam</button></p></section>' +
+      trendSection() +
       (H.length ? '<h2>Past exams</h2><div class="x-list">' + H.map(function (h) {
-        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : h.kind === 'topic' ? ' · topic: ' + esc(h.topic && h.topic.name || '') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name : b; }).join(', ') + (h.timed ? ' · timed' : '') + '</span></span></a>';
+        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : h.kind === 'topic' ? ' · topic: ' + esc(h.topic && h.topic.name || '') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name + (h.part && h.part[b] ? ' ' + h.part[b] : '') : b; }).join(', ') + (h.timed ? ' · timed' : '') + (h.fresh ? ' · ' + h.fresh + ' unseen' : '') + '</span></span></a>';
       }).join('') + '</div>' : '') +
       '</div>';
   }
@@ -358,11 +412,37 @@
     function save() {
       var P = exPrefs();
       P.books = [].map.call(document.querySelectorAll('input[name="xbooks"]:checked'), function (c) { return c.value; });
-      var n = document.querySelector('input[name="xn"]:checked'), t = document.querySelector('input[name="xtimed"]:checked'), m = document.querySelector('input[name="xmix"]:checked');
-      P.n = n ? +n.value : 50; P.timed = t ? t.value === '1' : true; P.mix = m ? m.value : 'size';
+      var n = document.querySelector('input[name="xn"]:checked'), t = document.querySelector('input[name="xtimed"]:checked'), m = document.querySelector('input[name="xmix"]:checked'), u = document.getElementById('x-unseen');
+      P.n = n ? +n.value : 50; P.timed = t ? t.value === '1' : true; P.mix = m ? m.value : 'size'; P.unseen = !!(u && u.checked);
+      var chs = {};
+      ORDER.forEach(function (b) {
+        var box = [].slice.call(document.querySelectorAll('input[data-ch="' + b + '"]')), on = box.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+        if (on.length && on.length < box.length) chs[b] = on;
+      });
+      P.chs = chs;
       hset('xExamPrefs', P); return P;
     }
-    document.querySelectorAll('input[name="xbooks"],input[name="xn"],input[name="xtimed"],input[name="xmix"]').forEach(function (c) { c.addEventListener('change', save); });
+    /* Update counts and labels in place, so open chapter lists stay open. */
+    function refresh() {
+      var P = save(), S = seenSet();
+      ORDER.forEach(function (b) {
+        var m = document.querySelector('[data-bmeta="' + b + '"]'); if (m) m.innerHTML = bookMeta(P, b, S);
+        var l = document.querySelector('[data-chlab="' + b + '"]'); if (l) l.textContent = chsLabel(b, exChs(P, b));
+        var d = document.querySelector('[data-chp="' + b + '"]'); if (d) d.hidden = P.books.indexOf(b) < 0;
+      });
+    }
+    function setChs(b, fn) { document.querySelectorAll('input[data-ch="' + b + '"]').forEach(function (c, i) { c.checked = fn(i); }); refresh(); }
+    document.querySelectorAll('input[name="xbooks"],input[name="xn"],input[name="xtimed"],input[name="xmix"],#x-unseen,input[data-ch]').forEach(function (c) { c.addEventListener('change', refresh); });
+    document.querySelectorAll('[data-rng]').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var b = bt.getAttribute('data-rng'), f = +document.querySelector('[data-from="' + b + '"]').value, t = +document.querySelector('[data-to="' + b + '"]').value;
+        if (t < f) { var x = f; f = t; t = x; }
+        setChs(b, function (i) { return i >= f && i <= t; });
+      });
+    });
+    document.querySelectorAll('[data-chall]').forEach(function (bt) { bt.addEventListener('click', function () { setChs(bt.getAttribute('data-chall'), function () { return true; }); }); });
+    document.querySelectorAll('[data-chnone]').forEach(function (bt) { bt.addEventListener('click', function () { setChs(bt.getAttribute('data-chnone'), function () { return false; }); }); });
+    drawTrend();
     var go = document.getElementById('x-ex-go');
     if (go) go.addEventListener('click', function () {
       var P = save();
@@ -370,26 +450,120 @@
       var cur = hget('xExam', null);
       if (cur && !cur.done && !window.confirm('You have an exam in progress. Start a new one and drop it?')) return;
       go.disabled = true; go.textContent = 'Picking questions…';
-      buildExam({ books: P.books, n: P.n, timed: P.timed, mix: P.mix }).then(function (ex) {
+      var chs = {}; P.books.forEach(function (b) { chs[b] = exChs(P, b); });
+      buildExam({ books: P.books, chs: chs, n: P.n, timed: P.timed, mix: P.mix, unseen: P.unseen }).then(function (ex) {
         if (!ex.items.length) { go.disabled = false; go.textContent = 'Could not load the books (offline?)'; return; }
+        var part = {}; P.books.forEach(function (b) { if (chs[b].length < BK[b].ch.length) part[b] = chsLabel(b, chs[b]); });
+        if (Object.keys(part).length) ex.part = part;
         hset('xExam', ex); location.hash = '#/exam/go';
       });
     });
   }
-  /* Draw n questions: split across books, then uniformly within each book (so a chapter's share follows its size). */
+
+  /* ===== Score trend (pass 6a): the last 20 board exams and monthly quizzes, as one line. ===== */
+  /* Read from p:v1:xScoreLog (every finished exam, last 100, {id,at,s,n,k}) merged with xExams for exams finished
+     before 1.7.0. Topic quizzes and 10-question drills are left out: they are small and about one chapter. */
+  function trendPoints() {
+    var seen = {}, out = [];
+    function add(id, at, s, n, k) { if (!id || seen[id] || !n || (k !== 'exam' && k !== 'quiz')) return; seen[id] = 1; out.push({ id: id, at: at, s: s, n: n, k: k }); }
+    (hget('xScoreLog', []) || []).forEach(function (e) { add(e.id, e.at, e.s, e.n, e.k); });
+    (hget('xExams', []) || []).forEach(function (h) { add(h.id, h.at, h.score, h.total, h.kind); });
+    return out.sort(function (a, b) { return a.at - b.at; }).slice(-20);
+  }
+  function trendSection() {
+    var T = trendPoints(); if (T.length < 2) return '';
+    var last = T[T.length - 1], best = T.reduce(function (m, e) { return Math.max(m, pct(e.s, e.n)); }, 0);
+    var r5 = T.slice(-5), avg = Math.round(r5.reduce(function (s, e) { return s + e.s / e.n * 100; }, 0) / r5.length);
+    function tile(v, l) { return '<div class="x-tstat"><span class="x-tstat__v">' + v + '</span><span class="x-tstat__l">' + l + '</span></div>'; }
+    return '<section class="card x-trend"><h2 class="x-h2">Score trend</h2><p class="muted x-trend__sub">Your last ' + plural(T.length, 'board exam or monthly quiz', 'board exams and monthly quizzes') + ', oldest on the left.</p>' +
+      '<div class="x-tstats">' + tile(pct(last.s, last.n) + '%', 'Last') + tile(avg + '%', 'Average of last ' + r5.length) + tile(best + '%', 'Best') + '</div>' +
+      '<div class="x-trend__plot" id="x-trend" role="img" aria-label="Line chart of exam scores, ' + T.map(function (e) { return fmtDate(e.at) + ' ' + pct(e.s, e.n) + '%'; }).join(', ') + '"></div>' +
+      '<details class="x-trend__tbl"><summary>Show as a table</summary><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead><tbody>' +
+      T.slice().reverse().map(function (e) { return '<tr><td>' + esc(fmtDate(e.at)) + '</td><td>' + (e.k === 'quiz' ? 'Monthly quiz' : 'Board exam') + '</td><td>' + e.s + ' of ' + e.n + '</td><td>' + pct(e.s, e.n) + '%</td></tr>'; }).join('') +
+      '</tbody></table></div></details></section>';
+  }
+  var TREND_RS = null;
+  function drawTrend() {
+    var box = document.getElementById('x-trend'); if (!box) return;
+    var T = trendPoints(), NS = 'http://www.w3.org/2000/svg';
+    function paint() {
+      var W = Math.max(260, box.clientWidth), H = 200, L = 46, R = 16, Tp = 14, B = 28, pw = W - L - R, ph = H - Tp - B;
+      function x(i) { return L + (T.length === 1 ? pw / 2 : i * pw / (T.length - 1)); }
+      function y(v) { return Tp + ph - v / 100 * ph; }
+      var s = '<svg xmlns="' + NS + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">';
+      [0, 25, 50, 75, 100].forEach(function (v) { s += '<line class="x-tr__grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="x-tr__ax" x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '%</text>'; });
+      var idx = T.length <= 2 ? [0, T.length - 1] : [0, Math.floor((T.length - 1) / 2), T.length - 1];
+      idx.forEach(function (i, k) { s += '<text class="x-tr__ax" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (k === 0 ? 'start' : k === idx.length - 1 ? 'end' : 'middle') + '">' + esc(new Date(T[i].at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + '</text>'; });
+      s += '<path class="x-tr__line" d="' + T.map(function (e, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(pct(e.s, e.n)).toFixed(1); }).join('') + '"/>';
+      T.forEach(function (e, i) { s += '<circle class="x-tr__pt" data-i="' + i + '" cx="' + x(i).toFixed(1) + '" cy="' + y(pct(e.s, e.n)).toFixed(1) + '" r="4"/>'; });
+      var le = T[T.length - 1], ly = y(pct(le.s, le.n));
+      s += '<text class="x-tr__lab" x="' + (x(T.length - 1) - 8) + '" y="' + (ly < Tp + 18 ? ly + 18 : ly - 10) + '" text-anchor="end">' + pct(le.s, le.n) + '%</text>';
+      var hw = T.length === 1 ? pw : pw / (T.length - 1);
+      T.forEach(function (e, i) { s += '<rect class="x-tr__hit" data-i="' + i + '" x="' + (x(i) - hw / 2).toFixed(1) + '" y="0" width="' + hw.toFixed(1) + '" height="' + H + '"/>'; });
+      s += '<line class="x-tr__cross" id="x-tr-cross" x1="0" x2="0" y1="' + Tp + '" y2="' + (Tp + ph) + '" visibility="hidden"/></svg><div class="x-tr__tip" id="x-tr-tip" hidden></div>';
+      box.innerHTML = s;
+      var tip = box.querySelector('#x-tr-tip'), cross = box.querySelector('#x-tr-cross');
+      function show(i) {
+        var e = T[i]; if (!e) return;
+        box.querySelectorAll('.x-tr__pt').forEach(function (c) { c.classList.toggle('is-on', +c.getAttribute('data-i') === i); });
+        cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+        tip.innerHTML = '<b>' + pct(e.s, e.n) + '%</b> · ' + e.s + ' of ' + e.n + '<br>' + esc(fmtDate(e.at)) + ' · ' + (e.k === 'quiz' ? 'Monthly quiz' : 'Board exam');
+        tip.hidden = false;
+        var tw = tip.offsetWidth, left = Math.min(Math.max(0, x(i) - tw / 2), W - tw);
+        tip.style.left = left + 'px'; tip.style.top = Math.max(0, y(pct(e.s, e.n)) - tip.offsetHeight - 12) + 'px';
+      }
+      function hide() { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); box.querySelectorAll('.x-tr__pt.is-on').forEach(function (c) { c.classList.remove('is-on'); }); }
+      box.querySelectorAll('.x-tr__hit').forEach(function (r) {
+        r.addEventListener('pointerenter', function () { show(+r.getAttribute('data-i')); });
+        r.addEventListener('pointerdown', function () { show(+r.getAttribute('data-i')); });
+      });
+      box.querySelector('svg').addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') hide(); });
+      box.tabIndex = 0; box.onkeydown = function (ev) {
+        var on = box.querySelector('.x-tr__pt.is-on'), i = on ? +on.getAttribute('data-i') : -1;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); show(Math.max(0, Math.min(T.length - 1, i < 0 ? T.length - 1 : i + (ev.key === 'ArrowRight' ? 1 : -1)))); }
+        else if (ev.key === 'Escape') hide();
+      };
+      box.onblur = hide;
+    }
+    paint();
+    if (TREND_RS) window.removeEventListener('resize', TREND_RS);
+    var lastW = box.clientWidth;
+    TREND_RS = function () { var b2 = document.getElementById('x-trend'); if (!b2) { window.removeEventListener('resize', TREND_RS); TREND_RS = null; return; } if (b2.clientWidth !== lastW) { lastW = b2.clientWidth; paint(); } };
+    window.addEventListener('resize', TREND_RS);
+  }
+  /* Draw n questions: split across books, then uniformly within each book (so a chapter's share follows its size).
+     o.unseen: within each book, questions not met before (seenSet) come first; seen ones fill the rest. MI ids are only
+     known once its chapter files load, so those load first when unseen is on. */
   function buildExam(o) {
     function size(b) { return o.chs ? (o.chs[b] || []).reduce(function (s, ch) { return s + qCount(b, ch); }, 0) : bankSize(b); }
     var books = (o.chs ? ORDER.filter(function (b) { return o.chs[b]; }) : o.books).filter(function (b) { return size(b) > 0; }), per = {};
     if (o.scope) { per[o.scope.b] = o.n; books = [o.scope.b]; }
     else if (o.mix === 'equal') books.forEach(function (b, i) { per[b] = Math.floor(o.n / books.length) + (i < o.n % books.length ? 1 : 0); });
     else { var tot = books.reduce(function (s, b) { return s + size(b); }, 0), left = o.n; books.forEach(function (b, i) { per[b] = i === books.length - 1 ? left : Math.round(o.n * size(b) / tot); left -= per[b]; }); }
-    var picks = [];
-    books.forEach(function (b) {
-      var chs = BK[b].ch.filter(function (c) { return o.scope ? c[0] === o.scope.ch : !o.chs || o.chs[b].indexOf(c[0]) >= 0; }), slots = [];
-      chs.forEach(function (c) { for (var i = 0; i < qCount(b, c[0]); i++) slots.push([c[0], i]); });
-      shuffle(slots).slice(0, Math.min(per[b] || 0, slots.length)).forEach(function (s) { picks.push({ b: b, ch: s[0], deck: BK[b].q, idx: s[1] }); });
-    });
-    return ensure(picks).then(function () {
+    function chsOf(b) { return BK[b].ch.filter(function (c) { return o.scope ? c[0] === o.scope.ch : !o.chs || o.chs[b].indexOf(c[0]) >= 0; }); }
+    var pre = o.unseen && books.indexOf('mi') >= 0 ? ensure(chsOf('mi').map(function (c) { return { b: 'mi', ch: c[0], deck: 'quiz' }; })) : Promise.resolve();
+    var picks = [], fresh = 0;
+    return pre.then(function () {
+      var S = o.unseen ? seenSet() : null;
+      function idAt(b, ch, i) {
+        if (BK[b].kind === 'companion') return qIds(b, ch)[i];
+        if (BK[b].kind === 'shea') return 'q' + i;
+        var m = null; REG.mi.list.forEach(function (x) { if (String(x.id) === ch) m = x; }); return m && m.quiz[i] ? m.quiz[i].id : null;
+      }
+      books.forEach(function (b) {
+        var slots = [];
+        chsOf(b).forEach(function (c) { for (var i = 0; i < qCount(b, c[0]); i++) slots.push([c[0], i]); });
+        slots = shuffle(slots);
+        if (S) {
+          var un = [], seen = [];
+          slots.forEach(function (sl) { var id = idAt(b, sl[0], sl[1]); (id != null && S[b + '|' + sl[0] + '|' + id] ? seen : un).push(sl); });
+          fresh += Math.min(un.length, per[b] || 0);
+          slots = un.concat(seen);
+        }
+        slots.slice(0, Math.min(per[b] || 0, slots.length)).forEach(function (s) { picks.push({ b: b, ch: s[0], deck: BK[b].q, idx: s[1] }); });
+      });
+      return ensure(picks);
+    }).then(function () {
       var items = [];
       shuffle(picks).forEach(function (p) {
         var c = BK[p.b].kind === 'companion' ? ((REG[p.b].chapters[p.ch] || {})[p.deck] || [])[p.idx]
@@ -399,7 +573,7 @@
         var id = BK[p.b].kind === 'shea' ? 'q' + p.idx : c.id, n = (c.choices || c.opts || []).length;
         items.push({ b: p.b, ch: p.ch, d: p.deck, id: id, o: shuffle(Array.apply(null, Array(n)).map(function (_, i) { return i; })), a: null, f: false });
       });
-      return { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: !!o.timed, limit: o.timed ? items.length * 60 : 0, used: 0, kind: o.kind || (o.scope ? 'drill' : 'exam'), scope: o.scope || null, topic: o.topic || null, pos: 0, items: items };
+      return { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: !!o.timed, limit: o.timed ? items.length * 60 : 0, used: 0, kind: o.kind || (o.scope ? 'drill' : 'exam'), scope: o.scope || null, topic: o.topic || null, fresh: o.unseen ? fresh : 0, pos: 0, items: items };
     });
   }
   function itemRef(x) { return { b: x.b, ch: x.ch, deck: x.d, id: x.id }; }
@@ -481,8 +655,9 @@
         }
         return { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
       });
-      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
+      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, part: ex.part || null, fresh: ex.fresh || 0, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
       var H = hget('xExams', []) || []; H.unshift(rec); hset('xExams', H.slice(0, 20));
+      var LG = hget('xScoreLog', []) || []; LG.push({ id: rec.id, at: rec.at, s: score, n: items.length, k: rec.kind }); hset('xScoreLog', LG.slice(-100));
       try { localStorage.removeItem(HUB + 'xExam'); } catch (e) {}
       location.hash = '#/exam/r/' + ex.id;
     });

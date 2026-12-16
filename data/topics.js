@@ -2,7 +2,9 @@
    Edit this file to change a topic; no code changes are needed.
      id     short url id (#/topic/<id>)        name  shown on screen          also  other words for search
      k Kaplan chapter ids · s Stahl · d DSM-5-TR · h Shea · m MI   (ids as in each book: ch05, ch21-1, ch11, '4' ...)
-   A chapter may belong to more than one topic. Entries marked "check" are judgement calls waiting for Dr. Navarro's OK. */
+   A chapter may belong to more than one topic. The six judgement calls (Stahl 13 in three topics, Kaplan 29.1 under Trauma,
+   Stahl 9 under Somatic, Kaplan 25.2 under Neurocognitive, DSM 25 under Suicide, DSM 20 under Consultation-liaison) were
+   approved by Dr. Navarro on 17 Dec 2026. */
 window.PS_TOPICS = [
   { id: 'psychosis', name: 'Schizophrenia and psychosis', also: 'schizophrenia schizoaffective delusional disorder brief psychotic antipsychotics',
     k: ['ch05', 'ch21-1'], s: ['ch04', 'ch05'], d: ['ch02'], h: ['ch11', 'ch12'] },
@@ -13,13 +15,13 @@ window.PS_TOPICS = [
   { id: 'anxiety', name: 'Anxiety disorders', also: 'panic generalized anxiety phobia anxiolytics benzodiazepines',
     k: ['ch08', 'ch21-4'], s: ['ch08'], d: ['ch05'] },
   { id: 'ocd', name: 'Obsessive-compulsive and related', also: 'OCD body dysmorphic hoarding trichotillomania compulsivity',
-    k: ['ch09'], s: ['ch13'], d: ['ch06'], check: 'Stahl Ch 13 (impulsivity, compulsivity and addiction) is shared with three topics.' },
+    k: ['ch09'], s: ['ch13'], d: ['ch06'] },
   { id: 'trauma', name: 'Trauma and stressor-related', also: 'PTSD acute stress adjustment disorder prolonged grief bereavement',
-    k: ['ch10', 'ch29-1'], s: ['ch08'], d: ['ch07'], check: 'Kaplan 29.1 (death and bereavement) placed here because DSM-5-TR puts prolonged grief disorder in this chapter.' },
+    k: ['ch10', 'ch29-1'], s: ['ch08'], d: ['ch07'] },
   { id: 'dissociative', name: 'Dissociative disorders', also: 'dissociative identity amnesia depersonalization derealization',
     k: ['ch11'], d: ['ch08'] },
   { id: 'somatic', name: 'Somatic symptoms and chronic pain', also: 'somatic symptom illness anxiety conversion functional factitious pain',
-    k: ['ch12'], s: ['ch09'], d: ['ch09'], check: 'Stahl Ch 9 (chronic pain) placed with somatic symptom disorders.' },
+    k: ['ch12'], s: ['ch09'], d: ['ch09'] },
   { id: 'eating', name: 'Feeding and eating disorders', also: 'anorexia bulimia binge eating ARFID pica',
     k: ['ch13'], d: ['ch10'] },
   { id: 'elimination', name: 'Elimination disorders', also: 'enuresis encopresis',
@@ -35,13 +37,13 @@ window.PS_TOPICS = [
   { id: 'substance', name: 'Substance use and addiction', also: 'alcohol opioids withdrawal intoxication gambling motivational interviewing',
     k: ['ch04', 'ch21-7'], s: ['ch13'], d: ['ch16'], m: ['1', '2', '3', '4', '5', '6', '7', '8'] },
   { id: 'neurocognitive', name: 'Neurocognitive disorders and dementia', also: 'delirium dementia Alzheimer cognitive enhancers geriatric',
-    k: ['ch03', 'ch21-8', 'ch25-2'], s: ['ch12'], d: ['ch17'], check: 'Kaplan 25.2 (geriatric psychiatry) placed here.' },
+    k: ['ch03', 'ch21-8', 'ch25-2'], s: ['ch12'], d: ['ch17'] },
   { id: 'personality', name: 'Personality disorders', also: 'borderline antisocial narcissistic DBT MBT alternative model',
     k: ['ch19', 'ch23-5', 'ch23-13'], d: ['ch18', 'ch26'], h: ['ch13', 'ch14', 'ch15'] },
   { id: 'neurodevelopmental', name: 'Neurodevelopmental disorders and ADHD', also: 'ADHD autism intellectual disability tic learning stimulants child',
     k: ['ch02', 'ch21-6'], s: ['ch11'], d: ['ch01'] },
   { id: 'suicide', name: 'Suicide, violence and emergencies', also: 'suicide risk homicide violence emergency psychiatry',
-    k: ['ch25-3'], d: ['ch25'], h: ['ch17', 'ch18'], check: 'DSM-5-TR Ch 25 (conditions for further study, which holds suicidal behavior) placed here.' },
+    k: ['ch25-3'], d: ['ch25'], h: ['ch17', 'ch18'] },
   { id: 'movement', name: 'Medication-induced movement disorders and side effects', also: 'tardive dyskinesia NMS akathisia parkinsonism EPS',
     k: ['ch21-10'], s: ['ch05'], d: ['ch21'] },
   { id: 'pharm', name: 'Psychopharmacology principles', also: 'neurotransmission receptors transporters ion channels pharmacokinetics',
@@ -53,7 +55,7 @@ window.PS_TOPICS = [
   { id: 'psychotherapy', name: 'Psychotherapies', also: 'psychoanalysis CBT behavior therapy IPT group family DBT MBT motivational interviewing',
     k: ['ch23-1', 'ch23-2', 'ch23-3', 'ch23-4', 'ch23-5', 'ch23-6', 'ch23-7', 'ch23-8', 'ch23-9', 'ch23-10', 'ch23-11', 'ch23-12', 'ch23-13', 'ch23-14'], m: ['2', '3'] },
   { id: 'cl', name: 'Consultation-liaison, palliative and end-of-life care', also: 'C-L psychiatry medical illness palliative euthanasia assisted suicide',
-    k: ['ch25-1', 'ch29-2', 'ch29-3'], d: ['ch20'], check: 'DSM-5-TR Ch 20 (other mental disorders, including those due to another medical condition) placed here.' },
+    k: ['ch25-1', 'ch29-2', 'ch29-3'], d: ['ch20'] },
   { id: 'systems', name: 'Systems of care, ethics and forensic psychiatry', also: 'levels of care ethics professionalism forensic community global rehabilitation',
     k: ['ch24-1', 'ch26', 'ch27', 'ch28', 'ch30', 'ch31'] },
   { id: 'neuroscience', name: 'Neuroscience and genetics', also: 'neuroanatomy neural development neuropeptides neuroendocrine immune genetics EEG chronobiology',

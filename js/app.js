@@ -795,6 +795,7 @@
     var off = store.get('offline', {});
     return '<div class="wrap page">' + crumb('#/', t('nav.home')) +
       '<header class="page__head"><h1>Books</h1><p>Each book opens in its own section and loads only when you open it, so PsychStudy stays light on your phone. Download a book to use it with no connection. The study guides stay in the original apps; everything else is here.</p></header>' +
+      allPanel() +
       BOOKS.concat(EXTRAS).map(function (b) {
         var ready = b.status === 'ready', o = off[b.id];
         return '<section class="card bkd" id="bk-' + b.id + '">' +
@@ -821,21 +822,24 @@
     if (arg) { var el = arg === 'offline' ? document.querySelector('.bkd__off') : document.getElementById('bk-' + arg); if (el) setTimeout(function () { el.scrollIntoView({ block: 'center' }); }, 40); }
     if (!AFTER.books.wired) { main.addEventListener('click', onOffClick); AFTER.books.wired = true; }
     checkOfflineVersions();
+    if (ALL.run) { var bx = allBox(); if (bx) allProgress(ALL.queue[ALL.i], 0); }
+    else if (allBox() && navigator.onLine) fetchLists().then(function () { var bx = allBox(); if (bx && !ALL.run) bx.innerHTML = allRow(); });
   };
   var busy = {};
   function onOffClick(e) {
-    var g = e.target.closest && e.target.closest('[data-off-get]'), d = e.target.closest && e.target.closest('[data-off-del]');
+    var g = e.target.closest && e.target.closest('[data-off-get]'), d = e.target.closest && e.target.closest('[data-off-del]'), a = e.target.closest && e.target.closest('[data-off-all-go]');
+    if (a) downloadAll();
     if (g) downloadBook(g.getAttribute('data-off-get'));
     if (d) removeBook(d.getAttribute('data-off-del'));
   }
   function offBox(id) { return document.querySelector('[data-off="' + id + '"]'); }
-  function downloadBook(id) {
-    var b = bookById(id); if (!b || busy[id]) return;
-    if (!navigator.onLine) { toastMsg('You are offline. Connect to download.'); return; }
+  function downloadBook(id, quiet) {
+    var b = bookById(id); if (!b || busy[id]) return Promise.resolve(false);
+    if (!navigator.onLine) { toastMsg('You are offline. Connect to download.'); return Promise.resolve(false); }
     busy[id] = true;
     var box = offBox(id), base = new URL(b.base || b.href, location.href);
     if (box) box.innerHTML = '<p class="bkd__st">Getting the file list…</p><div class="meter__bar"><span style="width:0%"></span></div>';
-    fetch(new URL('offline-files.json', base).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+    return fetch(new URL('offline-files.json', base).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
       return caches.open('psychstudy-book-' + id).then(function (cache) {
         var files = list.files.slice(), done = 0, failed = 0, total = files.length;
         function next() {
@@ -846,6 +850,7 @@
             .then(function () {
               done++;
               var bx = offBox(id); if (bx) bx.innerHTML = '<p class="bkd__st">Downloading ' + esc(b.short) + ': ' + done + ' of ' + total + ' files</p><div class="meter__bar"><span style="width:' + Math.round(done / total * 100) + '%"></span></div>';
+              if (ALL.run) allProgress(id, done / total);
               return next();
             });
         }
@@ -856,16 +861,75 @@
       });
     }).then(function () {
       busy[id] = false; var bx = offBox(id); if (bx) bx.innerHTML = offRow(b, store.get('offline', {})[id]);
-      toastMsg(b.short + ' is ready to use offline.');
+      if (!quiet) toastMsg(b.short + ' is ready to use offline.');
+      return true;
     }).catch(function (err) {
       busy[id] = false; var bx = offBox(id); if (bx) bx.innerHTML = offRow(b, store.get('offline', {})[id], 'The download stopped (' + esc(String(err.message || err)) + '). Check your connection and try again. <button type="button" class="link-btn" data-off-get="' + id + '">Try again</button>');
+      return false;
     });
+  }
+
+  /* "Download all" (pass 6a): every ready book plus Drugs, one after another, skipping copies that are already up to date.
+     Uses downloadBook() for each, so each book's own row shows its progress too. Asks the browser to keep the storage. */
+  var ALL = { run: false, lists: null, queue: [], i: 0 };
+  function allIds() { return BOOKS.concat(EXTRAS).filter(function (b) { return b.status === 'ready'; }).map(function (b) { return b.id; }); }
+  function allPanel() {
+    if (!('caches' in window)) return '';
+    return '<section class="card bkd bkd--all" id="bk-all"><div class="bkd__head">' + icon('clock', 'bkd__allico') + '<div><h2>Download all five books</h2><p>Kaplan, Stahl, DSM-5-TR, Shea, MI and the Drugs section in one tap, for use on duty with no signal. Already downloaded books are skipped unless they have an update.</p></div></div>' +
+      '<div data-off-all>' + allRow() + '</div></section>';
+  }
+  function allRow(msg) {
+    var off = store.get('offline', {}), ids = allIds(), L = ALL.lists, have = 0, need = 0, bytes = 0;
+    ids.forEach(function (id) {
+      var o = off[id], l = L && L[id];
+      if (o && (!l || l.version === o.version)) have++; else { need++; if (l) bytes += l.bytes; }
+    });
+    if (msg) return '<p class="bkd__st">' + msg + '</p>';
+    var st = have === ids.length ? 'All ' + ids.length + ' are downloaded and up to date.' : have + ' of ' + ids.length + ' downloaded' + (L ? ' · about ' + esc(fmtMB(bytes)) + ' still to download' : '');
+    return '<p class="bkd__st">' + st + '</p>' + (have < ids.length ? '<p class="bkd__btns"><button type="button" class="btn btn--small btn--solid" data-off-all-go>' + (have ? 'Download the other ' + need : 'Download all') + '</button></p>' : '');
+  }
+  function allBox() { return document.querySelector('[data-off-all]'); }
+  function allProgress(id, frac) {
+    var bx = allBox(), b = bookById(id); if (!bx || !b) return;
+    var n = ALL.queue.length, f = (ALL.i + frac) / n;
+    bx.innerHTML = '<p class="bkd__st">Book ' + (ALL.i + 1) + ' of ' + n + ': ' + esc(b.short) + ' · ' + Math.round(frac * 100) + '%</p><div class="meter__bar"><span style="width:' + Math.round(f * 100) + '%"></span></div>';
+  }
+  function fetchLists() {
+    return Promise.all(allIds().map(function (id) {
+      var b = bookById(id);
+      return fetch(new URL('offline-files.json', new URL(b.base || b.href, location.href)).href, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { return [id, l]; }, function () { return [id, null]; });
+    })).then(function (rows) { var L = {}; rows.forEach(function (r) { if (r[1]) L[r[0]] = r[1]; }); ALL.lists = L; return L; });
+  }
+  function downloadAll() {
+    if (ALL.run) return;
+    if (!navigator.onLine) { toastMsg('You are offline. Connect to download.'); return; }
+    ALL.run = true;
+    var bx = allBox(); if (bx) bx.innerHTML = '<p class="bkd__st">Checking which books need downloading…</p>';
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    fetchLists().then(function (L) {
+      var off = store.get('offline', {});
+      ALL.queue = allIds().filter(function (id) { return !off[id] || !L[id] || L[id].version !== off[id].version; });
+      ALL.i = 0;
+      var failed = [];
+      function step() {
+        if (ALL.i >= ALL.queue.length) return Promise.resolve();
+        var id = ALL.queue[ALL.i];
+        allProgress(id, 0);
+        return downloadBook(id, true).then(function (ok) { if (!ok) failed.push(bookById(id).short); ALL.i++; return step(); });
+      }
+      return step().then(function () {
+        ALL.run = false;
+        var b2 = allBox(); if (b2) b2.innerHTML = failed.length ? allRow() .replace('<p class="bkd__st">', '<p class="bkd__st">Could not finish ' + esc(failed.join(', ')) + '. Check your connection and try again. ') : allRow();
+        toastMsg(failed.length ? 'Some books did not download.' : 'All books are ready to use offline.');
+      });
+    }).catch(function () { ALL.run = false; var b2 = allBox(); if (b2) b2.innerHTML = allRow('The download could not start. Check your connection and try again.') + '<p class="bkd__btns"><button type="button" class="btn btn--small" data-off-all-go>Try again</button></p>'; });
   }
   function removeBook(id) {
     var b = bookById(id);
     caches.delete('psychstudy-book-' + id).then(function () {
       var off = store.get('offline', {}); delete off[id]; store.set('offline', off);
       var bx = offBox(id); if (bx) bx.innerHTML = offRow(b, null);
+      var ab = allBox(); if (ab && !ALL.run) ab.innerHTML = allRow();
       toastMsg('Offline copy of ' + b.short + ' removed. Your progress is kept.');
     });
   }

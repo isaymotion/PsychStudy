@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.7.0',
+    date: '2026-12-17',
+    title: 'Board exam by chapter, unseen questions first, score trend, and download all',
+    items: [
+      { type: 'feature', text: 'Board exam: choose chapters for each book, as a range (for example Kaplan Ch 1–20) or one by one. The question counts update as you choose.', href: '#/exam' },
+      { type: 'feature', text: 'Unseen questions first: questions you have not met in any exam, quiz, drill or mistakes list come first, and seen ones only fill the rest. Each book shows how many unseen questions are left.' },
+      { type: 'feature', text: 'Score trend: a chart of your last 20 board exams and monthly quizzes on the Board exam page, with your last score, recent average and best, and a table view.' },
+      { type: 'feature', text: 'Download all five books (and the Drugs section) for offline use in one tap on the Books page. Books already downloaded are skipped unless they have an update.', href: '#/books/offline' },
+      { type: 'update', text: 'Topic mode: the six chapter placements that were waiting for review are confirmed.' }
+    ]
+  },
+  {
     version: '1.6.0',
     date: '2026-12-16',
     title: 'Topic mode, and a board countdown and plan',
