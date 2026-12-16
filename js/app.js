@@ -116,8 +116,11 @@
     { label: 'Shea', href: 'shea/', icon: 'book', group: 'Books', tile: false },
     { label: 'Motivational Interviewing', href: 'mi/', icon: 'book', group: 'Books', tile: false },
     { label: 'Drugs: Kaplan + Stahl', href: '#/drugs', icon: 'list', group: 'Exam prep', tile: false },
+    { label: 'Daily review', href: '#/review', icon: 'calendar', group: 'Exam prep', tile: false },
+    { label: 'Board exam', href: '#/exam', icon: 'list', group: 'Exam prep', tile: false },
+    { label: 'Mistakes', href: '#/mistakes', icon: 'info', group: 'Exam prep', tile: false },
+    { label: 'Weak topics', href: '#/weak', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
-    { label: 'Kaplan board exam', href: 'kaplan/#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Offline downloads', href: '#/books/offline', icon: 'clock', group: 'App', tile: false },
     /* ===== add your screens' NAV entries here, e.g. { label: 'Birthdays', href: '#/birthdays', icon: 'calendar', group: 'Screens' }, ===== */
     { label: 'What’s new', tkey: 'nav.whatsNew', href: '#/whats-new', icon: 'news', group: 'App', tile: false, badge: 'news' },
@@ -673,13 +676,29 @@
     return { href: b.href, title: b.name, meta: b.source };
   };
 
-  /* Exam-prep tiles. Kaplan's tools are live now; the cross-book tools arrive in pass 5. */
+  /* Cross-book counts for the home tiles, read straight from each book's own keys (no book data needed). */
+  var XPREF = { kaplan: 'ks:v1:', stahl: 'sp:v1:', dsm: 'dsm:v1:', mi: 'mt:v1:' };
+  function rawJSON(k) { try { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } }
+  function xCounts() {
+    var d = new Date(), td = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000), due = 0, mk = 0;
+    Object.keys(XPREF).forEach(function (b) {
+      var S = rawJSON(XPREF[b] + 'srs') || {}, M = rawJSON(XPREF[b] + 'mistakes') || {};
+      Object.keys(S).forEach(function (k) { if (S[k] && S[k].d <= td) due++; });
+      mk += Object.keys(M).length;
+    });
+    var P = rawJSON('pit.progress.v1'), eod = new Date(); eod.setHours(23, 59, 59, 999);
+    if (P && P.cards) Object.keys(P.cards).forEach(function (k) { if (P.cards[k] && P.cards[k].due <= eod.getTime()) due++; });
+    mk += Object.keys(store.get('xMistakes', {}) || {}).length;
+    return { due: due, mk: mk, exam: store.get('xExam', null) };
+  }
+  /* Exam-prep tiles. */
   var PREP = [
+    { t: 'Daily review', m: function (c) { return c.due ? c.due + ' card' + (c.due === 1 ? '' : 's') + ' due across your books' : 'Due cards from all five books'; }, href: '#/review', ico: 'calendar' },
+    { t: 'Board exam', m: function (c) { return c.exam ? 'Exam in progress · tap to resume' : 'Timed, mixed from Kaplan, Stahl, DSM-5-TR, MI and Shea'; }, href: function (c) { return c.exam ? '#/exam/go' : '#/exam'; }, ico: 'list' },
+    { t: 'Mistakes', m: function (c) { return c.mk ? c.mk + ' question' + (c.mk === 1 ? '' : 's') + ' to redo' : 'Questions you miss in any book'; }, href: '#/mistakes', ico: 'info' },
+    { t: 'Weak topics', m: 'Your weakest chapters across the books', href: '#/weak', ico: 'star' },
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
-    { t: 'Board-style exam', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
-    { t: 'Daily review', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
-    { t: 'Mistakes and weak topics', m: 'Kaplan, Stahl, DSM-5-TR or MI now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
     { t: 'Monthly quiz builder', m: 'Kaplan, Stahl and DSM-5-TR · pass 5', soon: true },
     { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
     { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }
@@ -688,7 +707,7 @@
   VIEWS.home = function () {
     var latest = CHANGELOG[0], unseen = unseenNews().length;
     var resume = window.RESUME();
-    var off = store.get('offline', {});
+    var off = store.get('offline', {}), xc = xCounts();
     return '<div class="wrap home2">' +
       '<div class="home2__head"><p class="home2__eyebrow">Board, monthly quiz and Quiz Bee prep</p><h1 class="home2__h">Kaplan, Stahl, DSM-5-TR, Shea and MI: every review tool in one place</h1></div>' +
       '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + esc(t('search.placeholder')) + '</span></button>' +
@@ -700,9 +719,10 @@
           (ready ? icon('chevron', 'bk__go') : '<span class="bk__soon">Pass ' + b.pass + '</span>') + '</a>';
       }).join('') + '</div>' +
       '<h2 class="home2__sec">Exam prep</h2><div class="hubs">' + PREP.map(function (p) {
+        var m = typeof p.m === 'function' ? p.m(xc) : p.m, h = typeof p.href === 'function' ? p.href(xc) : p.href;
         return p.soon
-          ? '<div class="hub hub--soon">' + icon('clock', 'hub__ico') + '<span class="hub__t">' + esc(p.t) + '</span><span class="hub__m">' + esc(p.m) + '</span></div>'
-          : '<a class="hub" href="' + esc(p.href) + '">' + icon(p.ico, 'hub__ico') + '<span class="hub__t">' + esc(p.t) + '</span><span class="hub__m">' + esc(p.m) + '</span></a>';
+          ? '<div class="hub hub--soon">' + icon('clock', 'hub__ico') + '<span class="hub__t">' + esc(p.t) + '</span><span class="hub__m">' + esc(m) + '</span></div>'
+          : '<a class="hub" href="' + esc(h) + '">' + icon(p.ico, 'hub__ico') + '<span class="hub__t">' + esc(p.t) + '</span><span class="hub__m">' + esc(m) + '</span></a>';
       }).join('') + '</div>' +
       '<p class="home2__links"><a href="#/books">All books and what’s inside</a> · <a href="#/books/offline">Download for offline</a></p>' +
       (latest ? '<a class="home2__news" href="#/whats-new">' + (unseen ? '<span class="home2__dot" aria-hidden="true"></span>' : '') + '<span>' + esc(tf('home.newIn', { version: latest.version, title: latest.title })) + '</span><span class="home2__see">' + esc(t('home.see')) + '</span></a>' : '') +
@@ -730,6 +750,30 @@
     return '<div class="wrap page"><header class="page__head"><h1>Drugs: Kaplan + Stahl</h1><p>Loading…</p></header></div>';
   };
   AFTER.drugs = function () { if (window.PSDrugs) window.PSDrugs.after([].slice.call(arguments), function () { route({ keepScroll: true }); }); };
+
+  /* Cross-book Daily review, Board exam, Mistakes, Weak topics (review/view.js). The index (no study text) and the
+     view code load on first use; the module then reads each book's own data files and progress keys. */
+  var xLoad = null;
+  function loadX() {
+    if (xLoad) return xLoad;
+    function js(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error(src)); }; document.head.appendChild(s); }); }
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'review/review.css?v=' + META.version; document.head.appendChild(l);
+    xLoad = js('review/index.js?v=' + META.version).then(function () { return js('review/view.js?v=' + META.version); });
+    xLoad.catch(function () { xLoad = null; });
+    return xLoad;
+  }
+  ['review', 'exam', 'mistakes', 'weak'].forEach(function (key) {
+    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics' }[key];
+    VIEWS[key] = function () {
+      var a = [].slice.call(arguments);
+      if (window.PSX_VIEW) return window.PSX_VIEW.html(key, a);
+      loadX().then(function () { if (parts()[0] === key) route({ keepScroll: true }); }, function () {
+        if (parts()[0] === key) main.innerHTML = '<div class="wrap page">' + crumb('#/', t('nav.home')) + '<header class="page__head"><h1>' + esc(TITLES[key]) + '</h1><p>This page could not load. You may be offline: connect once and it will work offline after that.</p></header></div>';
+      });
+      return '<div class="wrap page"><header class="page__head"><h1>' + esc(TITLES[key]) + '</h1><p>Loading…</p></header></div>';
+    };
+    AFTER[key] = function () { if (window.PSX_VIEW) window.PSX_VIEW.after(key, [].slice.call(arguments), function () { route({ keepScroll: true }); }); };
+  });
 
   /* Books page: what each book contains, open it, and keep it offline. #/books/<id> scrolls to one book. */
   TITLES.books = 'Books';

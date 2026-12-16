@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.4.0',
+    date: '2026-12-16',
+    title: 'Daily review, board exam, mistakes and weak topics across all five books',
+    items: [
+      { type: 'feature', text: 'Daily review gathers the cards due today in Kaplan, Stahl, DSM-5-TR, MI and Shea into one session, with an option to add each book’s new cards for the day. Ratings are saved in each book, so the books stay in step.', href: '#/review' },
+      { type: 'feature', text: 'Board exam mixes single-best-answer questions from the books you pick, 20 to 150 questions, with a one-minute-per-question timer, flags, a question grid and a full answer review. Stahl is included until your program confirms whether the board covers it.', href: '#/exam' },
+      { type: 'feature', text: 'Mistakes lists every question you missed in any book and lets you redo them; a right answer clears it in the book too.', href: '#/mistakes' },
+      { type: 'feature', text: 'Weak topics ranks your weakest chapters across the books from your exams, flashcard ratings, quiz answers and open mistakes, with a 10-question drill for each.', href: '#/weak' }
+    ]
+  },
+  {
     version: '1.3.0',
     date: '2026-12-16',
     title: 'Shea and Motivational Interviewing join PsychStudy',
