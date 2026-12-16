@@ -5,7 +5,7 @@ The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Pr
 ## 1. Project and audience
 - **PsychStudy**: one exam-prep web app (board exam, monthly quiz, Quiz Bee) for psychiatry residents at Mariveles Mental Wellness and General Hospital (MMWGH). Owner: Dr. Isabella (Isay) Navarro.
 - It compiles everything except the study guides from her five apps: KaplanStudy, Stahl, DSMVapp, sheatrainer (Shea), motivational (MI). The guides may later go offline; everything else must live here.
-- Repo `isaymotion/PsychStudy`, branch `main` (site). Tools and this doc: branch `dev-tools`. Live URL https://isaymotion.github.io/PsychStudy/. **GitHub Pages not yet switched on:** she must do Settings → Pages → main, / (root). Auto mode blocked the API call.
+- Repo `isaymotion/PsychStudy`, branch `main` (site). Tools and this doc: branch `dev-tools`. Live URL https://isaymotion.github.io/PsychStudy/ (GitHub Pages switched on 16 Dec 2026). The workspace cannot reach github.io; check the live site in the built-in browser.
 
 ## 2. Fixed rules
 - **No study-guide text** in this repo. The `guide.js` files of Kaplan, Stahl and DSM, Shea's `content/guide-chN.js` and MI's `sections` are always left out. Kaplan guides became `selfcheck.js`, which holds only part and section titles, `case` blocks and `update` blocks. Check-yourself questions, chapter cases and visual summaries are kept standalone, and links into guide sections are dropped (she approved this). Stahl guides became `selfcheck.js` too (titles + book pages, `case`, `update` and `diagram` blocks), shown as the **Cases & updates** page; Stahl has no check-yourself questions.
@@ -30,6 +30,10 @@ data/books.js                    window.BOOKS [{id, href, status:'ready'|'soon',
                                  window.EXTRAS [{id:'drugs', base:'drugs/', open:'#/drugs', ...}] = hub sections shown on the Books page with
                                  their own offline download (bookById searches BOOKS+EXTRAS; downloads use b.base || b.href)
 data/drugnames.js                [id, name, 'k'|'s'|'ks'] for hub search (generated)
+<book>/search-index.js           home search index for each ready book (build/build_search.js): window.PS_SEARCH.<book> =
+                                 {kinds, url templates, ch numbers, e:[[kind,title,text≤200 chars,ch,id]]}. Hub loads them on the
+                                 first search (loadBookIndexes in js/app.js); in the book folder so offline downloads include them.
+                                 Search page shows the best 300 plus "Search inside <Book>" links to the book's own full search.
 drugs/data.js view.js drugs.css  Drugs tab, lazy: hub VIEWS.drugs injects them on first #/drugs (loadDrugs in js/app.js), then
                                  calls PSDrugs.html(args) / PSDrugs.after(args, rerender). Routes: d/<id>, class/k-<id>|s-<id>,
                                  compare/<a,b,..>, mech[/scope], deck[/scope], monitor. Scopes: all, k, s, drug-<id>, cls-<id>, fam-<id>.
@@ -76,6 +80,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Rebuilding Kaplan from source: `python3 build/build_kaplan.py && python3 build/offline_lists.py kaplan`. The output is identical to what is committed.
 - Rebuilding Stahl and Drugs: `python3 build/build_stahl.py && node build/build_drugs.js && python3 build/offline_lists.py stahl drugs`. Drugs must be rebuilt after either book's drug data changes. `offline_lists.py drugs` writes no `./` or shared files (drugs/ has no index page).
 - `build/build_data.py` no longer touches `stahl/` (it would wipe the section).
+- Home search: `node build/build_search.js && python3 build/offline_lists.py kaplan stahl` after any book data change; add each new book to build_search.js when its section goes ready (pass 3: DSM). Test: `python3 build/qa5.py`. Kaplan index is 5.0 MB (1.45 MB gzipped), Stahl 0.7 MB.
 - `build/hub_views.js` is reference only; it is already merged into `js/app.js`.
 - Push: `git -c push.negotiate=true push`.
 
@@ -87,6 +92,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
 | Pass 2: Drugs tab, items 1–7 (255 drugs: 124 both, 72 Kaplan only, 59 Stahl only; 0.9 MB offline) | Done, same commit |
+| Home search covers book content (v1.1.1, aa0170e); verified live | Done |
 | Pass 3: DSM-5-TR section | **Next** |
 | Pass 4: Shea + MI sections | To do |
 | Pass 5: cross-book Daily review, Board exam, Mistakes, Weak topics; Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js); Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
@@ -104,6 +110,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 7b. Next step: pass 3 (DSM-5-TR section)
 - Source `src/DSMVapp`; read its `js/app.js` for the storage prefix, version, SW prefix and how `guide.js` is used (search `ch.guide`, block types). Follow section 4 and copy `build/build_stahl.py` as the template (it handles the same patterns: route default, landing links, page chips, wording, titles, brand with no `data-i18n`).
 - Remove `dsm/data` handling from `build/build_data.py` once the DSM build script exists.
+- Add DSM to `build/build_search.js` (its decks, glossary, helpers, codes) so the home search covers it.
 - Then bump the hub to 1.2.0, regenerate offline lists, run qa1–qa4 plus a DSM equivalent of qa3, leak check, push.
 
 ## 8. Pitfalls
