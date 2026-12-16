@@ -192,7 +192,7 @@ with sync_playwright() as p:
     go(pg, '', '.hubs')
     pg.wait_for_function('() => navigator.serviceWorker && navigator.serviceWorker.controller', timeout=20000)
     pg.wait_for_timeout(1500)
-    has = pg.evaluate('async () => { const c = await caches.open("psychstudy-1.6.0"); return !!(await c.match("data/topics.js")); }')
+    has = pg.evaluate('async () => { const c = await caches.open("psychstudy-" + window.APP_META.version); return !!(await c.match("data/topics.js")); }')
     check('topics.js is in the shell cache', has)
 
     # screenshots
