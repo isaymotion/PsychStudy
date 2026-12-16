@@ -1,4 +1,6 @@
-# PsychStudy handoff (updated 16 Dec 2026, after pass 1)
+# PsychStudy handoff (updated 16 Dec 2026, after pass 2)
+
+The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
 ## 1. Project and audience
 - **PsychStudy**: one exam-prep web app (board exam, monthly quiz, Quiz Bee) for psychiatry residents at Mariveles Mental Wellness and General Hospital (MMWGH). Owner: Dr. Isabella (Isay) Navarro.
@@ -6,7 +8,7 @@
 - Repo `isaymotion/PsychStudy`, branch `main` (site). Tools and this doc: branch `dev-tools`. Live URL https://isaymotion.github.io/PsychStudy/. **GitHub Pages not yet switched on:** she must do Settings → Pages → main, / (root). Auto mode blocked the API call.
 
 ## 2. Fixed rules
-- **No study-guide text** in this repo. The `guide.js` files of Kaplan, Stahl and DSM, Shea's `content/guide-chN.js` and MI's `sections` are always left out. Kaplan guides became `selfcheck.js`, which holds only part and section titles, `case` blocks and `update` blocks. Check-yourself questions, chapter cases and visual summaries are kept standalone, and links into guide sections are dropped (she approved this).
+- **No study-guide text** in this repo. The `guide.js` files of Kaplan, Stahl and DSM, Shea's `content/guide-chN.js` and MI's `sections` are always left out. Kaplan guides became `selfcheck.js`, which holds only part and section titles, `case` blocks and `update` blocks. Check-yourself questions, chapter cases and visual summaries are kept standalone, and links into guide sections are dropped (she approved this). Stahl guides became `selfcheck.js` too (titles + book pages, `case`, `update` and `diagram` blocks), shown as the **Cases & updates** page; Stahl has no check-yourself questions.
 - **Book data is copied by script, never retyped.** Study content comes only from the source books. No outside facts.
 - **Attribution, exact:** `App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com` (only the month changes).
 - **Each book section keeps its original storage prefix**, so progress is shared with the original app on the same device. Kaplan `ks:v1:`, Stahl `sp:v1:`; check the DSM, Shea and MI prefixes in their `js/app.js`. The hub uses `p:v1:`.
@@ -25,15 +27,23 @@ js/ps-bridge.js                  first <script> in every book page: <script src=
                                  copies p:v1:theme/textSize -> book keys on load and back on pagehide; adds house button + menu link; records p:v1:lastBook
 js/ps-schemes.js                 after js/skins.js on hub AND book pages; stores choice in p:v1:skin
 data/books.js                    window.BOOKS [{id, href, status:'ready'|'soon', pass, dot, name, short, source, stat, counts?, tools:[[label, '#/route']]}]
+                                 window.EXTRAS [{id:'drugs', base:'drugs/', open:'#/drugs', ...}] = hub sections shown on the Books page with
+                                 their own offline download (bookById searches BOOKS+EXTRAS; downloads use b.base || b.href)
+data/drugnames.js                [id, name, 'k'|'s'|'ks'] for hub search (generated)
+drugs/data.js view.js drugs.css  Drugs tab, lazy: hub VIEWS.drugs injects them on first #/drugs (loadDrugs in js/app.js), then
+                                 calls PSDrugs.html(args) / PSDrugs.after(args, rerender). Routes: d/<id>, class/k-<id>|s-<id>,
+                                 compare/<a,b,..>, mech[/scope], deck[/scope], monitor. Scopes: all, k, s, drug-<id>, cls-<id>, fam-<id>.
+                                 Hub storage: drugSRS, drugMechStats, drugMonSheet, drugMonStd, drugList (all p:v1:)
 sw.js                            ONE worker for all (book pages register '../sw.js' scope '../'). psychstudy-<ver> = shell;
                                  psychstudy-book-<id> = filled only by "Download for offline"; BOOKS array in sw.js lists folder ids
 kaplan/                          full Kaplan app minus guides (own js/app.js, data/chNN/{selfcheck,highyield,cards-*,learning}.js)
 <book>/offline-files.json        {book, version(sha1 of files), bytes, files:['./', ..., '../js/ps-bridge.js', ...]}
-stahl/data dsm/data shea/content mi/data   copied data only (no index.html yet)
+stahl/                           full Stahl app minus guides (v35.0.0; data/chNN/selfcheck.js; high yield is the chapter default)
+dsm/data shea/content mi/data    copied data only (no index.html yet)
 ```
 Kaplan selfcheck example: `KS.add("ch05","guide",{"parts":[{"title":"…","sections":[{"id":"s5-x","title":"…","blocks":[{"type":"case",…}]}]}]})`. The data key stays `guide`, so the app code keeps working; the mode label is "Self-check" and the route stays `#/c/<ch>/guide`.
 
-## 4. Per-book recipe (as done for Kaplan in `build/build_kaplan.py`)
+## 4. Per-book recipe (as done for Kaplan in `build/build_kaplan.py` and Stahl in `build/build_stahl.py`)
 1. Copy the repo into `PsychStudy/<book>/`, skipping `.git sw.js manifest.webmanifest icons README.md tools .nojekyll`.
 2. Remove the guide files. Keep only what features need, as standalone data (Kaplan: case and update blocks plus section titles).
 3. Update the chapter registry file lists, then patch `js/app.js` with exact-match replacements that assert their counts:
@@ -52,44 +62,49 @@ Kaplan selfcheck example: `KS.add("ch05","guide",{"parts":[{"title":"…","secti
 ```
 cd /home/claude
 git clone --depth 1 https://github.com/isaymotion/PsychStudy PsychStudy            # after add_repo(isaymotion, PsychStudy, push)
-git -C PsychStudy fetch --depth 1 origin dev-tools && git -C PsychStudy worktree add ../devtools origin/dev-tools
+git -C PsychStudy fetch --depth 1 origin dev-tools:refs/remotes/origin/dev-tools && git -C PsychStudy worktree add --detach ../devtools origin/dev-tools
 cp -r devtools/build . ; cp devtools/icon-black.png .
 mkdir -p src && cd src && for r in KaplanStudy Stahl DSMVapp sheatrainer motivational; do git clone -q --depth 1 https://github.com/isaymotion/$r.git; done; cd ..
 (python3 -m http.server 8765 --bind 127.0.0.1 &)        # serves /home/claude, so the app is at /PsychStudy/
 python3 build/qa1.py     # screenshots in qa/, prints "errors 0"
 python3 build/qa2.py     # skin/theme sync + offline download; expects "cached 631" and offline pages load
+python3 build/qa3.py     # Stahl + Drugs; expects "checks 45 of 45", "errors 0"; screenshots qa/p2-*
+python3 build/qa4.py     # downloads Stahl and Drugs, goes offline, opens both
 python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/check_sw.py PsychStudy   # both PASS
 ```
 - Playwright: use `executable_path='/usr/bin/google-chrome'` (`playwright install` is blocked).
 - Rebuilding Kaplan from source: `python3 build/build_kaplan.py && python3 build/offline_lists.py kaplan`. The output is identical to what is committed.
+- Rebuilding Stahl and Drugs: `python3 build/build_stahl.py && node build/build_drugs.js && python3 build/offline_lists.py stahl drugs`. Drugs must be rebuilt after either book's drug data changes. `offline_lists.py drugs` writes no `./` or shared files (drugs/ has no index page).
+- `build/build_data.py` no longer touches `stahl/` (it would wipe the section).
 - `build/hub_views.js` is reference only; it is already merged into `js/app.js`.
 - Push: `git -c push.negotiate=true push`.
 
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, v1.0.0 |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.1.0 (sw `psychstudy-1.1.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
-| Stahl, DSM, Shea, MI data copied without guides | Done (stahl 2.1 MB, dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
-| Pass 2: Stahl section + merged Drugs tab | **Next** |
-| Pass 3: DSM-5-TR section | To do |
+| DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
+| Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
+| Pass 2: Drugs tab, items 1–7 (255 drugs: 124 both, 72 Kaplan only, 59 Stahl only; 0.9 MB offline) | Done, same commit |
+| Pass 3: DSM-5-TR section | **Next** |
 | Pass 4: Shea + MI sections | To do |
 | Pass 5: cross-book Daily review, Board exam, Mistakes, Weak topics; Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js); Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
-## 7. Next step: pass 2
-- **Stahl section.** Source is `src/Stahl`, prefix `sp:v1:`, version 34.5.0 (so this becomes 35.0.0), `js/app.js` has 65 "guide" references, data global `SP`. Index loads `data/chapters.js`, `js/reason.js`, `js/diagrams.js`, `js/skins.js` and `js/app.js`. The SW prefix `stahl-companion-` goes away, because the book uses `../sw.js`. Follow section 4.
-  - Decide what the Stahl guide feeds: search for check-yourself, update and case blocks, the "cheat" sheets, print-all and teach. Keep the non-guide features: Drugs, Targets, Neurotransmitters, Circuits, Diagrams, Monitoring, Mechanism grid, Reasoning, Warm-up, Cheat sheets, Topics, Teach, Exam, Glossary, high yield, five decks.
-- **Merged Drugs tab** at hub level (`#/drugs`), approved items 1 to 7:
-  1. One page per drug, merging Kaplan (`KS.drugClasses`, `KS.drugs` ×196 from `kaplan/data/drugs/*.js`: dose, forms, half, pk, effects, monitoring, interactions, pearls, profile N/L/M/H, drill, clues, updates) with Stahl (`SP.drugs` ×183 from `stahl/data/db/drugs.js`: mechanism, targets[{t, action, s 1–4}], sideEffects[{e, via}], facts, pearls). 120 ids match; about 260 in the union. Write an alias map for the rest by hand. Every field carries a source tag.
-  2. Effect and its reason: Kaplan profile level beside Stahl's sideEffects.via. Show "Kaplan only" or "Stahl only" when unmatched; never infer a mechanism.
-  3. Mechanism-to-effect drills generated from those pairs.
-  4. Compare 2 to 4 drugs.
-  5. Class pages: Stahl `db/families.js` plus Kaplan classes.
-  6. Combined drug deck (Kaplan drill/clues plus Stahl `cards-drugs`), SM-2, under the hub prefix.
-  7. Printable monitoring sheet: Kaplan monitoring plus Stahl `db/monitoring.js`.
-  - Load the data lazily in the hub (inject the scripts only when `#/drugs` opens). Add `drugs` files to the offline story: either the hub shell cache or a `drugs` pseudo-book.
-- Then bump the hub to 1.1.0 (sw VERSION `psychstudy-1.1.0`) and add a changelog entry.
+## 7. What pass 2 decided (for reference)
+- **Stahl guide feeds:** case blocks (Teach "Clinical vignettes" deck), update blocks (Post-publication updates page), diagram blocks, and search. Kept those in `selfcheck.js`; the mode is labelled "Cases & updates" after High yield. Page chips, library chapter chips, diagram source links and diagnostic-helper "Read" buttons now open the chapter's high yield (no guide section). Empty sections are hidden on the page and in its menu.
+- **Drugs merge:** ids match for 120; alias map in `build/build_drugs.js` adds 4 same-drug pairs (selegiline-td→selegiline, xanomeline-trospium→xanomeline, carbidopa-levodopa→levodopa, olanzapine-samidorphan→samidorphan). Liothyronine vs Stahl "Thyroid hormones" left apart. Stahl-only drugs whose id clashes get an `s-` id.
+- **Effect + reason:** a Kaplan profile row and a Stahl side effect share a row only when a keyword regex (DIM_RE in `drugs/view.js`) matches Stahl's *effect* text; Stahl's `via` is shown verbatim. Unmatched rows say Kaplan only / Stahl only.
+- **Mechanism drill:** MCQs from Stahl `sideEffects` (why-question and which-effect question); vias like "Not specified", "Class actions", "Drug interaction" are skipped; distractors exclude the drug's own vias and effects in the same category.
+- **Deck:** Kaplan drill cards generated exactly as in `kaplan/js/drugs.js`, plus 268 Stahl drug cards tagged to drugs by whole-word name match (57 untagged; they still appear in "all" and "Stahl cards only").
+- **Monitoring sheet:** Kaplan monitoring + Stahl checklists (lithium, valproate, clozapine, antipsychotic class). Stahl's standard-schedule columns are shaded and labelled "not from the book" (as in the Stahl app); toggle to hide them. Prints with patient/date lines and attribution.
+- Leak check: 400 random Stahl guide sentences → 4 hits, all in cards, monitoring.js and drugs/data.js (copied from monitoring.js). Fine.
+
+## 7b. Next step: pass 3 (DSM-5-TR section)
+- Source `src/DSMVapp`; read its `js/app.js` for the storage prefix, version, SW prefix and how `guide.js` is used (search `ch.guide`, block types). Follow section 4 and copy `build/build_stahl.py` as the template (it handles the same patterns: route default, landing links, page chips, wording, titles, brand with no `data-i18n`).
+- Remove `dsm/data` handling from `build/build_data.py` once the DSM build script exists.
+- Then bump the hub to 1.2.0, regenerate offline lists, run qa1–qa4 plus a DSM equivalent of qa3, leak check, push.
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
@@ -98,7 +113,11 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - `rsync` isn't installed; use `cp -a`.
 - GitHub Pages enable via `gh api` is blocked by auto mode; ask her to do it.
 - Scheduled-task prompts made in another chat can't be edited from here; create a separate one instead.
-- Phone top bar on book pages: brand image and subtitle are hidden by ps-bridge so the house button fits.
+- Phone top bar on book pages: brand image and subtitle are hidden by ps-bridge so the house button fits (tests must use `text_content`, not `inner_text`, on `.brand`).
+- In a shallow clone, fetch dev-tools with an explicit refspec: `git fetch --depth 1 origin dev-tools:refs/remotes/origin/dev-tools`, then `worktree add --detach ../devtools origin/dev-tools`.
+- `register_repo_root` expects `/home/claude/psychstudy` (lower case); the build scripts expect `PsychStudy`. Clone to `PsychStudy` and skip registering (there is no CLAUDE.md).
+- Hub `setView` overwrites `document.title`; the Drugs view sets its title in `after()`.
+- Stahl monitoring `sources` are objects `{label, detail}`, not strings.
 
 ## 9. Files to re-attach
 None. All sources are her GitHub repos. Her icon master is `icon-black.png` on dev-tools.

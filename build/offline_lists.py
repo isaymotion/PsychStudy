@@ -10,6 +10,6 @@ for b in sys.argv[1:]:
             p = os.path.join(r, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
             if rel == 'offline-files.json': continue
             files.append(rel); size += os.path.getsize(p); h.update(open(p, 'rb').read())
-    files.sort(); files = ['./'] + files + SHARED
+    files.sort(); files = files if b == 'drugs' else ['./'] + files + SHARED   # drugs/ is a hub section: no index page of its own
     json.dump({'book': b, 'version': h.hexdigest()[:12], 'bytes': size, 'files': files}, open(root + '/offline-files.json', 'w'))
     print(b, len(files), 'files', round(size / 1e6, 1), 'MB')
