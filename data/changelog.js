@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '2026-12-16',
+    title: 'Monthly quiz builder',
+    items: [
+      { type: 'feature', text: 'Monthly quiz builder: pick this month’s chapters in Kaplan, Stahl and DSM-5-TR and how many questions from each, check every question with its answer, swap or remove any, then save.', href: '#/quiz' },
+      { type: 'feature', text: 'Share a quiz as a link or QR code. Everyone who opens it gets the same questions in the same order, with the same answer order, and takes it in the Board exam screen; wrong answers go to each book’s Mistakes.' },
+      { type: 'feature', text: 'Print a quiz as a question sheet with name, date and score lines, and print its answer key with or without explanations.' },
+      { type: 'feature', text: 'Run a quiz on a projector: a timer for each question, reveal the answer, and keep team scores, as in the Quiz Bee team round.' }
+    ]
+  },
+  {
     version: '1.4.0',
     date: '2026-12-16',
     title: 'Daily review, board exam, mistakes and weak topics across all five books',

@@ -4,6 +4,8 @@
      #/exam                    Board exam setup, history;  #/exam/go  the exam;  #/exam/r/<id>  results and review
      #/mistakes                open mistakes from every book;  #/mistakes/go/<book|all>  redo them
      #/weak                    weakest chapters across the books, from everything this browser already keeps
+     #/quiz                    Monthly quiz builder (pass 5b): #/quiz/edit, #/quiz/s/<id>, and for a shared quiz
+                               #/quiz/t|host|print|key/<link payload> (see MONTHLY QUIZ BUILDER below)
    Rules:
    - Study text is never copied here. Each book's own data files (kaplan/data/chNN/cards-*.js, mi/data/chNN.js,
      shea/content/partN-chapters.js) are fetched and read when needed; a downloaded book therefore works offline.
@@ -346,7 +348,7 @@
       '<fieldset class="setting"><legend>Mix</legend>' + seg('xmix', [['size', 'By bank size (mostly Kaplan)'], ['equal', 'Equal from each book']], P.mix) + '</fieldset>' +
       '<p class="dacts"><button type="button" class="btn btn--solid" id="x-ex-go">Start exam</button></p></section>' +
       (H.length ? '<h2>Past exams</h2><div class="x-list">' + H.map(function (h) {
-        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name : b; }).join(', ') + (h.timed ? ' · timed' : '') + '</span></span></a>';
+        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + h.score + ' of ' + h.total + (h.kind === 'drill' ? ' · topic drill' : h.kind === 'quiz' ? ' · ' + esc(h.quiz && h.quiz.t || 'quiz') : '') + '</span><span class="x-hist__m">' + esc(fmtDate(h.at)) + ' · ' + h.books.map(function (b) { return BK[b] ? BK[b].name : b; }).join(', ') + (h.timed ? ' · timed' : '') + '</span></span></a>';
       }).join('') + '</div>' : '') +
       '</div>';
   }
@@ -422,7 +424,7 @@
     var box = document.getElementById('x-ex'), ex = hget('xExam', null); if (!box || !ex) return;
     var x = ex.items[ex.pos], r = qOf(x);
     var answered = ex.items.filter(function (i) { return i.a != null; }).length;
-    var top = '<div class="x-exbar"><span>Question ' + (ex.pos + 1) + ' of ' + ex.items.length + ' · ' + answered + ' answered</span>' + (ex.timed ? '<span class="x-clock" id="x-clock">' + clock(ex.limit - ex.used) + '</span>' : '') + '</div>';
+    var top = (ex.quiz ? '<p class="eyebrow x-qtitle">' + esc(ex.quiz.t) + '</p>' : '') + '<div class="x-exbar"><span>Question ' + (ex.pos + 1) + ' of ' + ex.items.length + ' · ' + answered + ' answered</span>' + (ex.timed ? '<span class="x-clock" id="x-clock">' + clock(ex.limit - ex.used) + '</span>' : '') + '</div>';
     if (!r) { box.innerHTML = top + '<div class="card dq"><p>This question could not be loaded' + (bad && bad.length ? ' (you may be offline; download ' + esc(BK[x.b].name) + ' on the Books page)' : '') + '. It will be left unanswered.</p>' + navBtns(ex) + '</div>'; wireExam(box, ex); return; }
     var s = stepOf(r);
     box.innerHTML = top + '<div class="card dq">' + metaLine(r) + '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' +
@@ -471,12 +473,12 @@
         var r = qOf(x), ok = false;
         if (r && x.a != null) {
           ok = x.a === stepOf(r).answer;
-          if (ok) score++; else addMistake(r, ex.kind === 'drill' ? 'drill' : 'exam');
+          if (ok) score++; else addMistake(r, ex.kind === 'drill' ? 'drill' : ex.kind === 'quiz' ? 'quiz' : 'exam');
           logMiQuiz(r, ok);
         }
         return { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
       });
-      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
+      var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
       var H = hget('xExams', []) || []; H.unshift(rec); hset('xExams', H.slice(0, 20));
       try { localStorage.removeItem(HUB + 'xExam'); } catch (e) {}
       location.hash = '#/exam/r/' + ex.id;
@@ -492,12 +494,13 @@
       var k = x.b + '|' + x.ch, c = byC[k] || (byC[k] = { b: x.b, ch: x.ch, n: 0, ok: 0 }); c.n++; if (x.ok) c.ok++;
     });
     var weakCh = Object.keys(byC).map(function (k) { return byC[k]; }).filter(function (c) { return c.ok < c.n; }).sort(function (a, b) { return (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n; }).slice(0, 8);
-    return '<div class="wrap page x-page"><p class="crumb"><a href="#/exam"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Board exam</a></p>' +
-      '<header class="page__head"><h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
+    var qz = h.kind === 'quiz' && h.quiz;
+    return '<div class="wrap page x-page"><p class="crumb"><a href="' + (qz ? '#/quiz/t/' + esc(qz.path) : '#/exam') + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + (qz ? 'Back to the quiz' : 'Board exam') + '</a></p>' +
+      '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
       '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody>' +
         Object.keys(byB).map(function (b) { return '<tr><th scope="row">' + tagB(b) + '</th><td>' + byB[b].ok + ' of ' + byB[b].n + '</td><td>' + bar(byB[b].ok, byB[b].n) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         (weakCh.length ? '<h2 class="x-h2">Chapters to revisit</h2><ul class="x-chl">' + weakCh.map(function (c) { return '<li>' + tagB(c.b) + ' <a href="' + esc(bookUrl(c.b, BK[c.b].hy, c.ch)) + '">' + esc(chLabel(c.b, c.ch)) + '</a> <span class="muted">' + (c.n - c.ok) + ' of ' + c.n + ' wrong</span></li>'; }).join('') + '</ul>' : '') +
-        '<p class="dacts"><a class="btn btn--solid" href="#/exam">New exam</a><a class="btn" href="#/mistakes">Redo mistakes</a><a class="btn" href="#/weak">Weak topics</a></p></section>' +
+        (qz ? '<p class="dacts"><a class="btn btn--solid" href="#/quiz/key/' + esc(qz.path) + '">Answer key</a><a class="btn" href="#/mistakes">Redo mistakes</a><a class="btn" href="#/quiz">Monthly quiz builder</a></p>' : '<p class="dacts"><a class="btn btn--solid" href="#/exam">New exam</a><a class="btn" href="#/mistakes">Redo mistakes</a><a class="btn" href="#/weak">Weak topics</a></p>') + '</section>' +
       '<h2>Every question</h2><div class="filters" role="group" aria-label="Show"><button type="button" class="filter" data-xf="all" aria-pressed="true">All</button><button type="button" class="filter" data-xf="wrong" aria-pressed="false">Wrong or skipped</button><button type="button" class="filter" data-xf="flag" aria-pressed="false">Flagged</button></div>' +
       '<div id="x-rev-list"><p>Loading the questions…</p></div></div>';
   }
@@ -653,10 +656,456 @@
     });
   }
 
+  /* ===================== MONTHLY QUIZ BUILDER (pass 5b) ===================== */
+  /* A quiz is {title, secs, seed, items:[{b,ch,id}]} from the single-best-answer banks of Kaplan, Stahl and DSM-5-TR.
+     Link: #/quiz/t/1/<secs>/<seed36>/<title>/<groups>/<order>
+       groups  b+chapter!prefix!suffix.suffix~...   (b: k Kaplan, s Stahl, d DSM; chapter id without "ch"; ids share a prefix)
+       order   for each question in turn, its index in the groups list in base 36 (1 char each up to 36 questions, else 2)
+     Everyone who opens the link gets the same questions in the same order, and the same answer order: each question's
+     choices are shuffled with the quiz seed and the question's own id. Answers are taken in the Board exam screen.
+     Hub keys: xQuizPrefs (builder form), xQuizDraft (being edited), xQuizzes (saved, last 50), xHost (projector round). */
+  var QB = ['kaplan', 'stahl', 'dsm'], QCODE = { kaplan: 'k', stahl: 's', dsm: 'd' }, QBOOK = { k: 'kaplan', s: 'stahl', d: 'dsm' };
+  var QSECS = [[0, 'Untimed'], [45, '45 s'], [60, '60 s'], [90, '90 s']];
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function shuffleWith(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function fnv(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function newSeed() { return (Math.random() * 4294967296) >>> 0; }
+  var ANS = {};
+  function ansMap(b, ch) {
+    var k = b + '|' + ch; if (ANS[k]) return ANS[k];
+    var out = {}; String(BK[b].ans && BK[b].ans[ch] || '').split(',').forEach(function (x) { var i = x.lastIndexOf('='); if (i > 0) out[x.slice(0, i)] = +x.slice(i + 1); });
+    return (ANS[k] = out);
+  }
+  function qIds(b, ch) { return Object.keys(ansMap(b, ch)); }
+  function chIdx(b, ch) { var L = BK[b].ch; for (var i = 0; i < L.length; i++) if (L[i][0] === ch) return i; return -1; }
+  function itemKey(x) { return x.b + '|' + x.ch + '|' + x.id; }
+  function choiceOrder(seed, x, n) { return shuffleWith(Array.apply(null, Array(n)).map(function (_, i) { return i; }), rng((seed ^ fnv(itemKey(x))) >>> 0)); }
+  function canon(items) {
+    return items.slice().sort(function (p, q) {
+      return QB.indexOf(p.b) - QB.indexOf(q.b) || chIdx(p.b, p.ch) - chIdx(q.b, q.ch) || qIds(p.b, p.ch).indexOf(p.id) - qIds(q.b, q.ch).indexOf(q.id);
+    });
+  }
+  function commonPrefix(ids) {
+    if (!ids.length) return '';
+    var p = ids[0];
+    ids.forEach(function (s) { while (s.indexOf(p) !== 0) p = p.slice(0, -1); });
+    while (p && ids.some(function (s) { return s.length === p.length; })) p = p.slice(0, -1);
+    return p;
+  }
+  function encodeQuiz(q) {
+    var C = canon(q.items), groups = [], cur = null;
+    C.forEach(function (x) {
+      var g = QCODE[x.b] + x.ch.replace(/^ch/, '');
+      if (!cur || cur.g !== g) { cur = { g: g, ids: [] }; groups.push(cur); }
+      cur.ids.push(x.id);
+    });
+    var gs = groups.map(function (g) { var pre = commonPrefix(g.ids); return g.g + '!' + pre + '!' + g.ids.map(function (i) { return i.slice(pre.length); }).join('.'); }).join('~');
+    var w = C.length > 36 ? 2 : 1, pos = {}; C.forEach(function (x, i) { pos[itemKey(x)] = i; });
+    var ord = q.items.map(function (x) { var s = pos[itemKey(x)].toString(36); return w === 2 && s.length < 2 ? '0' + s : s; }).join('');
+    return '1/' + (q.secs || 0) + '/' + (q.seed >>> 0).toString(36) + '/' + encodeURIComponent(q.title || 'Quiz') + '/' + gs + '/' + ord;
+  }
+  /* a = the route parts after 't' (or 'host', 'print', 'key'): ['1', secs, seed, title, groups, order] */
+  function decodeQuiz(a) {
+    if (!a || a[0] !== '1' || !a[4]) return null;
+    var C = [];
+    a[4].split('~').forEach(function (grp) {
+      var p = grp.split('!'); if (p.length !== 3) return;
+      var b = QBOOK[p[0].charAt(0)]; if (!b) return;
+      var ch = 'ch' + p[0].slice(1);
+      p[2].split('.').forEach(function (s) { if (s !== '' || p[1]) C.push({ b: b, ch: ch, id: p[1] + s }); });
+    });
+    var items = C, w = C.length > 36 ? 2 : 1, o = a[5] || '';
+    if (o.length === C.length * w) {
+      var seen = {}, ok = true, out = [];
+      for (var i = 0; i < o.length; i += w) { var k = parseInt(o.substr(i, w), 36); if (!(k >= 0 && k < C.length) || seen[k]) { ok = false; break; } seen[k] = 1; out.push(C[k]); }
+      if (ok) items = out;
+    }
+    var all = items.length, valid = items.filter(function (x) { return CH[x.b] && CH[x.b][x.ch] && ansMap(x.b, x.ch)[x.id] != null; });
+    return { title: a[3] || 'Quiz', secs: Math.max(0, Math.min(600, parseInt(a[1], 10) || 0)), seed: parseInt(a[2], 36) >>> 0, items: valid, missing: all - valid.length, path: a.join('/') };
+  }
+  function quizPath(q) { return encodeQuiz(q); }
+  function quizUrl(q) { return location.href.split('#')[0] + '#/quiz/t/' + quizPath(q); }
+  function byBook(items) { var n = {}; items.forEach(function (x) { n[x.b] = (n[x.b] || 0) + 1; }); return QB.filter(function (b) { return n[b]; }).map(function (b) { return plural(n[b], BK[b].name + ' question'); }).join(', '); }
+  function chSummary(items) {
+    var by = {}; items.forEach(function (x) { (by[x.b] = by[x.b] || {})[x.ch] = 1; });
+    return QB.filter(function (b) { return by[b]; }).map(function (b) {
+      var nums = Object.keys(by[b]).sort(function (p, q) { return chIdx(b, p) - chIdx(b, q); }).map(function (c) { return CH[b][c][1]; });
+      return BK[b].name + ' ' + (nums.length > 12 ? plural(nums.length, 'chapter') : 'Ch ' + nums.join(', '));
+    }).join(' · ');
+  }
+  function timingText(q) { return q.secs ? 'Timed: ' + q.secs + ' s per question (' + clock(q.items.length * q.secs) + ' in all)' : 'Untimed'; }
+  function qBack(href, label) { return '<p class="crumb"><a href="' + href + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + esc(label) + '</a></p>'; }
+  function savedQuizzes() { var L = hget('xQuizzes', []); return Array.isArray(L) ? L : []; }
+  function findQuiz(id) { var L = savedQuizzes(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function saveQuiz(q) {
+    var L = savedQuizzes().filter(function (x) { return x.id !== q.id; });
+    L.unshift({ id: q.id, at: q.at || Date.now(), title: q.title, secs: q.secs, seed: q.seed, order: q.order || 'm', chapters: q.chapters || null, items: q.items.map(function (x) { return { b: x.b, ch: x.ch, id: x.id }; }) });
+    hset('xQuizzes', L.slice(0, 50));
+  }
+  function monthTitle() { try { return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' monthly quiz'; } catch (e) { return 'Monthly quiz'; } }
+  function qPrefs() {
+    var p = hget('xQuizPrefs', null) || {}, bk = p.books || {}, out = { title: p.title || '', secs: p.secs != null ? p.secs : 60, order: p.order || 'm', avoid: !!p.avoid, books: {} };
+    var DEF = { kaplan: 20, stahl: 10, dsm: 10 };
+    QB.forEach(function (b) { var v = bk[b] || {}; out.books[b] = { on: v.on !== false, n: v.n != null ? v.n : DEF[b], chs: Array.isArray(v.chs) ? v.chs.filter(function (c) { return CH[b][c]; }) : null }; });
+    return out;
+  }
+  function chosenChs(P, b) { return P.books[b].chs || BK[b].ch.map(function (c) { return c[0]; }); }
+  function usedSet() { var u = {}; savedQuizzes().forEach(function (q) { (q.items || []).forEach(function (x) { u[itemKey(x)] = 1; }); }); return u; }
+  function poolOf(b, chs, skip) { var out = []; chs.forEach(function (ch) { qIds(b, ch).forEach(function (id) { var x = { b: b, ch: ch, id: id }; if (!skip[itemKey(x)]) out.push(x); }); }); return out; }
+  function arrange(items, order, seed) {
+    var r = rng(seed);
+    if (order === 'g') { var out = []; QB.forEach(function (b) { out = out.concat(shuffleWith(items.filter(function (x) { return x.b === b; }), r)); }); return out; }
+    return shuffleWith(items, r);
+  }
+
+  /* --- builder home --- */
+  function quizHome() {
+    var P = qPrefs(), L = savedQuizzes(), H = (hget('xExams', []) || []).filter(function (h) { return h.kind === 'quiz'; }).slice(0, 10);
+    function seg(name, opts, v) { return '<div class="seg">' + opts.map(function (o) { return '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</div>'; }
+    return '<div class="wrap page x-page x-qz">' + crumb() +
+      '<header class="page__head"><h1>Monthly quiz builder</h1><p>Make a quiz from the Kaplan, Stahl and DSM-5-TR question banks for this month’s chapters. Check every question, then share it as a link or QR code, print it with an answer key, or run it on a projector. Everyone who opens the link gets the same questions in the same order; each person’s answers stay on their own phone.</p></header>' +
+      (L.length ? '<h2>Your quizzes</h2><div class="x-list">' + L.map(function (q) {
+        return '<a class="x-hist" href="#/quiz/s/' + esc(q.id) + '"><span class="x-hist__s">' + q.items.length + '</span><span class="x-hist__b"><span class="x-hist__t">' + esc(q.title) + '</span><span class="x-hist__m">' + esc(fmtDate(q.at)) + ' · ' + esc(byBook(q.items)) + (q.secs ? ' · timed' : '') + '</span></span></a>';
+      }).join('') + '</div>' : '') +
+      '<section class="card" id="qz-new"><h2 class="x-h2">New quiz</h2>' +
+      '<label class="share__label" for="qz-title">Title</label><input id="qz-title" class="share__input" type="text" maxlength="60" value="' + esc(P.title || monthTitle()) + '">' +
+      '<fieldset class="setting x-qbooks"><legend>Books, number of questions and chapters</legend>' + QB.map(function (b) {
+        var B = P.books[b], chs = chosenChs(P, b);
+        return '<div class="x-qb" data-qb="' + b + '"><div class="x-qb__top"><label class="x-qb__on"><input type="checkbox" data-qon="' + b + '"' + (B.on ? ' checked' : '') + '>' + dot(b) + '<span>' + esc(BK[b].full) + '</span></label>' +
+          '<label class="x-qb__n"><span class="sr-only">Number of ' + esc(BK[b].name) + ' questions</span><input type="number" inputmode="numeric" min="0" max="150" step="1" data-qn="' + b + '" value="' + B.n + '"> questions</label></div>' +
+          '<details class="x-qb__ch"><summary><span data-qsum="' + b + '"></span></summary>' +
+            '<p class="dacts x-qb__tools"><button type="button" class="btn btn--small" data-qall="' + b + '">All chapters</button><button type="button" class="btn btn--small" data-qnone="' + b + '">None</button></p>' +
+            '<div class="x-qb__list">' + BK[b].ch.map(function (c) {
+              var n = qIds(b, c[0]).length; if (!n) return '';
+              return '<label class="check"><input type="checkbox" data-qch="' + b + '" value="' + esc(c[0]) + '"' + (chs.indexOf(c[0]) >= 0 ? ' checked' : '') + '> Ch ' + esc(c[1]) + ': ' + esc(c[2]) + ' <span class="muted">(' + n + ')</span></label>';
+            }).join('') + '</div></details></div>';
+      }).join('') + '</fieldset>' +
+      '<fieldset class="setting"><legend>Timer (per question)</legend>' + seg('qzsecs', QSECS, P.secs) + '</fieldset>' +
+      '<fieldset class="setting"><legend>Order</legend>' + seg('qzorder', [['m', 'Mixed'], ['g', 'Grouped by book']], P.order) + '</fieldset>' +
+      '<label class="check"><input type="checkbox" id="qz-avoid"' + (P.avoid ? ' checked' : '') + '> Leave out questions already used in my saved quizzes</label>' +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="qz-draw">Pick the questions</button></p><p class="note" id="qz-msg" aria-live="polite"></p></section>' +
+      (H.length ? '<h2>Quizzes you took</h2><div class="x-list">' + H.map(function (h) {
+        return '<a class="x-hist" href="#/exam/r/' + esc(h.id) + '"><span class="x-hist__s">' + pct(h.score, h.total) + '%</span><span class="x-hist__b"><span class="x-hist__t">' + esc(h.quiz && h.quiz.t || 'Quiz') + '</span><span class="x-hist__m">' + h.score + ' of ' + h.total + ' · ' + esc(fmtDate(h.at)) + '</span></span></a>';
+      }).join('') + '</div>' : '') +
+      '<p class="note">Questions come only from the books’ own single-best-answer banks: ' + QB.map(function (b) { return BK[b].name + ' ' + bankSize(b).toLocaleString(); }).join(', ') + '.</p>' +
+      '</div>';
+  }
+  function afterQuizHome() {
+    var root = document.getElementById('qz-new'); if (!root) return;
+    function read() {
+      var P = qPrefs();
+      P.title = root.querySelector('#qz-title').value.trim();
+      var s = root.querySelector('input[name="qzsecs"]:checked'); if (s) P.secs = +s.value;
+      var o = root.querySelector('input[name="qzorder"]:checked'); if (o) P.order = o.value;
+      P.avoid = root.querySelector('#qz-avoid').checked;
+      QB.forEach(function (b) {
+        var B = P.books[b];
+        B.on = root.querySelector('[data-qon="' + b + '"]').checked;
+        B.n = Math.max(0, Math.min(150, parseInt(root.querySelector('[data-qn="' + b + '"]').value, 10) || 0));
+        var all = [].map.call(root.querySelectorAll('[data-qch="' + b + '"]'), function (c) { return c; }), on = all.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+        B.chs = on.length === all.length ? null : on;
+      });
+      return P;
+    }
+    function paint() {
+      var P = read(), skip = P.avoid ? usedSet() : {};
+      hset('xQuizPrefs', P);
+      QB.forEach(function (b) {
+        var chs = chosenChs(P, b), n = poolOf(b, chs, skip).length, all = !P.books[b].chs;
+        var el = root.querySelector('[data-qsum="' + b + '"]');
+        if (el) el.textContent = (all ? 'All chapters' : chs.length ? plural(chs.length, 'chapter') + ': Ch ' + chs.map(function (c) { return CH[b][c][1]; }).join(', ') : 'No chapters chosen') + ' · ' + n.toLocaleString() + ' questions to draw from';
+        root.querySelector('[data-qb="' + b + '"]').classList.toggle('is-off', !P.books[b].on);
+      });
+    }
+    root.addEventListener('change', paint);
+    root.querySelector('#qz-title').addEventListener('input', paint);
+    root.querySelectorAll('[data-qall],[data-qnone]').forEach(function (btn) {
+      btn.addEventListener('click', function () { var b = btn.getAttribute('data-qall') || btn.getAttribute('data-qnone'), on = btn.hasAttribute('data-qall'); root.querySelectorAll('[data-qch="' + b + '"]').forEach(function (c) { c.checked = on; }); paint(); });
+    });
+    paint();
+    root.querySelector('#qz-draw').addEventListener('click', function () {
+      var P = read(), skip = P.avoid ? usedSet() : {}, items = [], short = [], msg = root.querySelector('#qz-msg');
+      QB.forEach(function (b) {
+        var B = P.books[b]; if (!B.on || !B.n) return;
+        var pool = poolOf(b, chosenChs(P, b), skip), take = shuffle(pool).slice(0, B.n);
+        if (take.length < B.n) short.push(BK[b].name + ' has only ' + pool.length);
+        items = items.concat(take);
+      });
+      if (!items.length) { msg.textContent = 'Tick a book, choose its chapters and give it a number of questions.'; return; }
+      var seed = newSeed(), chs = {}; QB.forEach(function (b) { if (P.books[b].on && P.books[b].n) chs[b] = chosenChs(P, b); });
+      hset('xQuizDraft', { title: P.title || monthTitle(), secs: P.secs, order: P.order, avoid: P.avoid, seed: seed, chapters: chs, items: arrange(items, P.order, seed), short: short });
+      location.hash = '#/quiz/edit';
+    });
+  }
+
+  /* --- one question, in the quiz's answer order --- */
+  function quizQ(q, x, i, mode) {
+    var r = { b: x.b, ch: x.ch, deck: 'cases', id: x.id }; r.c = rawItem(r.b, r.ch, r.deck, r.id);
+    if (!r.c) return '<div class="card dq x-pq"><p class="dq__n"><b>' + (i + 1) + '.</b> ' + tagB(x.b) + '<span>' + esc(chLabel(x.b, x.ch)) + '</span></p><p class="muted">This question could not be loaded (you may be offline; download ' + esc(BK[x.b].name) + ' on the Books page).</p></div>';
+    var v = view(r), s = v.steps[0], ord = choiceOrder(q.seed, x, s.choices.length), showAns = mode !== 'sheet';
+    return '<div class="card dq x-pq" data-qi="' + i + '"><p class="dq__n"><b>' + (i + 1) + '.</b> ' + tagB(r.b) + '<span>' + esc(chLabel(r.b, r.ch)) + '</span>' + (tagOf(r) ? '<span class="x-k">' + md(tagOf(r)) + '</span>' : '') + '</p>' +
+      (v.stem && v.stem !== s.q ? '<p class="x-stem">' + fmt(r.b, v.stem) + '</p>' : '') + '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' +
+      '<ol class="x-pq__ch" type="A">' + ord.map(function (oi) { return '<li' + (showAns && oi === s.answer ? ' class="is-ans"' : '') + '>' + fmt(r.b, s.choices[oi]) + (showAns && oi === s.answer ? ' <span class="x-ok">Answer</span>' : '') + '</li>'; }).join('') + '</ol>' +
+      (mode === 'edit' ? '<details class="x-pq__why"><summary>Explanation</summary><p>' + fmt(r.b, s.why || '', true) + '</p></details><p class="dacts x-pq__acts"><button type="button" class="btn btn--small" data-qswap="' + i + '">Swap for another</button><button type="button" class="btn btn--small" data-qdel="' + i + '">Remove</button>' + openLink(r) + '</p>' : '') +
+      '</div>';
+  }
+  function letterOf(q, x) { var r = rawItem(x.b, x.ch, 'cases', x.id); if (!r) return null; var s = view({ b: x.b, c: r }).steps[0]; return LET[choiceOrder(q.seed, x, s.choices.length).indexOf(s.answer)]; }
+
+  /* --- review the drawn questions --- */
+  function quizEdit() {
+    var d = hget('xQuizDraft', null);
+    if (!d || !d.items) return '<div class="wrap page x-page">' + qBack('#/quiz', 'Monthly quiz builder') + '<header class="page__head"><h1>No quiz being made</h1><p><a href="#/quiz">Start a new quiz</a>.</p></header></div>';
+    return '<div class="wrap page x-page x-qz">' + qBack('#/quiz', 'Monthly quiz builder') +
+      '<header class="page__head"><p class="eyebrow">Check the questions</p><h1>' + esc(d.title) + '</h1><p>' + esc(byBook(d.items)) + '. ' + esc(timingText(d)) + '. Swap or remove any question, then save to get the link, QR code and printouts.</p>' +
+      (d.short && d.short.length ? '<p class="callout x-warn">Fewer questions than you asked for: ' + esc(d.short.join('; ')) + ' in the chapters you chose.</p>' : '') + '</header>' +
+      '<section class="card"><label class="share__label" for="qe-title">Title</label><input id="qe-title" class="share__input" type="text" maxlength="60" value="' + esc(d.title) + '">' +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="qe-save">Save and share</button><button type="button" class="btn" id="qe-shuffle">Shuffle the order</button><button type="button" class="btn" id="qe-drop">Discard</button></p></section>' +
+      '<div id="qe-list" aria-live="polite"><div class="card dq"><p>Loading the questions…</p></div></div>' +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="qe-save2">Save and share</button></p></div>';
+  }
+  function afterQuizEdit() {
+    var d = hget('xQuizDraft', null); if (!d || !d.items) return;
+    var box = document.getElementById('qe-list');
+    function draw() {
+      box.innerHTML = d.items.length ? d.items.map(function (x, i) { return quizQ(d, x, i, 'edit'); }).join('') : '<div class="card dq"><p>No questions left. <a href="#/quiz">Pick again</a>.</p></div>';
+      box.querySelectorAll('[data-qswap]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.getAttribute('data-qswap'), x = d.items[i], skip = d.avoid ? usedSet() : {};
+          d.items.forEach(function (y) { skip[itemKey(y)] = 1; });
+          var pool = poolOf(x.b, (d.chapters && d.chapters[x.b]) || BK[x.b].ch.map(function (c) { return c[0]; }), skip);
+          if (!pool.length) { b.textContent = 'No other questions in these chapters'; b.disabled = true; return; }
+          var nx = pool[Math.floor(Math.random() * pool.length)];
+          b.disabled = true; b.textContent = 'Loading…';
+          ensure([{ b: nx.b, ch: nx.ch, deck: 'cases' }]).then(function () {
+            d.items[i] = nx; hset('xQuizDraft', d); draw();
+            var el = box.querySelector('[data-qi="' + i + '"]'); if (el) el.scrollIntoView({ block: 'nearest' });
+          });
+        });
+      });
+      box.querySelectorAll('[data-qdel]').forEach(function (b) {
+        b.addEventListener('click', function () { d.items.splice(+b.getAttribute('data-qdel'), 1); hset('xQuizDraft', d); draw(); });
+      });
+    }
+    ensure(d.items.map(function (x) { return { b: x.b, ch: x.ch, deck: 'cases' }; })).then(draw);
+    var ti = document.getElementById('qe-title');
+    ti.addEventListener('input', function () { d.title = ti.value.trim() || 'Quiz'; hset('xQuizDraft', d); });
+    document.getElementById('qe-shuffle').addEventListener('click', function () { d.seed = newSeed(); d.items = arrange(d.items, d.order, d.seed); hset('xQuizDraft', d); draw(); });
+    document.getElementById('qe-drop').addEventListener('click', function () { if (!window.confirm('Discard this quiz?')) return; try { localStorage.removeItem(HUB + 'xQuizDraft'); } catch (e) {} location.hash = '#/quiz'; });
+    function save() {
+      if (!d.items.length) return;
+      d.id = d.id || 'q' + Date.now().toString(36); d.title = ti.value.trim() || 'Quiz';
+      saveQuiz(d);
+      try { localStorage.removeItem(HUB + 'xQuizDraft'); } catch (e) {}
+      location.hash = '#/quiz/s/' + d.id;
+    }
+    document.getElementById('qe-save').addEventListener('click', save);
+    document.getElementById('qe-save2').addEventListener('click', save);
+  }
+
+  /* --- share page for a saved quiz, and the landing page for a shared link --- */
+  function quizActs(path, own) {
+    return '<p class="dacts"><button type="button" class="btn btn--solid" id="qs-take">Take the quiz</button>' +
+      '<a class="btn" href="#/quiz/host/' + path + '">Run it on a projector</a>' +
+      '<a class="btn" href="#/quiz/print/' + path + '">Print the questions</a>' +
+      '<a class="btn" href="#/quiz/key/' + path + '">Print the answer key</a>' + (own || '') + '</p>';
+  }
+  function quizShare(id) {
+    var q = findQuiz(id);
+    if (!q) return '<div class="wrap page x-page">' + qBack('#/quiz', 'Monthly quiz builder') + '<header class="page__head"><h1>Quiz not found</h1><p>It may have been deleted on this device. <a href="#/quiz">Back to the builder</a>.</p></header></div>';
+    var path = quizPath(q);
+    return '<div class="wrap page x-page x-qz">' + qBack('#/quiz', 'Monthly quiz builder') +
+      '<header class="page__head"><p class="eyebrow">Saved quiz</p><h1>' + esc(q.title) + '</h1><p>' + esc(byBook(q.items)) + '. ' + esc(timingText(q)) + '.</p><p class="muted">' + esc(chSummary(q.items)) + '</p></header>' +
+      quizActs(path, '<a class="btn" href="#/quiz/edit" id="qs-edit">Edit the questions</a><button type="button" class="btn" id="qs-del">Delete</button>') +
+      '<div id="qs-panel"></div></div>';
+  }
+  function quizLanding(a) {
+    var q = decodeQuiz(a);
+    if (!q || !q.items.length) return '<div class="wrap page x-page">' + crumb() + '<header class="page__head"><h1>This quiz link does not work</h1><p>It may be cut off, or its questions are no longer in the app. Ask for the link again, or scan the QR code.</p></header></div>';
+    var mine = savedQuizzes().some(function (s) { return quizPath(s) === q.path; });
+    return '<div class="wrap page x-page x-qz">' + crumb() +
+      '<header class="page__head"><p class="eyebrow">Shared quiz</p><h1>' + esc(q.title) + '</h1><p>' + esc(byBook(q.items)) + '. ' + esc(timingText(q)) + '. Everyone who opens this link gets the same questions in the same order.</p><p class="muted">' + esc(chSummary(q.items)) + '</p>' +
+      (q.missing ? '<p class="note">' + plural(q.missing, 'question') + ' in this link are no longer in the app and were left out.</p>' : '') + '</header>' +
+      quizActs(q.path, mine ? '' : '<button type="button" class="btn" id="qs-keep">Save to my quizzes</button>') +
+      '<div id="qs-panel"></div></div>';
+  }
+  function startQuiz(q, btn) {
+    var cur = hget('xExam', null);
+    if (cur && !cur.done && !window.confirm('You have an exam in progress. Start this quiz and drop it?')) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Loading…'; }
+    ensure(q.items.map(function (x) { return { b: x.b, ch: x.ch, deck: 'cases' }; })).then(function (bad) {
+      var items = [];
+      q.items.forEach(function (x) {
+        var c = rawItem(x.b, x.ch, 'cases', x.id); if (!c) return;
+        var s = view({ b: x.b, c: c }).steps[0];
+        items.push({ b: x.b, ch: x.ch, d: 'cases', id: x.id, o: choiceOrder(q.seed, x, s.choices.length), a: null, f: false });
+      });
+      if (!items.length) { if (btn) { btn.disabled = false; btn.textContent = 'Could not load (offline?)'; } return; }
+      var books = QB.filter(function (b) { return items.some(function (x) { return x.b === b; }); });
+      hset('xExam', { id: 'x' + Date.now().toString(36), at: Date.now(), books: books, timed: !!q.secs, limit: q.secs ? items.length * q.secs : 0, used: 0, kind: 'quiz', quiz: { t: q.title, path: quizPath(q) }, scope: null, pos: 0, items: items, skipped: q.items.length - items.length });
+      location.hash = '#/exam/go';
+    });
+  }
+  function loadQR() {
+    if (window.KS && window.KS.qr) return Promise.resolve();
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'review/qr.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function slug(s) { return String(s || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quiz'; }
+  function sharePanel(box, q) {
+    var u = quizUrl(q);
+    box.innerHTML = '<section class="share" aria-label="Share this quiz"><div class="share__form"><h2>Share this quiz</h2>' +
+      '<label class="share__label" for="qs-link">Link</label><input id="qs-link" class="share__input" type="text" readonly value="' + esc(u) + '">' +
+      '<div class="dacts"><button class="btn btn--solid" type="button" id="qs-copy">Copy link</button>' + (navigator.share ? '<button class="btn" type="button" id="qs-native">Share…</button>' : '') + '<button class="btn" type="button" id="qs-dl">Download QR code</button></div>' +
+      '<p class="muted share__note">Residents open the link (or scan the code) and press Take the quiz. Show the QR code on a projector so the room can scan it. Each person needs PsychStudy online once, or the books downloaded, to open the questions.</p></div>' +
+      '<div class="share__qr" id="qs-qr" aria-live="polite"></div></section>';
+    loadQR().then(function () { box.querySelector('#qs-qr').innerHTML = window.KS.qr.svg(u, { label: 'QR code for the quiz link' }); })
+      .catch(function () { box.querySelector('#qs-qr').innerHTML = '<p class="muted">The QR code could not be drawn. Share the link instead.</p>'; });
+    var link = box.querySelector('#qs-link');
+    box.querySelector('#qs-copy').addEventListener('click', function () {
+      var b = this;
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Link copied'; })
+        .catch(function () { link.select(); try { document.execCommand('copy'); b.textContent = 'Link copied'; } catch (e) { b.textContent = 'Select the link and copy it'; } });
+    });
+    var nat = box.querySelector('#qs-native'); if (nat) nat.addEventListener('click', function () { navigator.share({ title: q.title, url: u }).catch(function () {}); });
+    box.querySelector('#qs-dl').addEventListener('click', function () {
+      loadQR().then(function () {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([window.KS.qr.svg(u)], { type: 'image/svg+xml' })); a.download = slug(q.title) + '-qr.svg';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      });
+    });
+  }
+  function afterQuizShare(q, saved) {
+    var take = document.getElementById('qs-take'); if (take) take.addEventListener('click', function () { startQuiz(q, take); });
+    var panel = document.getElementById('qs-panel'); if (panel) sharePanel(panel, q);
+    var ed = document.getElementById('qs-edit');
+    if (ed && saved) ed.addEventListener('click', function () { hset('xQuizDraft', { id: saved.id, at: saved.at, title: saved.title, secs: saved.secs, order: saved.order || 'm', seed: saved.seed, chapters: saved.chapters, items: saved.items.slice() }); });
+    var del = document.getElementById('qs-del');
+    if (del && saved) del.addEventListener('click', function () { if (!window.confirm('Delete “' + saved.title + '” from this device? Links already shared keep working.')) return; hset('xQuizzes', savedQuizzes().filter(function (x) { return x.id !== saved.id; })); location.hash = '#/quiz'; });
+    var keep = document.getElementById('qs-keep');
+    if (keep) keep.addEventListener('click', function () { var id = 'q' + Date.now().toString(36); saveQuiz({ id: id, title: q.title, secs: q.secs, seed: q.seed, items: q.items }); location.hash = '#/quiz/s/' + id; });
+  }
+
+  /* --- printouts: question sheet and answer key --- */
+  function quizPrint(a, key) {
+    var q = decodeQuiz(a);
+    if (!q || !q.items.length) return quizLanding(a);
+    return '<div class="wrap page x-page x-print">' + '<div class="x-noprint">' + qBack('#/quiz/t/' + q.path, 'Back to the quiz') +
+      '<p class="dacts"><button type="button" class="btn btn--solid" id="qp-print">Print</button>' + (key ? '<label class="check"><input type="checkbox" id="qp-why" checked> With explanations</label>' : '<a class="btn" href="#/quiz/key/' + q.path + '">Answer key</a>') + '</p></div>' +
+      '<header class="x-print__head"><h1>' + esc(q.title) + (key ? ': answer key' : '') + '</h1><p>' + esc(byBook(q.items)) + (q.secs && !key ? ' · ' + clock(q.items.length * q.secs) + ' allowed' : '') + '</p>' +
+      (key ? '' : '<p class="x-print__lines"><span>Name</span><span>Date</span><span>Score ______ / ' + q.items.length + '</span></p>') + '</header>' +
+      '<div id="qp-body"><p>Loading the questions…</p></div></div>';
+  }
+  function afterQuizPrint(a, key) {
+    var q = decodeQuiz(a); if (!q || !q.items.length) return;
+    document.title = q.title + (key ? ' answer key' : '') + ' — PsychStudy';
+    ensure(q.items.map(function (x) { return { b: x.b, ch: x.ch, deck: 'cases' }; })).then(function () {
+      var box = document.getElementById('qp-body'); if (!box) return;
+      if (!key) { box.innerHTML = q.items.map(function (x, i) { return quizQ(q, x, i, 'sheet'); }).join(''); }
+      else {
+        box.innerHTML = '<div class="table-wrap"><table class="x-table x-key"><thead><tr><th scope="col">No.</th><th scope="col">Answer</th><th scope="col">Source</th></tr></thead><tbody>' +
+          q.items.map(function (x, i) {
+            var c = rawItem(x.b, x.ch, 'cases', x.id), s = c ? view({ b: x.b, c: c }).steps[0] : null;
+            return '<tr><td>' + (i + 1) + '</td><td><b>' + (letterOf(q, x) || '?') + '</b>' + (s ? ' ' + fmt(x.b, s.choices[s.answer]) + '<p class="x-key__why">' + fmt(x.b, s.why || '', true) + '</p>' : '') + '</td><td>' + esc(BK[x.b].name + ' ' + chLabel(x.b, x.ch)) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+        var w = document.getElementById('qp-why'); if (w) w.addEventListener('change', function () { box.classList.toggle('x-key--nowhy', !w.checked); });
+      }
+    });
+    var p = document.getElementById('qp-print'); if (p) p.addEventListener('click', function () { window.print(); });
+  }
+
+  /* --- projector round: the Kaplan Quiz Bee team round (kaplan/js/bee.js), for any quiz --- */
+  var HOSTT = null;
+  function stopHost() { if (HOSTT) { clearInterval(HOSTT); HOSTT = null; } }
+  function quizHost(a) {
+    var q = decodeQuiz(a);
+    if (!q || !q.items.length) return quizLanding(a);
+    var g = hget('xHost', null), live = g && g.path === q.path && g.i < g.n;
+    var names = hget('xHostTeams', null) || ['Team A', 'Team B'];
+    function seg(name, opts, v) { return '<div class="seg">' + opts.map(function (o) { return '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') + '</div>'; }
+    return '<div class="wrap page x-page x-qz">' + qBack('#/quiz/t/' + q.path, 'Back to the quiz') +
+      '<div id="qh-box"><header class="page__head"><p class="eyebrow">Projector round</p><h1>' + esc(q.title) + '</h1><p>Show the screen to the room. The timer runs, you reveal the answer, then tap the team that got it, as in the Quiz Bee team round. Leave the teams empty to run it without scores.</p></header>' +
+      (live ? '<div class="banner"><p>A round of this quiz is in progress (question ' + (g.i + 1) + ' of ' + g.n + ').</p><p class="dacts"><button class="btn btn--solid" type="button" id="qh-resume">Resume</button></p></div>' : '') +
+      '<section class="card"><label class="share__label" for="qh-teams">Teams (one per line)</label><textarea id="qh-teams" class="share__input" rows="4">' + esc(names.join('\n')) + '</textarea>' +
+      '<fieldset class="setting"><legend>Seconds to answer</legend>' + seg('qhs', [[15, '15'], [30, '30'], [45, '45'], [60, '60']], q.secs && [15, 30, 45, 60].indexOf(q.secs) >= 0 ? q.secs : 30) + '</fieldset>' +
+      '<p class="dacts"><button class="btn btn--solid" type="button" id="qh-go">Start the round</button></p></section></div></div>';
+  }
+  function afterQuizHost(a) {
+    var q = decodeQuiz(a); if (!q || !q.items.length) return;
+    var box = document.getElementById('qh-box');
+    function paint() {
+      stopHost();
+      var g = hget('xHost', null); if (!g || g.path !== q.path) return;
+      var board = g.teams.length ? '<div class="x-board">' + g.teams.map(function (t) { return '<div><span>' + esc(t.n) + '</span><strong>' + t.s + '</strong></div>'; }).join('') + '</div>' : '';
+      if (g.i >= g.n) {
+        var rank = g.teams.slice().sort(function (p, r) { return r.s - p.s; });
+        box.innerHTML = '<header class="page__head"><p class="eyebrow">' + esc(q.title) + '</p><h1>' + (rank.length ? esc(rank.length > 1 && rank[0].s === rank[1].s ? 'It’s a tie' : rank[0].n + ' wins') : 'Round over') + '</h1><p>' + plural(g.n, 'question') + '</p></header>' +
+          (rank.length ? '<ol class="x-final">' + rank.map(function (t) { return '<li><span>' + esc(t.n) + '</span><strong>' + t.s + '</strong></li>'; }).join('') + '</ol>' : '') +
+          '<p class="dacts"><a class="btn btn--solid" href="#/quiz/key/' + q.path + '">Answer key</a><a class="btn" href="#/quiz/t/' + q.path + '">Back to the quiz</a></p>';
+        try { localStorage.removeItem(HUB + 'xHost'); } catch (e) {}
+        return;
+      }
+      var x = q.items[g.i], c = rawItem(x.b, x.ch, 'cases', x.id);
+      if (!c) { g.i++; hset('xHost', g); return paint(); }
+      var v = view({ b: x.b, c: c }), s = v.steps[0], ord = choiceOrder(q.seed, x, s.choices.length);
+      box.innerHTML = '<div class="x-host"><div class="x-exbar"><span>' + esc(q.title) + '</span><span>Question ' + (g.i + 1) + ' of ' + g.n + '</span></div>' + board +
+        '<div class="x-timer" aria-hidden="true"><span id="qh-bar"></span></div><p class="x-hclock" id="qh-t"></p>' +
+        '<div class="card dq"><p class="dq__n">' + tagB(x.b) + '<span>' + esc(chLabel(x.b, x.ch)) + '</span></p>' + (v.stem && v.stem !== s.q ? '<p class="x-stem">' + fmt(x.b, v.stem) + '</p>' : '') +
+        '<p class="dq__stem x-big">' + fmt(x.b, s.q) + '</p><ol class="x-hopts" type="A">' + ord.map(function (oi) { return '<li' + (g.shown && oi === s.answer ? ' class="is-ans"' : '') + '>' + fmt(x.b, s.choices[oi]) + '</li>'; }).join('') + '</ol>' +
+        (g.shown ? '<div class="dq__why"><p><strong>Answer: ' + LET[ord.indexOf(s.answer)] + '.</strong> ' + fmt(x.b, s.why || '', true) + '</p></div>' +
+          (g.teams.length ? '<p class="eyebrow">Who got it?</p><div class="dacts">' + g.teams.map(function (t, k) { return '<button type="button" class="btn btn--solid" data-team="' + k + '">' + esc(t.n) + ' +1</button>'; }).join('') + '<button type="button" class="btn" data-team="-1">No one</button></div>' : '<p class="dacts"><button type="button" class="btn btn--solid" data-team="-1">' + (g.i + 1 < g.n ? 'Next question' : 'Finish') + '</button></p>')
+          : '<p class="dacts"><button type="button" class="btn btn--solid" id="qh-show">Reveal the answer</button></p>') +
+        '</div><p class="dacts"><button type="button" class="btn btn--small" id="qh-end">End the round now</button></p></div>';
+      window.scrollTo(0, 0);
+      if (!g.shown) {
+        var t0 = Date.now();
+        var tick = function () {
+          var left = Math.max(0, g.secs - (Date.now() - t0) / 1000), bar = document.getElementById('qh-bar'), tt = document.getElementById('qh-t');
+          if (!bar || location.hash.indexOf('#/quiz/host/') !== 0) { stopHost(); return; }
+          bar.style.width = (100 * left / g.secs) + '%'; bar.classList.toggle('is-low', left <= 5); tt.textContent = left > 0 ? Math.ceil(left) + ' s' : 'Time!';
+          if (left <= 0) stopHost();
+        };
+        tick(); HOSTT = setInterval(tick, 200);
+      }
+      var sh = box.querySelector('#qh-show'); if (sh) sh.addEventListener('click', function () { g.shown = true; hset('xHost', g); paint(); });
+      box.querySelectorAll('[data-team]').forEach(function (b) { b.addEventListener('click', function () { var k = +b.getAttribute('data-team'); if (k >= 0) g.teams[k].s++; g.i++; g.shown = false; hset('xHost', g); paint(); }); });
+      box.querySelector('#qh-end').addEventListener('click', function () { if (!window.confirm('End the round and show the scores?')) return; g.n = g.i; hset('xHost', g); paint(); });
+    }
+    var go = document.getElementById('qh-go'), rs = document.getElementById('qh-resume');
+    function load(fn) { ensure(q.items.map(function (x) { return { b: x.b, ch: x.ch, deck: 'cases' }; })).then(fn); }
+    if (rs) rs.addEventListener('click', function () { rs.disabled = true; load(paint); });
+    if (go) go.addEventListener('click', function () {
+      var names = document.getElementById('qh-teams').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
+      if (names.length) hset('xHostTeams', names);
+      var s = document.querySelector('input[name="qhs"]:checked');
+      hset('xHost', { path: q.path, n: q.items.length, i: 0, shown: false, secs: s ? +s.value : 30, teams: names.map(function (n) { return { n: n, s: 0 }; }) });
+      go.disabled = true; go.textContent = 'Loading…'; load(paint);
+    });
+  }
+
+  function quizHtml(a) {
+    stopHost();
+    if (a[0] === 'edit') return quizEdit();
+    if (a[0] === 's') return quizShare(a[1]);
+    if (a[0] === 't') return quizLanding(a.slice(1));
+    if (a[0] === 'print' || a[0] === 'key') return quizPrint(a.slice(1), a[0] === 'key');
+    if (a[0] === 'host') return quizHost(a.slice(1));
+    return quizHome();
+  }
+  function quizAfter(a) {
+    var t = 'Monthly quiz builder';
+    if (a[0] === 'edit') afterQuizEdit();
+    else if (a[0] === 's') { var sq = findQuiz(a[1]); if (sq) { afterQuizShare(sq, sq); t = sq.title; } }
+    else if (a[0] === 't') { var q = decodeQuiz(a.slice(1)); if (q && q.items.length) { afterQuizShare(q, null); t = q.title; } }
+    else if (a[0] === 'print' || a[0] === 'key') { afterQuizPrint(a.slice(1), a[0] === 'key'); return; }
+    else if (a[0] === 'host') { afterQuizHost(a.slice(1)); t = 'Projector round'; }
+    else afterQuizHome();
+    document.title = t + ' — PsychStudy';
+  }
+
   /* ===================== hub entry points ===================== */
-  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics' };
+  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder' };
   window.PSX_VIEW = {
     html: function (key, a) {
+      if (key === 'quiz') return quizHtml(a);
       if (key === 'review') return reviewHome();
       if (key === 'exam') return a[0] === 'go' ? examGo() : a[0] === 'r' ? examResult(a[1]) : examSetup();
       if (key === 'mistakes') return a[0] === 'go' ? mistakesGo(a[1] || 'all') : mistakesHome();
@@ -665,6 +1114,8 @@
     after: function (key, a, rerender) {
       document.title = TITLE[key] + ' — PsychStudy';
       if (key !== 'exam' || a[0] !== 'go') clearInterval(TICK);
+      if (key !== 'quiz' || a[0] !== 'host') stopHost();
+      if (key === 'quiz') { REV = null; quizAfter(a); return; }
       if (key !== 'review') REV = null;
       if (key === 'review') afterReview(rerender);
       else if (key === 'exam') { if (a[0] === 'go') afterExamGo(rerender); else if (a[0] === 'r') afterExamResult(a[1]); else afterExamSetup(rerender); }

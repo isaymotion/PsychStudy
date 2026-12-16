@@ -120,6 +120,7 @@
     { label: 'Board exam', href: '#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Mistakes', href: '#/mistakes', icon: 'info', group: 'Exam prep', tile: false },
     { label: 'Weak topics', href: '#/weak', icon: 'star', group: 'Exam prep', tile: false },
+    { label: 'Monthly quiz builder', href: '#/quiz', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Offline downloads', href: '#/books/offline', icon: 'clock', group: 'App', tile: false },
     /* ===== add your screens' NAV entries here, e.g. { label: 'Birthdays', href: '#/birthdays', icon: 'calendar', group: 'Screens' }, ===== */
@@ -138,6 +139,11 @@
   });
   (window.DRUG_NAMES || []).forEach(function (d) {
     SEARCH_INDEX.push({ title: d[1], text: 'drug ' + d[1] + (d[2] === 'ks' ? ' Kaplan Stahl' : d[2] === 'k' ? ' Kaplan' : ' Stahl'), href: '#/drugs/d/' + d[0], kind: 'Drugs' });
+  });
+  [['Monthly quiz builder', 'monthly quiz builder make a quiz share link QR code print answer key projector team round Kaplan Stahl DSM', '#/quiz'],
+   ['Board exam', 'board exam timed mixed questions all books', '#/exam'], ['Daily review', 'daily review due flashcards all books', '#/review'],
+   ['Mistakes', 'mistakes redo wrong answers', '#/mistakes'], ['Weak topics', 'weak topics weakest chapters drill', '#/weak']].forEach(function (x) {
+    SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Exam prep' });
   });
   function shellIndex() {
     return [
@@ -699,7 +705,7 @@
     { t: 'Weak topics', m: 'Your weakest chapters across the books', href: '#/weak', ico: 'star' },
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
-    { t: 'Monthly quiz builder', m: 'Kaplan, Stahl and DSM-5-TR · pass 5', soon: true },
+    { t: 'Monthly quiz builder', m: function () { var n = (store.get('xQuizzes', []) || []).length; return n ? n + ' saved quiz' + (n === 1 ? '' : 'zes') + ' · share by link, QR or print' : 'Kaplan, Stahl and DSM-5-TR · share by link, QR or print'; }, href: '#/quiz', ico: 'list' },
     { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
     { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }
   ];
@@ -762,8 +768,8 @@
     xLoad.catch(function () { xLoad = null; });
     return xLoad;
   }
-  ['review', 'exam', 'mistakes', 'weak'].forEach(function (key) {
-    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics' }[key];
+  ['review', 'exam', 'mistakes', 'weak', 'quiz'].forEach(function (key) {
+    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder' }[key];
     VIEWS[key] = function () {
       var a = [].slice.call(arguments);
       if (window.PSX_VIEW) return window.PSX_VIEW.html(key, a);

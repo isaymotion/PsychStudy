@@ -7,11 +7,11 @@
    Book pages (kaplan/, stahl/ ...) are inside this worker's scope; they do not register workers of their own.
    Strategy: network first; offline, the cached copy (from the shell cache or the book's cache). */
 const PREFIX = 'psychstudy-';
-const VERSION = PREFIX + '1.4.0';
+const VERSION = PREFIX + '1.5.0';
 const BOOK_PREFIX = PREFIX + 'book-';
 const BOOKS = ['kaplan', 'stahl', 'dsm', 'shea', 'mi', 'drugs'];
 const CORE = ['./', './index.html', './css/app.css', './js/app.js', './js/skins.js', './js/ps-schemes.js', './js/ps-bridge.js',
-  './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/books.js', './data/drugnames.js', './review/index.js', './review/view.js', './review/review.css',
+  './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/books.js', './data/drugnames.js', './review/index.js', './review/view.js', './review/review.css', './review/qr.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/favicon-32.png', './icons/favicon-64.png', './icons/apple-touch-icon.png'];
 const SCOPE = new URL('./', self.location).pathname;
