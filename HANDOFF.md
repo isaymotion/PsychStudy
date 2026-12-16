@@ -86,7 +86,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Rebuilding Stahl and Drugs: `python3 build/build_stahl.py && node build/build_drugs.js && python3 build/offline_lists.py stahl drugs`. Drugs must be rebuilt after either book's drug data changes. `offline_lists.py drugs` writes no `./` or shared files (drugs/ has no index page).
 - `build/build_data.py` is now a no-op (every book has its own build script).
 - Rebuild Shea: `python3 build/build_shea.py && node build/build_search.js && python3 build/offline_lists.py shea`.
-- Rebuild MI: `python3 build/mi_usage.py > build/mi_usage.json` (only if the MI source changed; it also makes `qa/mi_probe`, which qa7 needs) then `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`.
+- Rebuild MI: `python3 build/mi_usage.py > build/mi_usage.json` (only if the MI source changed; it also makes `qa/mi_probe`, which qa7 needs; the local server must be running) then `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`.
 - Pass 4 QA: `python3 build/mi_usage.py > build/mi_usage.json` (for qa/mi_probe) then `python3 build/qa7.py` (expects "checks 85 of 85", "errors 0"; compares MI drills, writing sets, pocket cards, role-play and Stage by stage against the original app). Leak check now also takes `shea` and `mi`.
 - Rebuild DSM: `python3 build/build_dsm.py && node build/build_search.js && python3 build/offline_lists.py dsm`. Pass 3 QA: `python3 build/qa6.py` (expects "checks 45 of 45"; its one logged error is the font request made while offline).
 - Home search: `node build/build_search.js && python3 build/offline_lists.py kaplan stahl` after any book data change; add each new book to build_search.js when its section goes ready (pass 3: DSM). Test: `python3 build/qa5.py`. Kaplan index is 5.0 MB (1.45 MB gzipped), Stahl 0.7 MB.
@@ -127,8 +127,11 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Leak check: Shea 400 samples → 4 hits (2 in selfcheck "words to use" phrases, which are the high-yield box's own phrases echoed in the guide's dialogues; 2 search index). MI 400 → 10 hits, all in highYield/cards/glossary, tools.js, practice.js and the search index. Fine.
 - Not changed: MI's own top bar is still the older layout (search field on phones, separate theme button); a design refresh of MI belongs in the original app first.
 
-## 7c. Next step: pass 5
-- See the Pass 5 row in section 6. Shea has quizzes but no exam/review modes; MI has review, exam and mistakes (hub tiles now say "Kaplan, Stahl, DSM-5-TR or MI now").
+## 7c. Next step: pass 5 (split it; one chat per part)
+- **5a, cross-book Daily review, Board exam, Mistakes, Weak topics** in the hub (new hub routes, e.g. `#/review`, `#/exam`, `#/mistakes`, `#/weak`). Read each book's own cards/questions and its saved progress under its prefix (section 2); never write into a book's keys except through that book's own format. Sources: Kaplan, Stahl, DSM (Companion format, load like build_search.js `load()`), MI (`MI_CHAPTERS` cards/quiz), Shea (chapter `quiz` and glossary cards). Replace the three "now · all books in pass 5" PREP tiles in `js/app.js` with the hub routes. Hub **1.4.0**: `sw.js` VERSION `psychstudy-1.4.0`, `data/app-meta.js`, new first entry in `data/changelog.js`. New `build/qa8.py`.
+- **5b, Monthly quiz builder** (Kaplan + Stahl + DSM, share via QR/link; reuse Kaplan `kaplan/js/bee.js` and `qr.js`). Hub 1.5.0.
+- **5c, Topic mode** (one disorder across all five books; see the `topic-review-cross-book` skill) and **Board countdown + plan** (Philippine boards, Kaplan-focused; Stahl as a toggle until she confirms).
+- Ask her first if unsure which of 5a–5c she wants next; default to 5a.
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
@@ -143,6 +146,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Hub `setView` overwrites `document.title`; the Drugs view sets its title in `after()`.
 - Stahl monitoring `sources` are objects `{label, detail}`, not strings.
 - `gh api .../pages` is refused by the session proxy, so Pages build status can't be read from the workspace; check the live files instead (section 1).
+- The background http.server can stop between turns; restart it before any QA script (ERR_CONNECTION_REFUSED means it's down).
 - MI builds `SEARCH_INDEX` at load from every guide block, so any usage probe of MI must disable that loop first (mi_usage.py does).
 
 ## 9. Files to re-attach
