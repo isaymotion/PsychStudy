@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 17 Dec 2026, after pass 6a)
+# PsychStudy handoff (updated 17 Dec 2026, after pass 6b)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -48,6 +48,9 @@ review/index.js view.js review.css  Cross-book Daily review / Board exam / Mista
                                  PLAN (#/board, #/board/setup) to the same view.js. See 7g.
                                  Pass 6a adds to the Board exam section of view.js: chapter picker per book, "unseen first", and
                                  the SCORE TREND chart (inline SVG drawn in after() at the box's pixel width). See 7h.
+                                 Pass 6b adds weak topics BY TAG + "Drill my 3 weakest" (buildFocus) to WEAK TOPICS, and
+                                 STREAK AND DAILY GOAL (#/goal). The day counter itself is window.PS_DAILY in js/app.js
+                                 (home strip needs no module load); js/ps-bridge.js counts in-book card ratings. See 7i.
 data/topics.js                   window.PS_TOPICS: the topic map (28 topics; per topic the chapter ids of k/s/d/h/m). Loaded by
                                  index.html (home tile, search) and read by view.js. Edit it to change topics; no code changes.
 <book>/search-index.js           home search index for each ready book (build/build_search.js): window.PS_SEARCH.<book> =
@@ -115,14 +118,15 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Pass 5b QA: `python3 build/qa9.py` (expects "checks 54 of 54", "errors 0"; about 6 minutes because it downloads Kaplan, Stahl and DSM for the offline check; screenshots qa/p5b-*). qa7 needs `python3 build/mi_usage.py > build/mi_usage.json` first in a fresh workspace (it makes qa/mi_probe).
 - Pass 5c QA: `python3 build/qa10.py` (expects "checks 61 of 61", "errors 0"; Topic mode + Board plan; screenshots qa/p5c-*). Its shell-cache check now reads the cache name from APP_META.version (it was hard-coded to 1.6.0).
 - Pass 6a QA: `python3 build/qa11.py` (expects "checks 48 of 48", "errors 0"; about 2 minutes; chapter picker, unseen first for Kaplan/Shea/MI, score trend, Download all with 3 books pre-marked as downloaded so only Shea, MI and Drugs download; screenshots qa/p6a-*).
-- The foreground command limit is 10 minutes: run the QA scripts in batches (qa1–qa6, qa7–qa8, qa9, qa10, qa11), not in one loop.
+- Pass 6b QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0").
+- The foreground command limit is 10 minutes: run the QA scripts in batches (qa1–qa6, qa7–qa8, qa9, qa10, qa11–qa12), not in one loop.
 - Playwright `goto` to the same URL with only the hash unchanged does not reload; qa11's `go()` goes to about:blank first so seeded localStorage is read.
 - Push: `git -c push.negotiate=true push`.
 
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.7.0 (sw `psychstudy-1.7.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.8.0 (sw `psychstudy-1.8.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -134,8 +138,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM; chapters and counts per book; preview with answers, swap/remove; share by link + QR; same questions, order and answer order for everyone; taken in the Board exam screen; print sheet + answer key; projector round with team scores from the Quiz Bee team round; "leave out used questions") | Done, hub v1.5.0, pushed (f558686; tools on dev-tools) |
 | Pass 5c: Topic mode (28 topics; overview with each book's high yield, mixed quiz, topic flashcards, teach it back with SM-2) and Board countdown + plan (her exam date; Kaplan core, Stahl switch on, DSM switch off; topic-by-topic weeks, review weeks, ticks, restart) | Done, hub v1.6.0, pushed (cae7153). The six `check` topic placements were approved by her on 17 Dec 2026 and the marks removed in 1.7.0 |
 | Pass 6a: Board exam chapter picker per book (range or single chapters) + "unseen questions first", score trend chart (last 20 board exams and monthly quizzes), "Download all five books" on the Books page | Done, hub v1.7.0, pushed (01d827a; tools on dev-tools). qa1–qa11 all pass. Not yet checked on the live site |
-| Pass 6b: weak topics by tag + drill 3 weakest, streak + daily goal (hub 1.8.0) | To do (next) |
-| Pass 6c: MI top bar refresh in the original MI app, then re-copy | To do |
+| Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: offered to her as a Claude scheduled task, not created unless she says yes |
+| Pass 6c: MI top bar refresh in the original MI app, then re-copy | To do (next) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
 ## 7. What pass 2 decided (for reference)
@@ -162,15 +166,15 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Exam bank = single-best-answer only: Kaplan `cases`, Stahl `cases`, DSM `cases`, MI `quiz`, Shea `quiz`. Multi-step vignettes are in Daily review and Mistakes (stepped), not in the exam. Exam defaults: Kaplan+Stahl+DSM, 50 Qs, timed, mix by bank size; Stahl note says untick if the board excludes it.
 - Exam items store `o` (shuffled choice order) and `a` (original choice index). Wrong answers -> that book's mistakes (src 'exam'/'drill'); MI questions also update qstat.
 - Daily review respects each book's `reviewPrefs.decks`; new cards are taken in book order, off by default (hub pref). Shea new glossary cards are left to Shea's own Review screen.
-- Weak topics is chapter level by design (tag-level would need every card file loaded); it pools book examHistory (Kaplan `pre` excluded) scored via the index answer keys, SRS tries/lapses (Shea excluded: Leitner keeps no lapses), MI qstat, hub exams, open mistakes; min 5 tries to rank.
+- Weak topics was chapter level in 5a (tag level added in 6b for the 5 weakest chapters only, see 7i); it pools book examHistory (Kaplan `pre` excluded) scored via the index answer keys, SRS tries/lapses (Shea excluded: Leitner keeps no lapses), MI qstat, hub exams, open mistakes; min 5 tries to rank.
 - Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
 - All home tiles are live since 1.6.0 (Monthly quiz builder 1.5.0; Topic mode and Board countdown 1.6.0).
 
 ## 7c. Next step: pass 6 (all six section 10 ideas, approved 17 Dec 2026)
 - **6a, hub 1.7.0: DONE** (see 7h).
-- **6b, hub 1.8.0**: (2) Weak topics by tag: load card files of the weakest ~5 chapters only, rank tags (card `tag`/`short`) by miss rate, and a "Drill my 3 weakest" button (buildExam over those chapters/tags); (3) streak + daily goal on home: count cards rated + questions answered per day across books (hub key e.g. `xDaily {day: {c, q}}`, written by review/exam/quiz/topic code paths; book-side activity can only be counted where the book records dates), goal set by the resident. The "email nudge" cannot come from the app (no server): offer her a Claude scheduled task that emails a daily reminder to isaynavi@gmail.com, and ask before creating it.
+- **6b, hub 1.8.0: DONE** (see 7i).
 - **6c**: MI top bar refresh in the ORIGINAL app `isaymotion/motivational` (add_repo push), using the `isaymotion-app-design` restyle workflow (Dec 2026 phone top bar: ☰, back, forward, brand, search icon, Aa; keep MI's hue, content and `mt:v1:` prefix; bump its version + What's new). Then re-copy into PsychStudy: `python3 build/mi_usage.py > build/mi_usage.json` (check the 33 blocks still match), `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`, qa7 must still pass. Bump hub.
-- One chat per part (6b, 6c). Still open with her: whether the Philippine board covers Stahl. She expects to know in mid to late January 2027; if it is excluded, flip the Stahl defaults in Board exam (`exPrefs()` books default and the Stahl note) and in the Board plan (`stahl` switch default), and bump the hub. The topic mappings are settled.
+- One chat for 6c. Still open with her: whether the Philippine board covers Stahl. She expects to know in mid to late January 2027; if it is excluded, flip the Stahl defaults in Board exam (`exPrefs()` books default and the Stahl note) and in the Board plan (`stahl` switch default), and bump the hub. The topic mappings are settled.
 - The "where the books differ" flags and "On our formulary" tag wait for late January 2027 (section 6).
 
 ## 7f. Pass 5b notes (done)
@@ -195,6 +199,17 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - **Score trend**: new hub key `p:v1:xScoreLog` (every finished exam, last 100, `{id, at, s, n, k}`), merged with `xExams` (deduped by id) so exams from before 1.7.0 still count. Chart = the 20 newest of kind `exam` or `quiz` (topic quizzes and drills left out); shown from 2 points. Single line in `--accent`, 2px, 8px dots with a surface ring, y 0–100% grid, first/middle/last dates, last value labelled; tiles Last / Average of last 5 / Best; hover and tap tooltip with crosshair, arrow keys when focused; "Show as a table". Drawn at the box's pixel width and redrawn on resize so text never scales. Followed the dataviz skill (one series, so no legend and no palette validation needed beyond the app's own accent).
 - **Download all** (Books page, top card): `downloadBook(id, quiet)` now returns a promise (true/false). `downloadAll()` fetches every ready book's `offline-files.json` (5 books + Drugs), skips copies already at the current version, downloads the rest one after another (overall meter "Book n of N"; each book's own row shows its file progress), calls `navigator.storage.persist()`, and reports failures by name. Panel text: "N of 6 downloaded · about X MB still to download" (all six about 34 MB). Removing a book refreshes the panel.
 - No book data changed, so no rebuilds, leak check or offline_lists were needed; qa2 still "cached 632".
+
+## 7i. Pass 6b notes (done)
+- **itemStats()** (view.js, WEAK TOPICS) now holds tries/misses per question or card (`b|ch|deck|id` -> ex, exMiss, fc, fcMiss, open) from the same sources as before; `weakData()` sums it per chapter (output unchanged, qa8 passes).
+- **By tag**: `tagRank()` loads every deck file of the 5 weakest ranked chapters only (TAG_CH), reads each item's tag (`tag`; DSM mnemonics `short`; MI quiz and Shea have none = "General", as Kaplan's own Weak topics), pools a chapter+tag over all decks; TAG_MIN 3 tries and at least one miss to list; top 10 shown, "Show all". Each tag: "Drill N questions" (questions with that tag in the chapter's question deck, max 10) or, if no question carries the tag, a note that it comes from flashcards.
+- **Drill my 3 weakest**: `weakest3()` = the 3 weakest tags that have questions, then whole weakest chapters (tag null) to make up 3. `buildFocus(groups, 20)`: per group its share (7/7/6) from tagged questions, then top-up from the same chapter, then anything still short. Exam `kind:'drill'`, `focus:[{b,ch,tag}]`, untimed; kept in xExams; results and history say "weak-spot drill: Kaplan Ch 5 · Diagnosis; …". Mistakes src 'drill'. Left out of the score trend (drills are).
+- **Daily count** = `window.PS_DAILY` in js/app.js. Sources: `p:v1:xDaily {day:{c,q,bk:{kaplan,stahl,shea}}}` (hub: `rate()` in Daily review/topic cards, Teach it back ratings, first answer to each exam/quiz/topic/drill question, Mistakes redo, Drugs deck ratings and mechanism answers); Kaplan/Stahl `examHistory` answered items by exam day; `dsm:v1:activity` (DSM's own log of every answer and rating; so DSM's examHistory is NOT read, to avoid double counting); `mt:v1:days` c+q. Shea quiz answers inside Shea are undated and not counted. Days pruned to 400.
+- **Bridge counting**: ps-bridge snapshots `ks:v1:srs`, `sp:v1:srs`, `pit.progress.v1`.cards on load; on pagehide/hidden adds Kaplan `n` deltas, Shea `reps` deltas, Stahl changed records (1 each) to `xDaily[today].bk[book]`; a `storage` event from another tab re-bases the snapshot (so the hub's Daily review in another tab isn't double counted); >500 at once = backup import, ignored. DSM and MI not bridged (they have dated logs).
+- **Goal and streak**: `p:v1:xGoal` (default 20; 10/20/30/50/100 or own 1–500). Streak = consecutive days reaching the goal; today joins once met. Changing the goal re-scores past days (stated on the page). #/goal: tiles (today, streak, best), today's bar and per-source list, goal setting, last 5 weeks calendar (Mon-first, met / some / none, today outlined). Home: goal strip under Resume.
+- Offline lists rebuilt for all six (only drugs changed: drugs/view.js). qa2 still "cached 632".
+- QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0"; about 2 minutes; seeds real ids from `build/qa12_fixture.js`; screenshots qa/p6b-*).
+- **Email nudge**: the app has no server, so a daily email can only be a Claude scheduled task to isaynavi@gmail.com. Offered to her on 17 Dec 2026; create only if she says yes (and with the time she picks).
 
 ## 10. Improvements (offered 16 Dec 2026; ALL SIX approved 17 Dec 2026, scheduled as pass 6 in 7c)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
