@@ -1,17 +1,17 @@
-# PsychStudy handoff (updated 16 Dec 2026, after pass 3)
+# PsychStudy handoff (updated 16 Dec 2026, after pass 4)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
 ## 1. Project and audience
 - **PsychStudy**: one exam-prep web app (board exam, monthly quiz, Quiz Bee) for psychiatry residents at Mariveles Mental Wellness and General Hospital (MMWGH). Owner: Dr. Isabella (Isay) Navarro.
 - It compiles everything except the study guides from her five apps: KaplanStudy, Stahl, DSMVapp, sheatrainer (Shea), motivational (MI). The guides may later go offline; everything else must live here.
-- Repo `isaymotion/PsychStudy`, branch `main` (site). Tools and this doc: branch `dev-tools`. Live URL https://isaymotion.github.io/PsychStudy/ (GitHub Pages switched on 16 Dec 2026). The workspace cannot reach github.io; check the live site in the built-in browser.
+- Repo `isaymotion/PsychStudy`, branch `main` (site). Tools and this doc: branch `dev-tools`. Live URL https://isaymotion.github.io/PsychStudy/ (GitHub Pages switched on 16 Dec 2026). The workspace cannot reach github.io; check the live site in the built-in browser (needs her computer online with the desktop app open). If it is offline, WebFetch of `.../PsychStudy/data/app-meta.js` and `data/books.js` confirms version and book status.
 
 ## 2. Fixed rules
-- **No study-guide text** in this repo. The `guide.js` files of Kaplan, Stahl and DSM, Shea's `content/guide-chN.js` and MI's `sections` are always left out. Kaplan guides became `selfcheck.js`, which holds only part and section titles, `case` blocks and `update` blocks. Check-yourself questions, chapter cases and visual summaries are kept standalone, and links into guide sections are dropped (she approved this). Stahl guides became `selfcheck.js` too (titles + book pages, `case`, `update` and `diagram` blocks), shown as the **Cases & updates** page; Stahl has no check-yourself questions. DSM likewise (`case` and `update` blocks only; the guide's criteria paraphrases, tables etc. are left out).
+- **No study-guide text** in this repo. The `guide.js` files of Kaplan, Stahl and DSM, Shea's `content/guide-chN.js` and MI's `sections` are always left out (Shea and MI: see 7d for the small parts kept). Kaplan guides became `selfcheck.js`, which holds only part and section titles, `case` blocks and `update` blocks. Check-yourself questions, chapter cases and visual summaries are kept standalone, and links into guide sections are dropped (she approved this). Stahl guides became `selfcheck.js` too (titles + book pages, `case`, `update` and `diagram` blocks), shown as the **Cases & updates** page; Stahl has no check-yourself questions. DSM likewise (`case` and `update` blocks only; the guide's criteria paraphrases, tables etc. are left out).
 - **Book data is copied by script, never retyped.** Study content comes only from the source books. No outside facts.
 - **Attribution, exact:** `App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com` (only the month changes).
-- **Each book section keeps its original storage prefix**, so progress is shared with the original app on the same device. Kaplan `ks:v1:`, Stahl `sp:v1:`; check the DSM, Shea and MI prefixes in their `js/app.js`. The hub uses `p:v1:`.
+- **Each book section keeps its original storage prefix**, so progress is shared with the original app on the same device. Kaplan `ks:v1:`, Stahl `sp:v1:`, DSM `dsm:v1:`, Shea `sheatrainer:v1:` (its progress blob is the unprefixed `pit.progress.v1`), MI `mt:v1:`. The hub uses `p:v1:`.
 - **Cache names start with `psychstudy-`.** Never delete another app's caches (all isaymotion apps share one origin).
 - **Colour schemes:** Lavender dusk is the default. Lagoon, Sage and clay, and Harbor are also offered in Aa, all light and dark. `js/skins.js` is the shared file and is never edited; `js/ps-schemes.js` wraps it.
 - **Her preferences:**
@@ -45,7 +45,10 @@ kaplan/                          full Kaplan app minus guides (own js/app.js, da
 stahl/                           full Stahl app minus guides (v35.0.0; data/chNN/selfcheck.js; high yield is the chapter default)
 dsm/                             full DSM-5-TR app minus guides (v61.0.0, prefix dsm:v1:; same pattern; STAHL links -> ../stahl/#/,
                                  with stahlPath() turning Stahl guide links into that chapter's high yield)
-shea/content mi/data             copied data only (no index.html yet)
+shea/                            full Shea Trainer minus guides (v12.0.0; content/selfcheck-chN.js = high-yield box + case blocks +
+                                 practice links per section; guide mode labelled "High yield", still the default; Quick review unchanged)
+mi/                              full MI Trainer minus guide (v2.0.0; `guide` mode removed, High yield is the default and shows quote +
+                                 key messages + chapter instruments; `sections` keep only the exhibits features read, see 7d)
 ```
 Kaplan selfcheck example: `KS.add("ch05","guide",{"parts":[{"title":"…","sections":[{"id":"s5-x","title":"…","blocks":[{"type":"case",…}]}]}]})`. The data key stays `guide`, so the app code keeps working; the mode label is "Self-check" and the route stays `#/c/<ch>/guide`.
 
@@ -73,7 +76,7 @@ cp -r devtools/build . ; cp devtools/icon-black.png .
 mkdir -p src && cd src && for r in KaplanStudy Stahl DSMVapp sheatrainer motivational; do git clone -q --depth 1 https://github.com/isaymotion/$r.git; done; cd ..
 (python3 -m http.server 8765 --bind 127.0.0.1 &)        # serves /home/claude, so the app is at /PsychStudy/
 python3 build/qa1.py     # screenshots in qa/, prints "errors 0"
-python3 build/qa2.py     # skin/theme sync + offline download; expects "cached 631" and offline pages load
+python3 build/qa2.py     # skin/theme sync + offline download; expects "cached 632" and offline pages load
 python3 build/qa3.py     # Stahl + Drugs; expects "checks 45 of 45", "errors 0"; screenshots qa/p2-*
 python3 build/qa4.py     # downloads Stahl and Drugs, goes offline, opens both
 python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/check_sw.py PsychStudy   # both PASS
@@ -81,7 +84,11 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Playwright: use `executable_path='/usr/bin/google-chrome'` (`playwright install` is blocked).
 - Rebuilding Kaplan from source: `python3 build/build_kaplan.py && python3 build/offline_lists.py kaplan`. The output is identical to what is committed.
 - Rebuilding Stahl and Drugs: `python3 build/build_stahl.py && node build/build_drugs.js && python3 build/offline_lists.py stahl drugs`. Drugs must be rebuilt after either book's drug data changes. `offline_lists.py drugs` writes no `./` or shared files (drugs/ has no index page).
-- `build/build_data.py` no longer touches `stahl/` or `dsm/` (it would wipe the sections). Rebuild DSM: `python3 build/build_dsm.py && node build/build_search.js && python3 build/offline_lists.py dsm`. Pass 3 QA: `python3 build/qa6.py` (expects "checks 45 of 45"; its one logged error is the font request made while offline).
+- `build/build_data.py` is now a no-op (every book has its own build script).
+- Rebuild Shea: `python3 build/build_shea.py && node build/build_search.js && python3 build/offline_lists.py shea`.
+- Rebuild MI: `python3 build/mi_usage.py > build/mi_usage.json` (only if the MI source changed; it also makes `qa/mi_probe`, which qa7 needs) then `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`.
+- Pass 4 QA: `python3 build/mi_usage.py > build/mi_usage.json` (for qa/mi_probe) then `python3 build/qa7.py` (expects "checks 85 of 85", "errors 0"; compares MI drills, writing sets, pocket cards, role-play and Stage by stage against the original app). Leak check now also takes `shea` and `mi`.
+- Rebuild DSM: `python3 build/build_dsm.py && node build/build_search.js && python3 build/offline_lists.py dsm`. Pass 3 QA: `python3 build/qa6.py` (expects "checks 45 of 45"; its one logged error is the font request made while offline).
 - Home search: `node build/build_search.js && python3 build/offline_lists.py kaplan stahl` after any book data change; add each new book to build_search.js when its section goes ready (pass 3: DSM). Test: `python3 build/qa5.py`. Kaplan index is 5.0 MB (1.45 MB gzipped), Stahl 0.7 MB.
 - `build/hub_views.js` is reference only; it is already merged into `js/app.js`.
 - Push: `git -c push.negotiate=true push`.
@@ -89,14 +96,14 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.1.0 (sw `psychstudy-1.1.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.3.0 (sw `psychstudy-1.3.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
 | Pass 2: Drugs tab, items 1–7 (255 drugs: 124 both, 72 Kaplan only, 59 Stahl only; 0.9 MB offline) | Done, same commit |
 | Home search covers book content (v1.1.1, aa0170e); verified live | Done |
-| Pass 3: DSM-5-TR section (v61.0.0; 26 chapters, 3,429 HY points, 3,216 cards + mnemonics, 996 board questions, 600 vignettes, 1,080 drills and traps, 304 disorders, 41 helpers; 10.5 MB offline); DSM in home search; library entries ranked above cards | Done, hub v1.2.0, pushed (0421ffb). Not yet checked live: her computer disconnected |
-| Pass 4: Shea + MI sections | **Next** |
+| Pass 3: DSM-5-TR section (v61.0.0; 26 chapters, 3,429 HY points, 3,216 cards + mnemonics, 996 board questions, 600 vignettes, 1,080 drills and traps, 304 disorders, 41 helpers; 10.5 MB offline); DSM in home search; library entries ranked above cards | Done, hub v1.2.0, pushed (0421ffb), verified live |
+| Pass 4: Shea section (v12.0.0; 18 chapters, 587 HY items, 75 cases, 87 practice moments, 108 quiz Qs, 385 glossary cards, 19 sims, 13 drills; 1.3 MB offline) and MI section (v2.0.0; 8 chapters, 159 HY points, 27 key messages, 403 cards, 160 quiz Qs, 179 terms, 14 tools; 0.8 MB offline); both in home search | Done, hub v1.3.0, pushed (4675bd5), verified live in the built-in browser |
 | Pass 5: cross-book Daily review, Board exam, Mistakes, Weak topics; Monthly quiz builder (Kaplan+Stahl+DSM, share via QR/link, reuse Kaplan bee.js/qr.js); Topic mode; Board countdown + plan (Philippine boards, Kaplan-focused, Stahl as a toggle until she confirms) | To do |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
@@ -113,9 +120,15 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - DSM guide fed: case blocks (Teach clinical vignettes), update blocks, search, notes/highlights and the read-aloud reader (study.js hooks.guide, kept on the Cases & updates page), traps appended by practice.js. Trap "In the guide" and mnemonic "Study guide" links removed; library "In the study guide" chips now "In the chapter" -> high yield.
 - Leak check: 400 sampled guide sentences -> 19 hits, all in highyield, traps, cards, mnemonics, helpers, disorders and the search index copies of those. Fine.
 
-## 7c. Next step: pass 4 (Shea + MI sections)
-- Shea (`src/sheatrainer`): study guide is `content/guide-chN.js`; check its storage prefix, SW prefix, layout (it may differ from the Companion apps) and what links into the guide. MI (`src/motivational`): guide is each chapter's `sections`; build_data.py already strips it.
-- Write `build/build_shea.py` and `build/build_mi.py` from build_dsm.py; add both to `build/build_search.js`; drop them from build_data.py; books.js status 'ready' with counts/tools; NAV entries; hub 1.3.0 + changelog; offline lists; QA like qa6; leak check; push; verify live in the built-in browser.
+## 7d. Pass 4 notes
+- **Shea** guides held intro, a `highYield` box (mustKnow, pitfalls, phrases), sections of p/list/steps/table/compare/case/exchange/pearl blocks with `practice` links, and "Go deeper". Kept: highYield (it is the chapter's high yield, which she wants kept), case blocks, section titles, practice links; sections with none of these and no Sa Tagalog link dropped (156 of 176 kept; 75 blocks kept, 950 dropped). Tab "Study guide" → "High yield"; intro replaced by one fixed line; "Go deeper" and the About page's "What's next" removed; search kind "Study guide" → "Case".
+- **MI** features read book exhibits out of `sections` at runtime (Stage by stage from Exhibits 4.1–7.1, skill drills, writing practice, pocket card, role-play). `build/mi_usage.py` runs the original app with every block wrapped in a Proxy (search-index loop disabled in its probe copy), opens every page except the guide and search, and records the blocks read: 33 (tables, a few lists/notes and one paragraph used by the OARS pocket card). Those plus all h3 headings in their sections are kept; everything else in `sections` is dropped. qa7 proves the features give identical output. "Chapter N study guide →" links became "Chapter N high yield →".
+- Hub search: `build_search.js` has `writeRaw` for non-Companion books; Shea 1,484 entries, MI 950.
+- Leak check: Shea 400 samples → 4 hits (2 in selfcheck "words to use" phrases, which are the high-yield box's own phrases echoed in the guide's dialogues; 2 search index). MI 400 → 10 hits, all in highYield/cards/glossary, tools.js, practice.js and the search index. Fine.
+- Not changed: MI's own top bar is still the older layout (search field on phones, separate theme button); a design refresh of MI belongs in the original app first.
+
+## 7c. Next step: pass 5
+- See the Pass 5 row in section 6. Shea has quizzes but no exam/review modes; MI has review, exam and mistakes (hub tiles now say "Kaplan, Stahl, DSM-5-TR or MI now").
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
@@ -129,6 +142,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - `register_repo_root` expects `/home/claude/psychstudy` (lower case); the build scripts expect `PsychStudy`. Clone to `PsychStudy` and skip registering (there is no CLAUDE.md).
 - Hub `setView` overwrites `document.title`; the Drugs view sets its title in `after()`.
 - Stahl monitoring `sources` are objects `{label, detail}`, not strings.
+- `gh api .../pages` is refused by the session proxy, so Pages build status can't be read from the workspace; check the live files instead (section 1).
+- MI builds `SEARCH_INDEX` at load from every guide block, so any usage probe of MI must disable that loop first (mi_usage.py does).
 
 ## 9. Files to re-attach
 None. All sources are her GitHub repos. Her icon master is `icon-black.png` on dev-tools.
