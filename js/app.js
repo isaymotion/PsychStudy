@@ -112,6 +112,7 @@
     { label: 'All books', href: '#/books', icon: 'book', group: 'Books', tile: false },
     { label: 'Kaplan', href: 'kaplan/', icon: 'book', group: 'Books', tile: false },
     { label: 'Stahl', href: 'stahl/', icon: 'book', group: 'Books', tile: false },
+    { label: 'DSM-5-TR', href: 'dsm/', icon: 'book', group: 'Books', tile: false },
     { label: 'Drugs: Kaplan + Stahl', href: '#/drugs', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Kaplan Quiz Bee prep', href: 'kaplan/#/bee', icon: 'star', group: 'Exam prep', tile: false },
     { label: 'Kaplan board exam', href: 'kaplan/#/exam', icon: 'list', group: 'Exam prep', tile: false },
@@ -442,7 +443,7 @@
         if (!ok) continue;
         var r = e[i], k = r[0], ch = r[3], url = (d.url[k] || '').replace('{ch}', ch).replace('{id}', r[4]);
         var kind = d.kinds[k] || k, chN = ch && d.ch[ch];
-        if (k === 'glossary' || k === 'drug') score += 1;
+        if (k === 'dx' || k === 'drug' || k === 'helper' || k === 'glossary' || k === 'compare') score += 3;   // library pages before single cards
         out.push({ e: { title: r[1] || kind, text: r[2], href: I.b.href + '#/' + url, kind: I.b.short, sub: kind + (chN && k !== 'ch' ? ' · Ch ' + chN : '') }, score: score });
       }
     });
@@ -674,9 +675,9 @@
   var PREP = [
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
-    { t: 'Board-style exam', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
-    { t: 'Daily review', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
-    { t: 'Mistakes and weak topics', m: 'Kaplan or Stahl now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
+    { t: 'Board-style exam', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/exam', ico: 'list' },
+    { t: 'Daily review', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/review', ico: 'calendar' },
+    { t: 'Mistakes and weak topics', m: 'Kaplan, Stahl or DSM-5-TR now · all books in pass 5', href: 'kaplan/#/weak', ico: 'info' },
     { t: 'Monthly quiz builder', m: 'Kaplan, Stahl and DSM-5-TR · pass 5', soon: true },
     { t: 'Topic mode', m: 'One disorder across all five books · pass 5', soon: true },
     { t: 'Board countdown and plan', m: 'Philippine boards · pass 5', soon: true }

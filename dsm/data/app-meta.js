@@ -1,10 +1,10 @@
 /* App identity. */
 window.APP_META = {
-  name: 'DSM-5-TR Study Companion',
+  name: 'PsychStudy DSM-5-TR',
   short: 'DSM-5-TR',
   tagline: 'DSM-5-TR companion',
-  version: '60.5.0',
-  repo: 'DSMVapp',
+  version: '61.0.0',
+  repo: 'PsychStudy',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 

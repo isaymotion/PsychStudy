@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.2.0',
+    date: '2026-12-16',
+    title: 'DSM-5-TR joins PsychStudy',
+    items: [
+      { type: 'feature', text: 'DSM-5-TR is ready: high-yield lists, criteria, differential, specifier and course cards, board questions and vignettes, mnemonics, drills, exam traps, exams, daily review and teaching mode, plus the disorder library with codes, look-alikes, diagnostic helpers, start-from-the-complaint, timelines and case tools. Each chapter has a new Cases & updates page.', href: 'dsm/' },
+      { type: 'feature', text: 'The search bar on the home page now looks inside DSM-5-TR too, including disorders, codes and diagnostic helpers.', href: '#/search/schizophreniform' },
+      { type: 'update', text: 'DSM-5-TR’s treatment-bridge links to Stahl now open the Stahl section here.' }
+    ]
+  },
+  {
     version: '1.1.1',
     date: '2026-12-16',
     title: 'Search now looks inside the books',

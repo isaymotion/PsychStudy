@@ -27,10 +27,17 @@ window.BOOKS = [
     ]
   },
   {
-    id: 'dsm', href: 'dsm/', status: 'soon', pass: 3, dot: '#A33A55',
+    id: 'dsm', href: 'dsm/', status: 'ready', dot: '#A33A55',
     name: 'DSM-5-TR', short: 'DSM-5-TR', source: 'Diagnostic and Statistical Manual, text revision',
-    stat: '26 chapters · coming in pass 3',
-    tools: [['High yield'], ['Criteria, differential, clinical and case decks'], ['Mnemonics'], ['Traps'], ['Drills'], ['Vignettes'], ['Diagnostic helpers'], ['Diagnosis finder'], ['Timeline drills'], ['Chief-complaint finder'], ['Codes'], ['Look-alikes'], ['Glossary'], ['Exam'], ['Teaching mode']]
+    stat: '26 chapters · 6,200 cards, questions and drills',
+    counts: [['26', 'chapters'], ['3,429', 'high-yield points'], ['3,216', 'flashcards and mnemonics'], ['996', 'board questions'], ['600', 'board vignettes'], ['1,080', 'drills and traps'], ['304', 'disorders'], ['41', 'diagnostic helpers']],
+    tools: [
+      ['High yield', '#/c/ch01/high-yield'], ['Cases & updates', '#/c/ch01/guide'], ['Today', '#/today'], ['Daily review', '#/review'], ['Board exam', '#/exam'],
+      ['Mistakes', '#/mistakes'], ['Progress', '#/progress'], ['Mnemonics', '#/mnemonics'], ['Start from the complaint', '#/complaints'],
+      ['Disorder library', '#/library'], ['Codes', '#/codes'], ['Look-alikes', '#/compare'], ['Diagnostic helpers', '#/helpers'], ['Timelines', '#/time'],
+      ['Case tools', '#/assess'], ['Glossary', '#/glossary'], ['All high-yield (PDF)', '#/print-all'], ['Post-publication updates', '#/updates'],
+      ['Notes and highlights', '#/notes'], ['Teaching mode', '#/teach'], ['Chapters', '#/chapters']
+    ]
   },
   {
     id: 'shea', href: 'shea/', status: 'soon', pass: 4, dot: '#3E7A4A',
