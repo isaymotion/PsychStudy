@@ -404,9 +404,54 @@
   /* ===== Search ===== */
   var sugIndex = -1, sugTimer = null, searchKind = '';
   function terms(q) { return String(q).toLowerCase().replace(/[^\p{L}\p{N}\-\s.]/gu, ' ').split(/\s+/).filter(function (t) { return t.length > 0; }); }
+  /* Book content: each ready book has <book>/search-index.js (built by build/build_search.js from the same data the
+     book's own search uses). They load on the first search, so the home page stays light; once loaded, the suggest
+     box or search page that was waiting redraws itself. */
+  var BOOK_IDX = {}, bookIdxState = '';
+  function loadBookIndexes() {
+    if (bookIdxState) return;
+    bookIdxState = 'loading';
+    var ready = BOOKS.filter(function (b) { return b.status === 'ready'; }), left = ready.length;
+    function done() {
+      if (--left > 0) return;
+      bookIdxState = 'done';
+      ready.forEach(function (b) {
+        var d = window.PS_SEARCH && window.PS_SEARCH[b.id]; if (!d) return;
+        BOOK_IDX[b.id] = { b: b, d: d, lt: d.e.map(function (x) { return String(x[1]).toLowerCase(); }), lx: d.e.map(function (x) { return String(x[2]).toLowerCase(); }) };
+      });
+      if (document.activeElement === qInput && qInput.value.trim()) openSuggest(qInput.value);
+      if (parts()[0] === 'search') route({ keepScroll: true });
+    }
+    ready.forEach(function (b) {
+      var s = document.createElement('script'); s.src = b.href + 'search-index.js?v=' + META.version;
+      s.onload = done; s.onerror = done; document.head.appendChild(s);
+    });
+  }
+  function bookHits(ts) {
+    var out = [];
+    Object.keys(BOOK_IDX).forEach(function (id) {
+      var I = BOOK_IDX[id], d = I.d, e = d.e;
+      for (var i = 0; i < e.length; i++) {
+        var t = I.lt[i], x = I.lx[i], score = 0, ok = true;
+        for (var j = 0; j < ts.length; j++) {
+          var iT = t.indexOf(ts[j]), iX = x.indexOf(ts[j]);
+          if (iT < 0 && iX < 0) { ok = false; break; }
+          if (iT >= 0) score += iT === 0 ? 5 : 3;
+          if (iX >= 0) score += iX < 80 ? 2 : 1;
+        }
+        if (!ok) continue;
+        var r = e[i], k = r[0], ch = r[3], url = (d.url[k] || '').replace('{ch}', ch).replace('{id}', r[4]);
+        var kind = d.kinds[k] || k, chN = ch && d.ch[ch];
+        if (k === 'glossary' || k === 'drug') score += 1;
+        out.push({ e: { title: r[1] || kind, text: r[2], href: I.b.href + '#/' + url, kind: I.b.short, sub: kind + (chN && k !== 'ch' ? ' · Ch ' + chN : '') }, score: score });
+      }
+    });
+    return out;
+  }
   function runSearch(q) {
     var ts = terms(q);
     if (!ts.length) return [];
+    loadBookIndexes();
     var out = [];
     shellIndex().concat(SEARCH_INDEX).forEach(function (e) {
       var t = String(e.title || '').toLowerCase(), x = String(e.text || '').toLowerCase(), score = 0, ok = true;
@@ -418,9 +463,16 @@
       });
       if (ok) out.push({ e: e, score: score });
     });
+    out = out.concat(bookHits(ts));
     out.sort(function (a, b) { return b.score - a.score; });
     return out.map(function (r) { return r.e; });
   }
+  function bookLinks(q) {   // "see everything in the book's own search", which also covers full card text
+    return BOOKS.filter(function (b) { return b.status === 'ready'; }).map(function (b) {
+      return '<a class="chip" href="' + esc(b.href + '#/search/' + encodeURIComponent(q)) + '">Search inside ' + esc(b.short) + '</a>';
+    }).join('');
+  }
+  function loadingNote() { return bookIdxState === 'loading' ? '<div class="suggest__empty">Searching inside the books…</div>' : ''; }
   function highlight(text, ts) {
     text = String(text == null ? '' : text);
     if (!ts.length) return esc(text);
@@ -442,11 +494,11 @@
     sugIndex = -1;
     qInput.removeAttribute('aria-activedescendant');
     if (!shown.length) {
-      suggestBox.innerHTML = '<div class="suggest__empty">' + esc(tf('search.noMatches', { q: q })) + '</div>';
+      suggestBox.innerHTML = loadingNote() || '<div class="suggest__empty">' + esc(tf('search.noMatches', { q: q })) + '</div>';
     } else {
       suggestBox.innerHTML = shown.map(function (e, i) {
-        return '<a class="suggest__item" role="option" id="sug-' + i + '" href="' + esc(e.href) + '" aria-selected="false"><span class="suggest__meta"><span class="kind">' + esc(e.kind || '') + '</span><span>' + highlight(e.title, ts) + '</span></span><span class="suggest__text">' + highlight(snippet(e.text, ts, 140), ts) + '</span></a>';
-      }).join('') + '<a class="suggest__item suggest__all" role="option" id="sug-all" href="#/search/' + encodeURIComponent(q) + '" aria-selected="false">' + esc(tf(res.length === 1 ? 'search.seeAll1' : 'search.seeAllN', { n: res.length })) + '</a>';
+        return '<a class="suggest__item" role="option" id="sug-' + i + '" href="' + esc(e.href) + '" aria-selected="false"><span class="suggest__meta"><span class="kind">' + esc(e.kind || '') + '</span>' + (e.sub ? '<span class="kind kind--sub">' + esc(e.sub) + '</span>' : '') + '<span>' + highlight(e.title, ts) + '</span></span><span class="suggest__text">' + highlight(snippet(e.text, ts, 140), ts) + '</span></a>';
+      }).join('') + loadingNote() + '<a class="suggest__item suggest__all" role="option" id="sug-all" href="#/search/' + encodeURIComponent(q) + '" aria-selected="false">' + esc(tf(res.length === 1 ? 'search.seeAll1' : 'search.seeAllN', { n: res.length })) + '</a>';
     }
     suggestBox.hidden = false;
     qInput.setAttribute('aria-expanded', 'true');
@@ -578,14 +630,17 @@
     res.forEach(function (e) { var k = e.kind || ''; if (k && kinds.indexOf(k) < 0) kinds.push(k); });
     if (searchKind && kinds.indexOf(searchKind) < 0) searchKind = '';
     var shown = searchKind ? res.filter(function (e) { return e.kind === searchKind; }) : res;
+    var total = shown.length; shown = shown.slice(0, 300);
     return '<div class="wrap page search-page"><header class="page__head"><h1>' + esc(t('search.title')) + '</h1><p>' +
-        esc(q ? tf(shown.length === 1 ? 'search.count1' : 'search.countN', { n: shown.length, q: q }) : t('search.prompt')) + '</p></header>' +
+        esc(q ? tf(total === 1 ? 'search.count1' : 'search.countN', { n: total, q: q }) : t('search.prompt')) + '</p>' +
+        (q && bookIdxState === 'loading' ? '<p class="muted">Searching inside the books…</p>' : '') +
+        (q ? '<p class="bkd__tools">' + bookLinks(q) + '</p>' : '') + '</header>' +
       (kinds.length > 1 ? '<div class="filters" role="group" aria-label="' + esc(t('search.filterBy')) + '"><button type="button" class="filter" data-kind="" aria-pressed="' + (!searchKind) + '">' + esc(t('search.all')) + '</button>' +
         kinds.map(function (k) { return '<button type="button" class="filter" data-kind="' + esc(k) + '" aria-pressed="' + (searchKind === k) + '">' + esc(k) + '</button>'; }).join('') + '</div>' : '') +
       (shown.length
         ? '<div class="results">' + shown.map(function (e) {
-            return '<div class="result"><a href="' + esc(e.href) + '"><span class="result__meta"><span class="kind">' + esc(e.kind || '') + '</span></span><span class="result__title">' + highlight(e.title, ts) + '</span><span class="result__text">' + highlight(snippet(e.text, ts, 220), ts) + '</span></a></div>';
-          }).join('') + '</div>'
+            return '<div class="result"><a href="' + esc(e.href) + '"><span class="result__meta"><span class="kind">' + esc(e.kind || '') + '</span>' + (e.sub ? '<span class="kind kind--sub">' + esc(e.sub) + '</span>' : '') + '</span><span class="result__title">' + highlight(e.title, ts) + '</span><span class="result__text">' + highlight(snippet(e.text, ts, 220), ts) + '</span></a></div>';
+          }).join('') + '</div>' + (total > shown.length ? '<p class="note">Showing the best ' + shown.length + ' of ' + total + '. Add a word to narrow the search, or use Search inside a book above.</p>' : '')
         : (q ? '<div class="empty"><h2>' + esc(t('search.noneTitle')) + '</h2><p>' + esc(t('search.noneText')) + '</p></div>' : ''))
       + '</div>';
   };

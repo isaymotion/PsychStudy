@@ -4,7 +4,7 @@ Board, monthly quiz and Quiz Bee prep for psychiatry residents: the high-yield l
 
 **Live site:** https://isaymotion.github.io/PsychStudy/
 
-Version 1.1.0 (December 2026). App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
+Version 1.1.1 (December 2026). App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
 ## What is ready
 

@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.1.1',
+    date: '2026-12-16',
+    title: 'Search now looks inside the books',
+    items: [
+      { type: 'correction', text: 'The search bar on the PsychStudy home now finds what is inside Kaplan and Stahl: high-yield points, cards and questions, cases, glossary terms, drugs, look-alikes, receptors, circuits and more, each linking straight to the item. The first search loads the books’ index, so it takes a moment.', href: '#/search/lithium' },
+      { type: 'feature', text: 'Each search also offers “Search inside Kaplan” and “Search inside Stahl” for the book’s own full search.' }
+    ]
+  },
+  {
     version: '1.1.0',
     date: '2026-12-16',
     title: 'Stahl, and one Drugs section for both books',
