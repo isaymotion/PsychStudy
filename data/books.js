@@ -1,0 +1,40 @@
+/* The five books in PsychStudy. status: 'ready' (section open) or 'soon' (data copied, section coming in a later pass).
+   Each ready book lives in its own folder (href) and loads only when opened. Counts are for the home and Books pages. */
+window.BOOKS = [
+  {
+    id: 'kaplan', href: 'kaplan/', status: 'ready', dot: '#C2483F',
+    name: 'Kaplan & Sadock', short: 'Kaplan', source: 'Synopsis of Psychiatry, 12th ed.',
+    stat: '84 sections · 13,100 cards and cases',
+    counts: [['84', 'chapter sections'], ['10,983', 'high-yield points'], ['9,098', 'flashcards'], ['4,014', 'clinical cases'], ['3,220', 'self-check questions'], ['26', 'look-alike comparisons']],
+    tools: [
+      ['High yield', '#/c/ch01/high-yield'], ['Self-check', '#/c/ch01/guide'], ['Daily review', '#/review'], ['Board exam', '#/exam'],
+      ['Quiz Bee prep', '#/bee'], ['Mistakes', '#/mistakes'], ['Weak topics', '#/weak'], ['Look-alikes', '#/compare'],
+      ['All high-yield (PDF)', '#/all-highyield'], ['Drugs', '#/drugs'], ['Glossary', '#/glossary'], ['Diagnostic helpers', '#/helpers'],
+      ['Clinical tools', '#/tools'], ['Post-publication updates', '#/updates'], ['Teaching mode', '#/teach'], ['Chapters', '#/chapters']
+    ]
+  },
+  {
+    id: 'stahl', href: 'stahl/', status: 'soon', pass: 2, dot: '#2F8F6B',
+    name: 'Stahl', short: 'Stahl', source: 'Essential Psychopharmacology, 5th ed.',
+    stat: '13 chapters · coming in pass 2',
+    tools: [['High yield'], ['Drug, mechanism, clinical, vignette and case decks'], ['Drugs'], ['Targets'], ['Neurotransmitters'], ['Circuits'], ['Diagrams'], ['Monitoring'], ['Mechanism grid'], ['Reasoning drills'], ['Warm-up'], ['Cheat sheets'], ['Glossary'], ['Exam'], ['Teaching mode']]
+  },
+  {
+    id: 'dsm', href: 'dsm/', status: 'soon', pass: 3, dot: '#A33A55',
+    name: 'DSM-5-TR', short: 'DSM-5-TR', source: 'Diagnostic and Statistical Manual, text revision',
+    stat: '26 chapters · coming in pass 3',
+    tools: [['High yield'], ['Criteria, differential, clinical and case decks'], ['Mnemonics'], ['Traps'], ['Drills'], ['Vignettes'], ['Diagnostic helpers'], ['Diagnosis finder'], ['Timeline drills'], ['Chief-complaint finder'], ['Codes'], ['Look-alikes'], ['Glossary'], ['Exam'], ['Teaching mode']]
+  },
+  {
+    id: 'shea', href: 'shea/', status: 'soon', pass: 4, dot: '#3E7A4A',
+    name: 'Shea', short: 'Shea', source: 'Psychiatric Interviewing, 3rd ed.',
+    stat: '23 chapters · coming in pass 4',
+    tools: [['Quick review'], ['Response practice'], ['Chapter quizzes'], ['Simulated interviews'], ['Technique drills'], ['Flashcards'], ['Sa Tagalog']]
+  },
+  {
+    id: 'mi', href: 'mi/', status: 'soon', pass: 4, dot: '#B7791F',
+    name: 'Motivational Interviewing', short: 'MI', source: 'SAMHSA TIP 35 (2019)',
+    stat: '8 chapters · coming in pass 4',
+    tools: [['High yield'], ['Flashcards'], ['Quizzes'], ['Glossary'], ['Screening tools'], ['Stages of change'], ['Role-play'], ['Writing drills'], ['Pocket card']]
+  }
+];
