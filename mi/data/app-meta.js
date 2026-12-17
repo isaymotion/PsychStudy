@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'PsychStudy MI',
   short: 'MI',
   tagline: 'Motivational Interviewing study app',
-  version: '2.0.0',
+  version: '2.1.0',
   repo: 'PsychStudy',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
