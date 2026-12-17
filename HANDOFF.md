@@ -175,7 +175,11 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
 - All home tiles are live since 1.6.0 (Monthly quiz builder 1.5.0; Topic mode and Board countdown 1.6.0).
 
-## 7c. Next step: pass 6 (all six section 10 ideas, approved 17 Dec 2026)
+## 7. NEXT STEP: pass 7a (one chat)
+Section 11 items 1–3: confidence tap (check DSM's own confidence log first), mistake notebook (hub keys only), board readiness map (itemStats() + data/topics.js). Code in review/view.js; hub 1.9.0 (sw.js, app-meta, changelog); new qa14.py modelled on qa12.py; run qa1–qa14 in batches (qa13 = original MI, 62 of 62). Then 7b (hub 1.10.0), 7c (hub 1.11.0).
+Offline copy tools are in build/offline/ (qa_offline.py expects /home/claude/offline and app clones in /home/claude/apps); the updated design skill is copied in skills/.
+
+## 7c. Pass 6 (all six section 10 ideas, approved 17 Dec 2026): DONE
 - **6a, hub 1.7.0: DONE** (see 7h).
 - **6b, hub 1.8.0: DONE** (see 7i).
 - **6c: DONE** (see 7j). Original plan, for reference: MI top bar refresh in the ORIGINAL app `isaymotion/motivational` (add_repo push), using the `isaymotion-app-design` restyle workflow (Dec 2026 phone top bar: ☰, back, forward, brand, search icon, Aa; keep MI's hue, content and `mt:v1:` prefix; bump its version + What's new). Then re-copy into PsychStudy: `python3 build/mi_usage.py > build/mi_usage.json` (check the 33 blocks still match), `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`, qa7 must still pass. Bump hub.
