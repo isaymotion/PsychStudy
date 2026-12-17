@@ -132,7 +132,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.9.0 (sw `psychstudy-1.9.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.9.1 (sw `psychstudy-1.9.1`; new icon) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -285,4 +285,4 @@ Suggested split: 7a = 1–3 (DONE, 1.9.0), 7b = 4–5, 7c = 6–8, one chat each
 - Keep scratch copies of different files under different names (two files called view.js overwrote each other in /tmp in the 7a chat).
 
 ## 9. Files to re-attach
-None. All sources are her GitHub repos. Her icon master is `icon-black.png` on dev-tools.
+None. All sources are her GitHub repos. Her icon master is `icon-master.png` on dev-tools (since 1.9.1: the resident studying at her desk; favicons use a crop of her face, box 280,90–800,610). The older `icon-black.png` is kept for reference.
