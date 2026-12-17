@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '2026-12-17',
+    title: 'How sure were you, a mistake notebook, a board readiness map, and better Drugs filters',
+    items: [
+      { type: 'feature', text: 'How sure? Tap Guess, Unsure or Sure on any question in a board exam, monthly quiz, topic quiz, drill or Mistakes. Right answers you guessed go to Mistakes › Lucky guesses to recheck, and the results page shows how your sure answers scored. DSM-5-TR questions also count in DSM’s own “falsely confident” list.', href: '#/exam' },
+      { type: 'feature', text: 'Mistake notebook: give each miss a reason (didn’t know it, misread, changed my answer, ran out of time) and a note; a chart shows which reason costs you the most. Changed answers and time-outs are filled in for you.', href: '#/notebook' },
+      { type: 'feature', text: 'Board readiness map: all 28 topics against the five books, with how much of each you have met and how often you get it right, and a status for every topic.', href: '#/readiness' },
+      { type: 'update', text: 'Drugs: Kaplan’s class and indication filters and the “Low weight gain, Low EPS, Low prolactin…” chips are here, every drug shows Kaplan’s coloured side-effect bars, and each Kaplan group has Drill and Compare buttons. The bars also replace the letters on class pages, drug pages and Compare.', href: '#/drugs' },
+      { type: 'update', text: 'Weak topics shows your lucky guesses and the answers you were sure of but got wrong.', href: '#/weak' }
+    ]
+  },
+  {
     version: '1.8.1',
     date: '2026-12-17',
     title: 'Motivational Interviewing gets the new top bar',

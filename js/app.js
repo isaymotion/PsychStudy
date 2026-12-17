@@ -120,6 +120,8 @@
     { label: 'Board exam', href: '#/exam', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Mistakes', href: '#/mistakes', icon: 'info', group: 'Exam prep', tile: false },
     { label: 'Weak topics', href: '#/weak', icon: 'star', group: 'Exam prep', tile: false },
+    { label: 'Mistake notebook', href: '#/notebook', icon: 'book', group: 'Exam prep', tile: false },
+    { label: 'Board readiness map', href: '#/readiness', icon: 'list', group: 'Exam prep', tile: false },
     { label: 'Streak and daily goal', href: '#/goal', icon: 'calendar', group: 'Exam prep', tile: false },
     { label: 'Topic mode', href: '#/topic', icon: 'book', group: 'Exam prep', tile: false },
     { label: 'Board countdown and plan', href: '#/board', icon: 'calendar', group: 'Exam prep', tile: false },
@@ -766,6 +768,11 @@
     { t: 'Board exam', m: function (c) { return c.exam ? 'Exam in progress · tap to resume' : 'Timed, mixed from Kaplan, Stahl, DSM-5-TR, MI and Shea'; }, href: function (c) { return c.exam ? '#/exam/go' : '#/exam'; }, ico: 'list' },
     { t: 'Mistakes', m: function (c) { return c.mk ? c.mk + ' question' + (c.mk === 1 ? '' : 's') + ' to redo' : 'Questions you miss in any book'; }, href: '#/mistakes', ico: 'info' },
     { t: 'Weak topics', m: 'Your weakest chapters and topics, and a drill of your 3 weakest', href: '#/weak', ico: 'star' },
+    { t: 'Mistake notebook', m: function () {
+        var N = store.get('xNotes', {}) || {}, ks = Object.keys(N), none = ks.filter(function (k) { return N[k] && !N[k].r; }).length;
+        return ks.length ? ks.length + ' miss' + (ks.length === 1 ? '' : 'es') + (none ? ' · ' + none + ' without a reason yet' : ' · see which reason costs you most') : 'Why you missed each question, and which reason costs you most';
+      }, href: '#/notebook', ico: 'book' },
+    { t: 'Board readiness map', m: function () { return (window.PS_TOPICS || []).length + ' topics × 5 books: how much you have met and how often you get it right'; }, href: '#/readiness', ico: 'list' },
     { t: 'Quiz Bee prep', m: 'Kaplan · June countdown, rounds, team play', href: 'kaplan/#/bee', ico: 'star' },
     { t: 'Drugs: Kaplan + Stahl', m: 'Merged drug pages, compare, drills, deck, monitoring sheet', href: '#/drugs', ico: 'list' },
     { t: 'Monthly quiz builder', m: function () { var n = (store.get('xQuizzes', []) || []).length; return n ? n + ' saved quiz' + (n === 1 ? '' : 'zes') + ' · share by link, QR or print' : 'Kaplan, Stahl and DSM-5-TR · share by link, QR or print'; }, href: '#/quiz', ico: 'list' },
@@ -837,8 +844,8 @@
     xLoad.catch(function () { xLoad = null; });
     return xLoad;
   }
-  ['review', 'exam', 'mistakes', 'weak', 'quiz', 'topic', 'board', 'goal'].forEach(function (key) {
-    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal' }[key];
+  ['review', 'exam', 'mistakes', 'weak', 'quiz', 'topic', 'board', 'goal', 'notebook', 'readiness'].forEach(function (key) {
+    TITLES[key] = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal', notebook: 'Mistake notebook', readiness: 'Board readiness map' }[key];
     VIEWS[key] = function () {
       var a = [].slice.call(arguments);
       if (window.PSX_VIEW) return window.PSX_VIEW.html(key, a);

@@ -157,12 +157,13 @@
   /* ===== Mistakes: the book's own mistakes store (Shea quiz misses: p:v1:xMistakes) ===== */
   function mkStore(b) { return b === 'shea' ? hget('xMistakes', {}) || {} : bget(b, 'mistakes', {}) || {}; }
   function mkSave(b, M) { if (b === 'shea') hset('xMistakes', M); else bset(b, 'mistakes', M); }
-  function addMistake(r, src) {
+  function addMistake(r, src, auto) {
     var M = mkStore(r.b), k = cardKey(r), m = M[k] || { n: 0 };
     m.n++; m.t = Date.now(); if (r.b !== 'mi' && r.b !== 'shea') m.src = src;
     M[k] = m; mkSave(r.b, M);
+    noteMiss(r, src, auto);
   }
-  function clearMistake(r) { var M = mkStore(r.b), k = cardKey(r); if (M[k]) { delete M[k]; mkSave(r.b, M); } }
+  function clearMistake(r) { var M = mkStore(r.b), k = cardKey(r); if (M[k]) { delete M[k]; mkSave(r.b, M); } noteFixed(r); }
   function logMiQuiz(r, ok) { if (r.b !== 'mi' || r.deck !== 'quiz') return; var Q = bget('mi', 'qstat', {}) || {}, k = cardKey(r), v = Q[k] || (Q[k] = [0, 0]); v[ok ? 0 : 1]++; bset('mi', 'qstat', Q); }
   function openMistakes() {
     var out = [];
@@ -401,7 +402,8 @@
       }).join('') + '</div><p class="note">The Philippine board exam is mainly Kaplan. Stahl is included until your program confirms whether the board covers it; untick it if not.</p></fieldset>' +
       '<fieldset class="setting"><legend>Chapters</legend><p class="note x-chp__note">All chapters of each ticked book unless you choose. Open a book to pick a range (for example Kaplan Ch 1–20) or single chapters.</p><div class="x-chps">' + ORDER.map(function (b) { return chPicker(P, b); }).join('') + '</div></fieldset>' +
       '<fieldset class="setting"><legend>Questions</legend>' + seg('xn', [[20, '20'], [50, '50'], [100, '100'], [150, '150']], P.n) +
-      '<label class="x-row x-row--opt"><input type="checkbox" id="x-unseen"' + (P.unseen ? ' checked' : '') + '><span class="x-row__t">Unseen questions first<small> · questions you have not met in any exam, quiz, drill or mistakes list come first; seen ones fill the rest</small></span></label></fieldset>' +
+      '<label class="x-row x-row--opt"><input type="checkbox" id="x-unseen"' + (P.unseen ? ' checked' : '') + '><span class="x-row__t">Unseen questions first<small> · questions you have not met in any exam, quiz, drill or mistakes list come first; seen ones fill the rest</small></span></label>' +
+        '<label class="x-row x-row--opt"><input type="checkbox" id="x-confon"' + (confOn() ? ' checked' : '') + '><span class="x-row__t">Ask “How sure?” on each question<small> · tap Guess, Unsure or Sure (optional). Right answers you guessed come back to recheck; it also works in quizzes, drills and Mistakes</small></span></label></fieldset>' +
       '<fieldset class="setting"><legend>Timer</legend>' + seg('xtimed', [['1', '1 minute per question'], ['0', 'Untimed']], P.timed ? '1' : '0') + '</fieldset>' +
       '<fieldset class="setting"><legend>Mix</legend>' + seg('xmix', [['size', 'By bank size (mostly Kaplan)'], ['equal', 'Equal from each book']], P.mix) + '</fieldset>' +
       '<p class="dacts"><button type="button" class="btn btn--solid" id="x-ex-go">Start exam</button></p></section>' +
@@ -417,6 +419,7 @@
       P.books = [].map.call(document.querySelectorAll('input[name="xbooks"]:checked'), function (c) { return c.value; });
       var n = document.querySelector('input[name="xn"]:checked'), t = document.querySelector('input[name="xtimed"]:checked'), m = document.querySelector('input[name="xmix"]:checked'), u = document.getElementById('x-unseen');
       P.n = n ? +n.value : 50; P.timed = t ? t.value === '1' : true; P.mix = m ? m.value : 'size'; P.unseen = !!(u && u.checked);
+      var cf = document.getElementById('x-confon'); if (cf) hset('xConfOn', cf.checked);
       var chs = {};
       ORDER.forEach(function (b) {
         var box = [].slice.call(document.querySelectorAll('input[data-ch="' + b + '"]')), on = box.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -607,7 +610,7 @@
     var top = (ex.quiz ? '<p class="eyebrow x-qtitle">' + esc(ex.quiz.t) + '</p>' : ex.topic ? '<p class="eyebrow x-qtitle">Topic quiz · ' + esc(ex.topic.name) + '</p>' : '') + '<div class="x-exbar"><span>Question ' + (ex.pos + 1) + ' of ' + ex.items.length + ' · ' + answered + ' answered</span>' + (ex.timed ? '<span class="x-clock" id="x-clock">' + clock(ex.limit - ex.used) + '</span>' : '') + '</div>';
     if (!r) { box.innerHTML = top + '<div class="card dq"><p>This question could not be loaded' + (bad && bad.length ? ' (you may be offline; download ' + esc(BK[x.b].name) + ' on the Books page)' : '') + '. It will be left unanswered.</p>' + navBtns(ex) + '</div>'; wireExam(box, ex); return; }
     var s = stepOf(r);
-    box.innerHTML = top + '<div class="card dq">' + metaLine(r) + '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' +
+    box.innerHTML = top + '<div class="card dq">' + metaLine(r) + '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' + (confOn() ? confRow(x.c) : '') +
       '<div class="dq__opts" role="radiogroup" aria-label="Answer choices">' + x.o.map(function (orig, i) {
         var on = x.a === orig;
         return '<button type="button" class="dq__opt' + (on ? ' is-picked' : '') + '" role="radio" aria-checked="' + on + '" data-xa="' + orig + '"><span class="x-let">' + LET[i] + '</span><span>' + fmt(r.b, s.choices[orig]) + '</span></button>';
@@ -626,7 +629,8 @@
   }
   function wireExam(box, ex) {
     function upd(fn) { var e = hget('xExam', null); fn(e); hset('xExam', e); drawExam(); }
-    box.querySelectorAll('[data-xa]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { if (e.items[e.pos].a == null) daily('q'); e.items[e.pos].a = +b.getAttribute('data-xa'); }); }); });
+    box.querySelectorAll('[data-xa]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { var it = e.items[e.pos], v = +b.getAttribute('data-xa'); if (it.a == null) { daily('q'); it.p0 = v; } it.a = v; }); }); });
+    box.querySelectorAll('[data-conf]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { var it = e.items[e.pos], v = +b.getAttribute('data-conf'); if (it.c === v) delete it.c; else it.c = v; }); }); });
     box.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { upd(function (e) { e.pos = +b.getAttribute('data-go'); }); }); });
     var p = box.querySelector('#x-prev'), n = box.querySelector('#x-next'), f = box.querySelector('#x-flag'), d = box.querySelector('#x-end');
     if (p) p.addEventListener('click', function () { upd(function (e) { e.pos = Math.max(0, e.pos - 1); }); });
@@ -651,12 +655,16 @@
     (EXLOAD || Promise.resolve()).then(function () {
       var score = 0, items = ex.items.map(function (x) {
         var r = qOf(x), ok = false;
+        var src = ex.kind === 'drill' || ex.kind === 'quiz' || ex.kind === 'topic' ? ex.kind : 'exam';
         if (r && x.a != null) {
-          ok = x.a === stepOf(r).answer;
-          if (ok) score++; else addMistake(r, ex.kind === 'drill' || ex.kind === 'quiz' || ex.kind === 'topic' ? ex.kind : 'exam');
-          logMiQuiz(r, ok);
-        }
-        return { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
+          var ans = stepOf(r).answer;
+          ok = x.a === ans;
+          if (ok) score++; else addMistake(r, src, x.p0 === ans ? 'changed' : null);
+          logMiQuiz(r, ok); logConf(r, ok, x.c);
+        } else if (r && expired) noteMiss(r, src, 'time');
+        var o = { b: x.b, ch: x.ch, d: x.d, id: x.id, o: x.o, a: x.a, f: x.f, ok: ok };
+        if (x.c === 0 || x.c === 1 || x.c === 2) o.c = x.c;
+        return o;
       });
       var rec = { id: ex.id, at: ex.at, books: ex.books, kind: ex.kind, scope: ex.scope, quiz: ex.quiz || null, topic: ex.topic || null, focus: ex.focus || null, part: ex.part || null, fresh: ex.fresh || 0, timed: ex.timed, limit: ex.limit, used: ex.used, expired: !!expired, score: score, total: items.length, items: items };
       var H = hget('xExams', []) || []; H.unshift(rec); hset('xExams', H.slice(0, 20));
@@ -679,7 +687,7 @@
     return '<div class="wrap page x-page"><p class="crumb"><a href="' + (qz ? '#/quiz/t/' + esc(qz.path) : tp ? '#/topic/' + esc(tp.id) : '#/exam') + '"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + (qz ? 'Back to the quiz' : tp ? esc(tp.name) : 'Board exam') + '</a></p>' +
       '<header class="page__head">' + (qz ? '<p class="eyebrow">' + esc(qz.t) + '</p>' : tp ? '<p class="eyebrow">Topic quiz · ' + esc(tp.name) + '</p>' : '') + '<h1>' + h.score + ' of ' + h.total + ' · ' + pct(h.score, h.total) + '%</h1><p>' + esc(fmtDate(h.at)) + (h.kind === 'drill' && h.scope ? ' · topic drill, ' + esc(BK[h.scope.b].name + ' ' + chLabel(h.scope.b, h.scope.ch)) : '') + (h.kind === 'drill' && h.focus ? ' · weak-spot drill: ' + esc(focusLabel(h.focus)) : '') + (h.timed ? ' · used ' + clock(h.used) + ' of ' + clock(h.limit) + (h.expired ? ' (time ran out)' : '') : '') + '. Wrong answers are now in each book’s Mistakes.</p></header>' +
       '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Correct</th><th scope="col">Score</th></tr></thead><tbody>' +
-        Object.keys(byB).map(function (b) { return '<tr><th scope="row">' + tagB(b) + '</th><td>' + byB[b].ok + ' of ' + byB[b].n + '</td><td>' + bar(byB[b].ok, byB[b].n) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        Object.keys(byB).map(function (b) { return '<tr><th scope="row">' + tagB(b) + '</th><td>' + byB[b].ok + ' of ' + byB[b].n + '</td><td>' + bar(byB[b].ok, byB[b].n) + '</td></tr>'; }).join('') + '</tbody></table></div>' + confSummary(h.items) +
         (weakCh.length ? '<h2 class="x-h2">Chapters to revisit</h2><ul class="x-chl">' + weakCh.map(function (c) { return '<li>' + tagB(c.b) + ' <a href="' + esc(bookUrl(c.b, BK[c.b].hy, c.ch)) + '">' + esc(chLabel(c.b, c.ch)) + '</a> <span class="muted">' + (c.n - c.ok) + ' of ' + c.n + ' wrong</span></li>'; }).join('') + '</ul>' : '') +
         (qz ? '<p class="dacts"><a class="btn btn--solid" href="#/quiz/key/' + esc(qz.path) + '">Answer key</a><a class="btn" href="#/mistakes">Redo mistakes</a><a class="btn" href="#/quiz">Monthly quiz builder</a></p>' : '<p class="dacts"><a class="btn btn--solid" href="#/exam">New exam</a><a class="btn" href="#/mistakes">Redo mistakes</a><a class="btn" href="#/weak">Weak topics</a></p>') + '</section>' +
       '<h2>Every question</h2><div class="filters" role="group" aria-label="Show"><button type="button" class="filter" data-xf="all" aria-pressed="true">All</button><button type="button" class="filter" data-xf="wrong" aria-pressed="false">Wrong or skipped</button><button type="button" class="filter" data-xf="flag" aria-pressed="false">Flagged</button></div>' +
@@ -692,9 +700,10 @@
       box.innerHTML = h.items.map(function (x, i) {
         var r = qOf(x); if (!r) return '';
         var s = stepOf(r);
-        return '<div class="card dq x-ri" data-ok="' + (x.ok ? 1 : 0) + '" data-flag="' + (x.f ? 1 : 0) + '"><p class="dq__n"><b>' + (i + 1) + '.</b> ' + (x.ok ? '<span class="x-ok">Right</span>' : x.a == null ? '<span class="x-no">Skipped</span>' : '<span class="x-no">Wrong</span>') + (x.f ? '<span class="x-k">Flagged</span>' : '') + tagB(r.b) + '<span>' + esc(chLabel(r.b, r.ch)) + '</span></p>' +
-          '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' + choiceList(r.b, s, x.a, true) + whyBlock(r.b, s, x.a) + '<p class="x-foot">' + openLink(r) + '</p></div>';
+        return '<div class="card dq x-ri" data-ok="' + (x.ok ? 1 : 0) + '" data-flag="' + (x.f ? 1 : 0) + '"><p class="dq__n"><b>' + (i + 1) + '.</b> ' + (x.ok ? '<span class="x-ok">Right</span>' : x.a == null ? '<span class="x-no">Skipped</span>' : '<span class="x-no">Wrong</span>') + (x.f ? '<span class="x-k">Flagged</span>' : '') + (x.c != null ? '<span class="x-k x-cf x-cf--' + x.c + '">' + confWord(x.c) + (x.ok && x.c === 0 ? ': lucky guess' : !x.ok && x.c === 2 ? ': sure but wrong' : '') + '</span>' : '') + tagB(r.b) + '<span>' + esc(chLabel(r.b, r.ch)) + '</span></p>' +
+          '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' + choiceList(r.b, s, x.a, true) + whyBlock(r.b, s, x.a) + (x.ok ? '' : reasonBox(rKey(r))) + '<p class="x-foot">' + openLink(r) + '</p></div>';
       }).join('');
+      wireNotes(box);
     });
     document.querySelectorAll('[data-xf]').forEach(function (f) {
       f.addEventListener('click', function () {
@@ -717,16 +726,17 @@
       '<div class="x-rows x-rows--cards">' + ORDER.map(function (b) {
         var n = (by[b] || []).length;
         return '<div class="card x-mkb">' + dot(b) + '<div class="x-mkb__b"><h2>' + esc(BK[b].full) + '</h2><p class="muted">' + (n ? plural(n, 'question') + ' to redo' : 'No open mistakes') + '</p></div>' + (n ? '<a class="btn btn--small" href="#/mistakes/go/' + b + '">Redo</a>' : '') + '</div>';
-      }).join('') + '</div>' +
+      }).join('') + luckyCard() + '</div>' +
+      '<p class="dacts"><a class="btn" href="#/notebook">Mistake notebook</a></p>' +
       (all.length ? '' : '<div class="empty"><h2>No mistakes yet</h2><p>Questions you miss collect here.</p><p class="dacts"><a class="btn btn--solid" href="#/exam">Take a board exam</a></p></div>') +
       '</div>';
   }
   function mistakesGo(which) {
     return '<div class="wrap page x-page"><p class="crumb"><a href="#/mistakes"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Mistakes</a></p>' +
-      '<header class="page__head"><h1>Redo mistakes' + (BK[which] ? ': ' + esc(BK[which].name) : '') + '</h1></header><div id="x-mk" aria-live="polite"><div class="card dq"><p>Loading…</p></div></div></div>';
+      '<header class="page__head"><h1>' + (which === 'lucky' ? 'Recheck lucky guesses' : 'Redo mistakes' + (BK[which] ? ': ' + esc(BK[which].name) : '')) + '</h1>' + (which === 'lucky' ? '<p>Questions you got right by guessing. Answer right and tap Unsure or Sure (or nothing) to clear one; a guess keeps it here, and a wrong answer moves it to Mistakes.</p>' : '') + '</header><div id="x-mk" aria-live="polite"><div class="card dq"><p>Loading…</p></div></div></div>';
   }
   function afterMistakesGo(which) {
-    var list = openMistakes().filter(function (r) { return which === 'all' || r.b === which; });
+    var list = which === 'lucky' ? luckyRefs() : openMistakes().filter(function (r) { return which === 'all' || r.b === which; });
     MK = { queue: [], cleared: 0, kept: 0, which: which };
     ensure(list).then(function () {
       MK.queue = shuffle(list).map(function (r) { r.c = rawItem(r.b, r.ch, r.deck, r.id); return r; }).filter(function (r) { return r.c; });
@@ -745,9 +755,10 @@
     var body;
     if (v.steps) {
       var s = v.steps[st.step], picked = st.picks[st.step], answered = picked != null, last = st.step === v.steps.length - 1;
+      var lucky = MK.which === 'lucky', verdict = st.wrong ? (lucky ? 'Wrong this time: it is now in your Mistakes.' : 'This one stays in your mistakes.') : st.conf === 0 ? (lucky ? 'Right, but a guess again: it stays here to recheck.' : 'Right, but a guess: it stays in your mistakes.') : lucky ? 'Cleared: no longer a lucky guess.' : 'Cleared from your mistakes.';
       body = (v.stem ? '<p class="x-stem">' + fmt(r.b, v.stem) + '</p>' : '') + (v.steps.length > 1 ? '<p class="x-k">Step ' + (st.step + 1) + ' of ' + v.steps.length + '</p>' : '') +
-        '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' + choiceList(r.b, s, picked, answered) + (answered ? whyBlock(r.b, s, picked) : '') +
-        (answered ? (last ? '<p class="x-verdict ' + (st.wrong ? 'is-wrong' : 'is-right') + '">' + (st.wrong ? 'This one stays in your mistakes.' : 'Cleared from your mistakes.') + '</p><p class="dacts"><button type="button" class="btn btn--solid" id="x-mk-next">Next</button></p>' : '<p class="dacts"><button type="button" class="btn btn--solid" id="x-step">Next step</button></p>') : '');
+        '<p class="dq__stem">' + fmt(r.b, s.q) + '</p>' + (last && !answered && confOn() ? confRow(st.conf) : '') + choiceList(r.b, s, picked, answered) + (answered ? whyBlock(r.b, s, picked) : '') +
+        (answered ? (last ? '<p class="x-verdict ' + (st.wrong || st.conf === 0 ? 'is-wrong' : 'is-right') + '">' + verdict + '</p>' + (st.wrong ? reasonBox(rKey(r)) : '') + '<p class="dacts"><button type="button" class="btn btn--solid" id="x-mk-next">Next</button></p>' : '<p class="dacts"><button type="button" class="btn btn--solid" id="x-step">Next step</button></p>') : '');
     } else {
       body = '<p class="dq__stem">' + v.front + '</p>' + (st.shown ? '<div class="dcard__a">' + v.back + '</div><p class="dacts"><button type="button" class="btn btn--solid" data-mkg="1">I knew it: clear</button><button type="button" class="btn" data-mkg="0">Keep it</button></p>' : '<p class="dacts"><button type="button" class="btn btn--solid" id="x-show">Show answer</button></p>');
     }
@@ -756,10 +767,16 @@
       bt.addEventListener('click', function () {
         var i = +bt.getAttribute('data-pick'); st.picks[st.step] = i;
         var ok = i === v.steps[st.step].answer; if (!ok) st.wrong = true;
-        if (st.step === v.steps.length - 1) { daily('q'); logMiQuiz(r, !st.wrong); if (st.wrong) { addMistake(r, 'mistakes'); MK.kept++; } else { clearMistake(r); MK.cleared++; } }
+        if (st.step === v.steps.length - 1) {
+          daily('q'); logMiQuiz(r, !st.wrong); if (v.steps.length === 1) logConf(r, !st.wrong, st.conf);
+          if (MK.which === 'lucky') { var LK = hget('xLucky', {}) || {}; if (st.wrong) { addMistake(r, 'mistakes'); delete LK[rKey(r)]; MK.kept++; } else if (st.conf === 0) MK.kept++; else { delete LK[rKey(r)]; MK.cleared++; } hset('xLucky', LK); }
+          else if (st.wrong) { addMistake(r, 'mistakes'); MK.kept++; } else if (st.conf === 0) MK.kept++; else { clearMistake(r); MK.cleared++; }
+        }
         drawMk(); var f = box.querySelector('#x-mk-next') || box.querySelector('#x-step'); if (f) f.focus();
       });
     });
+    box.querySelectorAll('[data-conf]').forEach(function (bt) { bt.addEventListener('click', function () { var c = +bt.getAttribute('data-conf'); st.conf = st.conf === c ? null : c; drawMk(); }); });
+    wireNotes(box);
     var nx = box.querySelector('#x-mk-next'); if (nx) nx.addEventListener('click', function () { MK.queue.shift(); drawMk(); });
     var ns = box.querySelector('#x-step'); if (ns) ns.addEventListener('click', function () { st.step++; drawMk(); });
     var sh = box.querySelector('#x-show'); if (sh) sh.addEventListener('click', function () { st.shown = true; drawMk(); });
@@ -904,6 +921,7 @@
       '<header class="page__head"><h1>Weak topics</h1><p>Your weakest chapters across the books, and the topics inside them, worked out from what this browser already keeps: answers in each book’s exams and in PsychStudy exams, flashcard ratings (each Again is a miss), MI quiz answers, and open mistakes. A chapter needs ' + WEAK_MIN + ' tries to be ranked, a topic ' + TAG_MIN + '.</p></header>' +
       (W.ranked.length ? '<section class="card x-w3"><h2 class="x-h2">Drill my 3 weakest</h2><p class="x-w3__what" id="x-w3-what">Finding your three weakest topics…</p>' +
         '<p class="dacts"><button type="button" class="btn btn--solid" id="x-w3-go">Drill my 3 weakest</button></p><p class="note">Up to ' + FOCUS_N + ' questions, untimed, shared between the three. Wrong answers go to each book’s Mistakes.</p></section>' : '') +
+      confWeakCard() +
       (bks.length ? '<section class="card"><h2 class="x-h2">By book</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">Book</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead><tbody>' + bks.map(function (b) { var v = W.byB[b]; return '<tr><th scope="row">' + tagB(b) + '</th><td>' + (v.n - v.miss) + ' of ' + v.n + '</td><td>' + bar(v.n - v.miss, v.n) + '</td></tr>'; }).join('') + '</tbody></table></div></section>' : '') +
       (W.ranked.length ? '<h2>Weakest topics in your ' + plural(Math.min(TAG_CH, W.ranked.length), 'weakest chapter') + '</h2><div id="x-wtags" aria-live="polite"><p class="muted">Loading the chapters’ cards and questions…</p></div>' : '') +
       (list.length ? '<h2>Weakest chapters</h2><ol class="x-wkl">' + list.map(item).join('') + '</ol>' + (!showAll && W.ranked.length > list.length ? '<p><a class="btn" href="#/weak/all">Show all ' + W.ranked.length + '</a></p>' : '')
@@ -1811,12 +1829,241 @@
     if (n) n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); set(); } });
   }
 
+  /* ===================== CONFIDENCE, MISTAKE NOTEBOOK, READINESS MAP (pass 7a) ===================== */
+  /* Confidence uses DSM-5-TR's own scale and log format: c 0 Guess, 1 Unsure, 2 Sure; per question {n, ok, t, c,
+     fc (sure but wrong), lg (guessed but right)}. Hub keys: xConfOn (ask "How sure?", default on), xConf (that log for
+     every book, key b|ch|deck|id, last 2000), xLucky (right answers that were guesses, waiting for a recheck).
+     DSM questions answered here also go into DSM's own dsm:v1:log (not its activity log, which the daily count reads). */
+  var CONF = [[0, 'Guess'], [1, 'Unsure'], [2, 'Sure']];
+  function confOn() { return hget('xConfOn', true) !== false; }
+  function rKey(r) { return r.b + '|' + r.ch + '|' + r.deck + '|' + r.id; }
+  function confWord(c) { return c === 0 ? 'Guess' : c === 1 ? 'Unsure' : c === 2 ? 'Sure' : ''; }
+  function confRow(c) {
+    return '<div class="x-conf" role="group" aria-label="How sure are you?"><span class="x-conf__l">How sure?</span>' + CONF.map(function (x) {
+      return '<button type="button" class="x-conf__b' + (c === x[0] ? ' is-on' : '') + '" data-conf="' + x[0] + '" aria-pressed="' + (c === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function confUpd(l, ok, c) {
+    l.n = (l.n || 0) + 1; if (ok) l.ok = (l.ok || 0) + 1; else l.ok = l.ok || 0; l.t = Date.now();
+    if (c === 0 || c === 1 || c === 2) {
+      l.c = c;
+      if (c === 2 && !ok) l.fc = (l.fc || 0) + 1;
+      if (c === 0 && ok) l.lg = (l.lg || 0) + 1;
+      if (c === 2 && ok && l.fc) l.fc = Math.max(0, l.fc - 1);
+    } else delete l.c;
+    return l;
+  }
+  function logConf(r, ok, c) {
+    var has = c === 0 || c === 1 || c === 2;
+    if (r.b === 'dsm') { var L = bget('dsm', 'log', {}) || {}, dk = cardKey(r); L[dk] = confUpd(L[dk] || { n: 0, ok: 0 }, ok, c); bset('dsm', 'log', L); }
+    if (!has) return;
+    var C = hget('xConf', {}) || {}, k = rKey(r); C[k] = confUpd(C[k] || { n: 0, ok: 0 }, ok, c);
+    var ks = Object.keys(C); if (ks.length > 2000) ks.sort(function (a, b) { return (C[a].t || 0) - (C[b].t || 0); }).slice(0, ks.length - 2000).forEach(function (x) { delete C[x]; });
+    hset('xConf', C);
+    var LK = hget('xLucky', {}) || {};
+    if (ok && c === 0) LK[k] = { b: r.b, ch: r.ch, d: r.deck, id: r.id, t: Date.now() }; else delete LK[k];
+    hset('xLucky', LK);
+  }
+  function luckyRefs() {
+    var LK = hget('xLucky', {}) || {};
+    return Object.keys(LK).map(function (k) { var x = LK[k]; return { b: x.b, ch: x.ch, deck: x.d, id: x.id, t: x.t || 0, n: 1 }; })
+      .filter(function (r) { return BK[r.b] && CH[r.b][r.ch]; }).sort(function (a, b) { return b.t - a.t; });
+  }
+  function luckyCard() {
+    var n = luckyRefs().length;
+    return '<div class="card x-mkb x-mkb--lucky"><span class="x-dot x-dot--lucky" aria-hidden="true"></span><div class="x-mkb__b"><h2>Lucky guesses</h2><p class="muted">' + (n ? plural(n, 'question') + ' you got right by guessing' : 'Right answers you mark “Guess” come here to recheck') + '</p></div>' + (n ? '<a class="btn btn--small" href="#/mistakes/go/lucky">Recheck</a>' : '') + '</div>';
+  }
+  /* Results page: how sure you were, as a small table (numbers carry the meaning; the bars only echo them). */
+  function confSummary(items) {
+    var T = { 0: { n: 0, ok: 0 }, 1: { n: 0, ok: 0 }, 2: { n: 0, ok: 0 } }, any = 0, fc = 0, lg = 0;
+    items.forEach(function (x) { if (x.c == null || x.a == null) return; any++; T[x.c].n++; if (x.ok) T[x.c].ok++; if (x.c === 2 && !x.ok) fc++; if (x.c === 0 && x.ok) lg++; });
+    if (!any) return '';
+    return '<h2 class="x-h2">How sure you were</h2><div class="table-wrap"><table class="x-table"><thead><tr><th scope="col">You said</th><th scope="col">Right</th><th scope="col">Score</th></tr></thead><tbody>' +
+      [2, 1, 0].filter(function (c) { return T[c].n; }).map(function (c) { return '<tr><th scope="row"><span class="x-cf x-cf--' + c + '">' + confWord(c) + '</span></th><td>' + T[c].ok + ' of ' + T[c].n + '</td><td>' + bar(T[c].ok, T[c].n) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="note">' + (fc ? plural(fc, 'answer') + ' you were sure of ' + (fc === 1 ? 'was' : 'were') + ' wrong: these cost the most marks on the day. ' : '') +
+      (lg ? plural(lg, 'lucky guess', 'lucky guesses') + ' (right, but guessed) ' + (lg === 1 ? 'is' : 'are') + ' waiting in <a href="#/mistakes">Mistakes › Lucky guesses</a> to recheck.' : '') + '</p>';
+  }
+  /* Weak topics: lucky guesses and falsely confident answers, by chapter. */
+  function confWeakCard() {
+    var C = hget('xConf', {}) || {}, by = {}, fcN = 0;
+    Object.keys(C).forEach(function (k) {
+      var l = C[k], p = k.split('|'); if (!l.fc || !BK[p[0]] || !CH[p[0]][p[1]]) return;
+      fcN += l.fc; var o = by[p[0] + '|' + p[1]] || (by[p[0] + '|' + p[1]] = { b: p[0], ch: p[1], n: 0 }); o.n += l.fc;
+    });
+    var lk = luckyRefs().length; if (!fcN && !lk) return '';
+    var top = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
+    return '<section class="card x-cfw"><h2 class="x-h2">Lucky guesses and false confidence</h2>' +
+      '<p>' + (lk ? '<b>' + plural(lk, 'lucky guess', 'lucky guesses') + '</b>: right, but you tapped Guess. ' : '') + (fcN ? '<b>' + plural(fcN, 'answer') + ' you were sure of but got wrong</b>' + (top.length ? ', most in:' : '.') : '') + '</p>' +
+      (top.length ? '<ul class="x-chl">' + top.map(function (o) { return '<li>' + tagB(o.b) + ' <a href="' + esc(bookUrl(o.b, BK[o.b].hy, o.ch)) + '">' + esc(chLabel(o.b, o.ch)) + '</a> <span class="muted">' + plural(o.n, 'time') + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<p class="dacts">' + (lk ? '<a class="btn btn--small btn--solid" href="#/mistakes/go/lucky">Recheck lucky guesses</a>' : '') + '<a class="btn btn--small" href="#/notebook">Mistake notebook</a></p></section>';
+  }
+
+  /* ----- Mistake notebook: p:v1:xNotes {b|ch|deck|id -> {b, ch, d, id, n (misses), t, src, r (reason), note, auto, fixed}}.
+     Every missed question gets an entry (newest 500 kept); the book's own mistakes store is not touched. Two reasons are
+     filled in for you from the exam: "changed" (your first pick was right) and "time" (unanswered when the timer ran out). */
+  var REASONS = [['know', 'Didn’t know it'], ['misread', 'Misread the question'], ['changed', 'Changed my answer'], ['time', 'Ran out of time']];
+  var RWORD = {}; REASONS.forEach(function (x) { RWORD[x[0]] = x[1]; });
+  function notesAll() { var N = hget('xNotes', {}); return N && typeof N === 'object' ? N : {}; }
+  function noteMiss(r, src, auto) {
+    if (!r || !BK[r.b]) return;
+    var N = notesAll(), k = rKey(r), e = N[k] || { b: r.b, ch: r.ch, d: r.deck, id: r.id, n: 0, r: null, note: '' };
+    e.n++; e.t = Date.now(); e.src = src; delete e.fixed;
+    if (auto && !e.r) { e.r = auto; e.auto = 1; }
+    N[k] = e;
+    var ks = Object.keys(N); if (ks.length > 500) ks.sort(function (a, b) { return (N[a].t || 0) - (N[b].t || 0); }).slice(0, ks.length - 500).forEach(function (x) { delete N[x]; });
+    hset('xNotes', N);
+  }
+  function noteFixed(r) { var N = notesAll(), k = rKey(r); if (N[k] && !N[k].fixed) { N[k].fixed = Date.now(); hset('xNotes', N); } }
+  var NBID = 0;
+  function reasonBox(k) {
+    var e = notesAll()[k]; if (!e) return '';
+    var id = 'x-nbn-' + (++NBID);
+    return '<div class="x-nb" data-nb="' + esc(k) + '"><p class="x-nb__l">Why did you miss it?</p><div class="filters x-nb__r" role="group" aria-label="Why did you miss it?">' + REASONS.map(function (x) {
+      return '<button type="button" class="filter" data-nr="' + x[0] + '" aria-pressed="' + (e.r === x[0]) + '">' + esc(x[1]) + '</button>';
+    }).join('') + '</div>' + (e.auto && e.r ? '<p class="note x-nb__a">Filled in from the exam; tap another reason to change it.</p>' : '') +
+      '<label class="sr-only" for="' + id + '">Note to yourself</label><textarea id="' + id + '" class="x-nb__n" rows="2" placeholder="A note to yourself (optional)">' + esc(e.note || '') + '</textarea></div>';
+  }
+  function wireNotes(root) {
+    root.querySelectorAll('[data-nb]').forEach(function (w) {
+      if (w._w) return; w._w = 1;
+      var k = w.getAttribute('data-nb'), ta = w.querySelector('textarea'), tm = null;
+      function save(fn) { var N = notesAll(); if (!N[k]) return; fn(N[k]); hset('xNotes', N); }
+      w.querySelectorAll('[data-nr]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-nr'), on = b.getAttribute('aria-pressed') !== 'true';
+          save(function (e) { e.r = on ? v : null; delete e.auto; });
+          w.querySelectorAll('[data-nr]').forEach(function (x) { x.setAttribute('aria-pressed', String(on && x === b)); });
+          var a = w.querySelector('.x-nb__a'); if (a) a.remove();
+          if (w._onChange) w._onChange();
+        });
+      });
+      if (ta) {
+        ta.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { save(function (e) { e.note = ta.value.slice(0, 2000); }); }, 400); });
+        ta.addEventListener('blur', function () { clearTimeout(tm); save(function (e) { e.note = ta.value.slice(0, 2000); }); });
+      }
+    });
+  }
+  function nbPrefs() { var p = hget('xNotebookPrefs', null) || {}; return { f: p.f || 'all' }; }
+  function nbList() { var N = notesAll(); return Object.keys(N).map(function (k) { var e = N[k]; e.k = k; return e; }).filter(function (e) { return BK[e.b] && CH[e.b][e.ch]; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }); }
+  function nbCounts(L) { var c = { none: 0, open: 0 }; REASONS.forEach(function (x) { c[x[0]] = 0; }); L.forEach(function (e) { c[e.r && RWORD[e.r] ? e.r : 'none']++; if (!e.fixed) c.open++; }); return c; }
+  /* One series (misses per reason), so one colour; each bar is labelled with its count and share, and the same numbers
+     are in the filter buttons below, so nothing depends on colour or hover. */
+  function nbChart(L, c) {
+    var rows = REASONS.map(function (x) { return [x[0], x[1], c[x[0]]]; }).sort(function (a, b) { return b[2] - a[2]; });
+    if (c.none) rows.push(['none', 'No reason yet', c.none]);
+    var max = Math.max.apply(null, rows.map(function (r) { return r[2]; }).concat([1])), tagged = L.length - c.none;
+    return '<section class="card"><h2 class="x-h2">What your misses cost</h2>' +
+      (tagged ? '<p class="muted">' + (rows[0][2] && rows[0][0] !== 'none' ? '<b>' + esc(rows[0][1]) + '</b> costs you the most: ' + plural(rows[0][2], 'miss', 'misses') + ' of the ' + tagged + ' with a reason.' : '') + '</p>' : '<p class="muted">Give your misses a reason (on an exam’s results page, in Mistakes, or below) and this shows which one costs you the most.</p>') +
+      '<ul class="x-nbc" aria-label="Misses by reason">' + rows.map(function (r) {
+        var w = Math.round(r[2] / max * 100), share = L.length ? Math.round(r[2] / L.length * 100) : 0;
+        return '<li class="x-nbc__r' + (r[0] === 'none' ? ' is-none' : '') + '" title="' + esc(r[1]) + ': ' + r[2] + ' (' + share + '%)"><span class="x-nbc__l">' + esc(r[1]) + '</span><span class="x-nbc__t"><span style="width:' + w + '%"></span></span><span class="x-nbc__v">' + r[2] + '<small> · ' + share + '%</small></span></li>';
+      }).join('') + '</ul></section>';
+  }
+  var NB_SHOW = 30, NBMORE = 0;
+  function notebookHtml() {
+    var L = nbList(), c = nbCounts(L), P = nbPrefs();
+    var flt = [['all', 'All', L.length], ['open', 'Still in Mistakes', c.open]].concat(REASONS.map(function (x) { return [x[0], x[1], c[x[0]]]; })).concat([['none', 'No reason yet', c.none]]);
+    return '<div class="wrap page x-page x-nbpage">' + crumb() +
+      '<header class="page__head"><h1>Mistake notebook</h1><p>Every question you miss in PsychStudy, with why you missed it and a note to yourself. Pick a reason for each miss and the chart shows which reason costs you the most marks. Kept on this device; the books’ own mistake lists are not changed.</p></header>' +
+      (L.length ? nbChart(L, c) +
+        '<div class="filters x-nbf" role="group" aria-label="Show">' + flt.map(function (f) { return '<button type="button" class="filter" data-nbf="' + f[0] + '" aria-pressed="' + (P.f === f[0]) + '">' + esc(f[1]) + ' <small>' + f[2] + '</small></button>'; }).join('') + '</div>' +
+        '<div id="x-nbl" aria-live="polite"><p class="muted">Loading the questions…</p></div>'
+        : '<div class="empty"><h2>No misses yet</h2><p>Questions you get wrong in exams, quizzes, drills, Daily review and Mistakes are written here, so you can note why.</p><p class="dacts"><a class="btn btn--solid" href="#/exam">Take a board exam</a></p></div>') +
+      '<p class="note">“Changed my answer” is filled in when your first pick was right; “Ran out of time” when the timer ended with the question unanswered. The newest 500 misses are kept.</p></div>';
+  }
+  function notebookAfter(rerender) {
+    var P = nbPrefs(), L = nbList();
+    document.querySelectorAll('[data-nbf]').forEach(function (b) { b.addEventListener('click', function () { var p = nbPrefs(); p.f = b.getAttribute('data-nbf'); hset('xNotebookPrefs', p); NBMORE = 0; rerender(); }); });
+    var sel = L.filter(function (e) { return P.f === 'all' ? true : P.f === 'open' ? !e.fixed : P.f === 'none' ? !(e.r && RWORD[e.r]) : e.r === P.f; });
+    var shown = sel.slice(0, NB_SHOW + NBMORE);
+    var refs = shown.map(function (e) { return { b: e.b, ch: e.ch, deck: e.d }; });
+    ensure(refs).then(function () {
+      var box = document.getElementById('x-nbl'); if (!box) return;
+      if (!sel.length) { box.innerHTML = '<p class="muted">No misses here.</p>'; return; }
+      box.innerHTML = '<ol class="x-nbl">' + shown.map(function (e) {
+        var r = { b: e.b, ch: e.ch, deck: e.d, id: e.id }; r.c = rawItem(r.b, r.ch, r.deck, r.id);
+        var stem = '';
+        if (r.c) { var v = view(r); stem = v.steps ? '<p class="dq__stem">' + fmt(r.b, v.steps[0].q) + '</p><p class="x-nb__ans"><span class="muted">Answer:</span> ' + fmt(r.b, v.steps[0].choices[v.steps[0].answer]) + '</p>' : '<p class="dq__stem">' + v.front + '</p>'; }
+        else stem = '<p class="muted">This question could not be loaded (offline, or no longer in the book).</p>';
+        return '<li class="card dq x-nbi"><p class="dq__n">' + tagB(e.b) + '<span>' + esc(chLabel(e.b, e.ch)) + '</span><span class="x-k">' + esc(fmtDate(e.t)) + (e.n > 1 ? ' · missed ' + e.n + ' times' : '') + '</span>' + (e.fixed ? '<span class="x-ok">Cleared</span>' : '<span class="x-no">In Mistakes</span>') + '</p>' +
+          stem + reasonBox(e.k) + '<p class="x-foot">' + (r.c ? openLink(r) : '') + '<button type="button" class="btn btn--small" data-nbdel="' + esc(e.k) + '">Remove from notebook</button></p></li>';
+      }).join('') + '</ol>' + (sel.length > shown.length ? '<p><button type="button" class="btn" id="x-nb-more">Show ' + Math.min(NB_SHOW, sel.length - shown.length) + ' more of ' + (sel.length - shown.length) + '</button></p>' : '');
+      wireNotes(box);
+      box.querySelectorAll('[data-nb]').forEach(function (w) { w._onChange = function () { rerender(); }; });
+      box.querySelectorAll('[data-nbdel]').forEach(function (b) { b.addEventListener('click', function () { var N = notesAll(); delete N[b.getAttribute('data-nbdel')]; hset('xNotes', N); rerender(); }); });
+      var mo = document.getElementById('x-nb-more'); if (mo) mo.addEventListener('click', function () { NBMORE += NB_SHOW; rerender(); });
+    });
+    document.title = 'Mistake notebook — PsychStudy';
+  }
+
+  /* ----- Board readiness map: the 28 topics (data/topics.js) against the five books. Per cell, from itemStats() (the
+     same answers Weak topics uses) plus Shea glossary cards that have been reviewed:
+       covered  = cards and questions met at least once / all cards and questions in the topic's chapters of that book
+       accuracy = right / all tries (questions and flashcard reviews; each Again is a miss), shown once there are 5 tries.
+     Row status: Not started (nothing met) · Started (under 25% met) · Needs work (accuracy under 60%) · Ready (60%+ met
+     and 75%+ right) · Building (the rest). */
+  var READY_MIN = 5;
+  function itemTotal(b, ch) {
+    var f = CH[b][ch][3], K = BK[b].kind;
+    if (K === 'companion') return Object.keys(BK[b].decks).reduce(function (s, d) { return s + (f[d] ? f[d][1] : 0); }, 0);
+    if (K === 'mi') return (f.cards || 0) + (f.quiz || 0);
+    return (f.glossary || 0) + (f.quiz || 0);
+  }
+  function readyData() {
+    var I = itemStats(), per = {};
+    function o(b, ch) { var k = b + '|' + ch; return per[k] || (per[k] = { seen: 0, n: 0, miss: 0 }); }
+    Object.keys(I).forEach(function (k) { var x = I[k], t = x.ex + x.fc; if (!t) return; var c = o(x.b, x.ch); c.seen++; c.n += t; c.miss += x.exMiss + x.fcMiss; });
+    var SC = sheaProg().cards;
+    Object.keys(SC).forEach(function (k) { var e = SC[k], r = parseKey('shea', k); if (!e || !e.reps || !r || !CH.shea[r.ch] || I['shea|' + r.ch + '|' + r.deck + '|' + r.id]) return; o('shea', r.ch).seen++; });
+    return topics().map(function (t) {
+      var by = tChs(t), row = { t: t, cells: {}, seen: 0, total: 0, n: 0, miss: 0 };
+      TORDER.forEach(function (b) {
+        if (!by[b] || !by[b].length) return;
+        var c = { seen: 0, total: 0, n: 0, miss: 0 };
+        by[b].forEach(function (ch) { var p = per[b + '|' + ch]; c.total += itemTotal(b, ch); if (p) { c.seen += p.seen; c.n += p.n; c.miss += p.miss; } });
+        c.seen = Math.min(c.seen, c.total);
+        row.cells[b] = c; row.seen += c.seen; row.total += c.total; row.n += c.n; row.miss += c.miss;
+      });
+      row.cov = row.total ? row.seen / row.total : 0; row.acc = row.n >= READY_MIN ? (row.n - row.miss) / row.n : null;
+      row.st = !row.seen ? 0 : row.cov < 0.25 ? 1 : row.acc != null && row.acc < 0.6 ? 2 : row.cov >= 0.6 && row.acc != null && row.acc >= 0.75 ? 4 : 3;
+      return row;
+    });
+  }
+  var RSTAT = ['Not started', 'Started', 'Needs work', 'Building', 'Ready'], RCLS = ['none', 'start', 'low', 'mid', 'good'];
+  function pc(x) { return Math.round(x * 100) + '%'; }
+  function readinessHtml() {
+    var R = readyData(), sort = hget('xReadySort', 'topic');
+    var rows = sort === 'least' ? R.slice().sort(function (a, b) { var ra = a.st === 2 ? -1 : a.st, rb = b.st === 2 ? -1 : b.st; return ra - rb || a.cov - b.cov; }) : R;
+    var cnt = [0, 0, 0, 0, 0]; R.forEach(function (r) { cnt[r.st]++; });
+    function cell(b, r) {
+      var c = r.cells[b]; if (!c) return '<td class="x-rm__na"><span class="sr-only">Not in this book</span><span aria-hidden="true">—</span></td>';
+      var acc = c.n >= READY_MIN ? (c.n - c.miss) / c.n : null, band = acc == null ? (c.seen ? 'start' : 'none') : acc >= 0.75 ? 'good' : acc >= 0.6 ? 'mid' : 'low';
+      return '<td class="x-rm__c is-' + band + '" title="' + esc(BK[b].name + ': ' + c.seen + ' of ' + c.total + ' met' + (acc != null ? ', ' + pc(acc) + ' right in ' + c.n + ' tries' : '')) + '"><b>' + pc(c.total ? c.seen / c.total : 0) + '</b><small>' + (acc != null ? pc(acc) + '<span class="x-rm__w"> right</span>' : c.n ? plural(c.n, 'try', 'tries') : 'not met') + '</small></td>';
+    }
+    return '<div class="wrap page x-page x-ready">' + crumb() +
+      '<header class="page__head"><h1>Board readiness map</h1><p>All ' + R.length + ' topics against the five books: how much of each topic you have met (big number) and how often you get it right (small number). Built from your answers and card reviews in this browser, the same ones Weak topics uses.</p></header>' +
+      '<div class="x-bcount x-rm__sum">' + [4, 3, 2, 1, 0].map(function (s) { return '<div><strong>' + cnt[s] + '</strong><span><i class="x-rm__k is-' + RCLS[s] + '" aria-hidden="true"></i>' + RSTAT[s] + '</span></div>'; }).join('') + '</div>' +
+      '<fieldset class="setting"><legend class="sr-only">Order</legend><div class="seg"><label><input type="radio" name="xrsort" value="topic"' + (sort !== 'least' ? ' checked' : '') + '><span>Topic order</span></label><label><input type="radio" name="xrsort" value="least"' + (sort === 'least' ? ' checked' : '') + '><span>Least ready first</span></label></div></fieldset>' +
+      '<div class="table-wrap x-rm__wrap"><table class="x-rm"><caption class="sr-only">Readiness by topic and book</caption><thead><tr><th scope="col">Topic</th>' + TORDER.map(function (b) { return '<th scope="col">' + dot(b) + '<span class="x-rm__bn">' + esc(BK[b].name) + '</span><span class="x-rm__bs" aria-hidden="true">' + esc({ dsm: 'DSM', kaplan: 'Kap', stahl: 'Stahl', shea: 'Shea', mi: 'MI' }[b]) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><th scope="row"><a href="#/topic/' + esc(r.t.id) + '">' + esc(r.t.name) + '</a><span class="x-rm__st is-' + RCLS[r.st] + '">' + RSTAT[r.st] + ' · ' + pc(r.cov) + (r.acc != null ? ' · ' + pc(r.acc) + ' right' : '') + '</span></th>' + TORDER.map(function (b) { return cell(b, r); }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div>' +
+      '<p class="x-rm__key"><span><i class="x-rm__k is-good"></i>75%+ right</span><span><i class="x-rm__k is-mid"></i>60–74%</span><span><i class="x-rm__k is-low"></i>under 60%</span><span><i class="x-rm__k is-start"></i>fewer than ' + READY_MIN + ' tries</span><span>— not in that book</span></p>' +
+      '<p class="note">Ready = at least 60% of the topic met and 75% right. Needs work = under 60% right. Started = under 25% met. Tap a topic for its overview, quiz and cards. Shea glossary cards count as met once reviewed; Shea’s own quiz answers count only when taken in PsychStudy.</p>' +
+      '<p class="dacts"><a class="btn btn--solid" href="#/weak">Weak topics</a><a class="btn" href="#/board">Board plan</a><a class="btn" href="#/topic">Topic mode</a></p></div>';
+  }
+  function readinessAfter(rerender) {
+    document.querySelectorAll('input[name="xrsort"]').forEach(function (c) { c.addEventListener('change', function () { hset('xReadySort', c.value); rerender(); }); });
+  }
+
   /* ===================== hub entry points ===================== */
-  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal' };
+  var TITLE = { review: 'Daily review', exam: 'Board exam', mistakes: 'Mistakes', weak: 'Weak topics', quiz: 'Monthly quiz builder', topic: 'Topic mode', board: 'Board countdown and plan', goal: 'Streak and daily goal', notebook: 'Mistake notebook', readiness: 'Board readiness map' };
   window.PSX_VIEW = {
     html: function (key, a) {
       if (key === 'quiz') return quizHtml(a);
       if (key === 'goal') return goalHtml();
+      if (key === 'notebook') return notebookHtml();
+      if (key === 'readiness') return readinessHtml();
       if (key === 'topic') return topicHtml(a);
       if (key === 'board') return a[0] === 'setup' ? boardSetup(bPrefs(), false) : boardHome();
       if (key === 'review') return reviewHome();
@@ -1832,6 +2079,8 @@
       if (key === 'topic') { topicAfter(a); return; }
       if (key === 'board') { afterBoard(a, rerender); return; }
       if (key === 'goal') { REV = null; goalAfter(rerender); return; }
+      if (key === 'notebook') { REV = null; notebookAfter(rerender); return; }
+      if (key === 'readiness') { REV = null; readinessAfter(rerender); return; }
       if (key !== 'review' || (REV && REV.topic)) REV = null;
       if (key === 'review') afterReview(rerender);
       else if (key === 'exam') { if (a[0] === 'go') afterExamGo(rerender); else if (a[0] === 'r') afterExamResult(a[1]); else afterExamSetup(rerender); }

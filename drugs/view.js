@@ -76,7 +76,7 @@
     se.forEach(function (x, i) { if (!used[i]) rows.push({ label: null, level: null, s: [x] }); });
     return rows;
   }
-  function lvl(l) { return l ? '<span class="dlvl dlvl--' + l + '">' + esc(LEVEL[l] || l) + '</span>' : ''; }
+  function lvl(l) { return l ? '<span class="dlvlw">' + pips(l, LEVEL[l] || l) + '<span class="dlvl dlvl--' + l + '">' + esc(LEVEL[l] || l) + '</span></span>' : ''; }
   function effectTable(d) {
     var rows = effectRows(d);
     if (!rows.length) return '';
@@ -129,49 +129,105 @@
     }).join('') + '</nav>';
   }
 
-  /* ---------- list (and class pages, item 5) ---------- */
+  /* ---------- list (and class pages, item 5) ----------
+     Pass 7a (hub 1.9.0) brings in the Kaplan Drugs browser: class and indication filters, the "Low weight gain /
+     Low EPS / …" chips (each Kaplan class's lowFilters: a drug passes only when Kaplan rates it N or L, so a drug
+     Kaplan does not rate drops out, as in Kaplan's own app), and the coloured side-effect bars on every row
+     (Kaplan's profile levels: 1 bar low, 2 moderate, 3 high; none = none or minimal). Stahl rates none of these, so
+     no bars are drawn for Stahl-only drugs. Prefs: p:v1:drugList {by, f, cls, ind, low[]}. */
+  var LV = { N: 0, L: 1, M: 2, H: 3 };
+  function pips(l, label) {
+    var n = LV[l]; if (n == null) return '';
+    var o = '<span class="dpips dpips--' + n + '" role="img" aria-label="' + esc(label) + ': ' + esc(LEVEL[l]) + '" title="' + esc(LEVEL[l]) + '">';
+    for (var i = 1; i <= 3; i++) o += '<i' + (i <= n ? ' class="on"' : '') + '></i>';
+    return o + '</span>';
+  }
+  function miniBars(d) {
+    var dims = profileDims(d).slice(0, 4); if (!dims.length) return '';
+    return '<span class="dmini">' + dims.map(function (p) { return '<span class="dmini__i"><span class="dmini__l">' + esc(p[1].replace(' and metabolic', '').replace(' or conduction', '')) + '</span>' + pips(d.k.profile[p[0]], p[1]) + '</span>'; }).join('') + '</span>';
+  }
+  function hasUpd(d) { return ((d.k && d.k.updates) || []).length || ((d.s && d.s.updates) || []).length; }
   function rowHTML(d) {
-    var sub = d.k ? (d.k.summary || '') : (d.s.short || '');
-    return '<li><a class="drow" href="#/drugs/d/' + esc(d.id) + '"><span class="drow__t">' + esc(d.name) + '</span>' + coverage(d) + '<span class="drow__s">' + fmt(sub) + '</span></a></li>';
+    var sub = d.k ? (d.k.summary || '') : (d.s.short || ''), br = d.k && d.k.brands && d.k.brands.length ? d.k.brands.join(', ') : d.s && d.s.brand ? String(d.s.brand) : '';
+    return '<li data-q="' + esc((d.name + ' ' + br).toLowerCase()) + '"><a class="drow" href="#/drugs/d/' + esc(d.id) + '"><span class="drow__t">' + esc(d.name) + (hasUpd(d) ? ' <span class="dupd">Updated</span>' : '') + '</span>' + coverage(d) +
+      (br ? '<span class="drow__b">' + esc(br) + '</span>' : '') + '<span class="drow__s">' + fmt(sub) + '</span>' + miniBars(d) + '</a></li>';
   }
   function filterBooks(arr, f) { return arr.filter(function (d) { return f === 'all' || books(d) === f; }); }
+  function listPrefs() { var p = store.get('drugList', null) || {}; return { by: p.by || 'k', f: p.f || 'all', cls: p.cls || 'all', ind: p.ind || '', low: Array.isArray(p.low) ? p.low : [] }; }
+  function lowSet(p) { var o = {}, L = []; D.kClasses.forEach(function (c) { if (p.cls === 'all' || p.cls === c.id) (c.lowFilters || []).forEach(function (f) { if (!o[f[0]]) { o[f[0]] = 1; L.push(f); } }); }); return L; }
+  function indSet(p) { var o = {}; D.kClasses.forEach(function (c) { if (p.cls === 'all' || p.cls === c.id) Object.keys(c.indications || {}).forEach(function (k) { o[k] = c.indications[k]; }); }); return o; }
+  function passes(d, p) {
+    if (p.cls !== 'all' && d.cls !== p.cls) return false;
+    if (p.ind && !(d.k && (d.k.ind || []).indexOf(p.ind) >= 0)) return false;
+    for (var i = 0; i < p.low.length; i++) { var v = d.k && d.k.profile && d.k.profile[p.low[i]]; if (!v || LV[v] > 1) return false; }
+    return true;
+  }
   function viewList() {
     T = 'Drugs: Kaplan + Stahl — PsychStudy';
-    var p = store.get('drugList', { by: 'k', f: 'all' });
+    var p = listPrefs(), kOnly = p.cls !== 'all' || p.ind || p.low.length;
     var counts = { all: D.drugs.length, both: 0, k: 0, s: 0 }; D.drugs.forEach(function (d) { counts[books(d)]++; });
-    var groups = [];
+    var pool = D.drugs.filter(function (d) { return passes(d, p); }), groups = [];
     if (p.by === 'k') {
-      D.kClasses.forEach(function (c) { groups.push({ href: '#/drugs/class/k-' + c.id, label: c.label, drugs: D.drugs.filter(function (d) { return d.cls === c.id; }) }); });
-      groups.push({ label: 'Not in Kaplan’s drug chapter (Stahl only)', drugs: D.drugs.filter(function (d) { return !d.k; }) });
+      D.kClasses.forEach(function (c) { if (p.cls === 'all' || p.cls === c.id) groups.push({ c: c, href: '#/drugs/class/k-' + c.id, label: c.label, drugs: pool.filter(function (d) { return d.cls === c.id; }) }); });
+      if (!kOnly) groups.push({ label: 'Not in Kaplan’s drug chapter (Stahl only)', drugs: pool.filter(function (d) { return !d.k; }) });
     } else {
-      D.sFamilies.forEach(function (f) { groups.push({ href: '#/drugs/class/s-' + f.id, label: f.label, drugs: D.drugs.filter(function (d) { return d.fam === f.id; }) }); });
-      groups.push({ label: 'Not in Stahl’s drug library (Kaplan only)', drugs: D.drugs.filter(function (d) { return !d.s; }) });
+      D.sFamilies.forEach(function (f) { groups.push({ href: '#/drugs/class/s-' + f.id, label: f.label, drugs: pool.filter(function (d) { return d.fam === f.id; }) }); });
+      groups.push({ label: 'Not in Stahl’s drug library (Kaplan only)', drugs: pool.filter(function (d) { return !d.s; }) });
     }
+    var LS = lowSet(p), IS = indSet(p), shownN = 0;
+    var body = groups.map(function (g) {
+      var ds = filterBooks(g.drugs, p.f); if (!ds.length) return ''; shownN += ds.length;
+      var inner;
+      if (g.c && (g.c.groups || []).length) {
+        var gl = g.c.groups.concat([{ id: null, label: 'Other' }]);
+        inner = gl.map(function (gr) {
+          var gd = ds.filter(function (d) { return gr.id ? d.k && d.k.group === gr.id : !(d.k && g.c.groups.some(function (x) { return x.id === d.k.group; })); });
+          if (!gd.length) return '';
+          var scope = gr.id ? 'grp-' + g.c.id + ':' + gr.id : 'cls-' + g.c.id, n = gr.id ? deckCards(scope).length : 0;
+          return '<div class="dsub"><div class="dsub__h"><h3>' + esc(gr.label) + ' <small>(' + gd.length + ')</small></h3><div class="dsub__a">' +
+            (n ? '<a class="btn btn--small" href="#/drugs/deck/' + esc(scope) + '">Drill ' + n + ' cards</a>' : '') +
+            (gd.length > 1 ? '<a class="btn btn--small" href="#/drugs/compare/' + gd.slice(0, 4).map(function (d) { return esc(d.id); }).join(',') + '">Compare</a>' : '') +
+            '</div></div><ul class="drows">' + gd.map(rowHTML).join('') + '</ul></div>';
+        }).join('');
+      } else inner = '<ul class="drows">' + ds.map(rowHTML).join('') + '</ul>';
+      return '<section class="dgrp"><h2>' + (g.href ? '<a href="' + g.href + '">' + esc(g.label) + '</a>' : esc(g.label)) + ' <small>' + ds.length + '</small></h2>' + inner + '</section>';
+    }).join('');
     return '<div class="wrap page dpage">' + head('Drugs: Kaplan + Stahl', 'Every drug from Kaplan’s drug chapter and Stahl’s drug library on one page each, with the book named on every field. ' + D.drugs.length + ' drugs: ' + counts.both + ' in both books, ' + counts.k + ' Kaplan only, ' + counts.s + ' Stahl only.', '#/', 'Home') +
       tools('') +
-      '<div class="dbar"><label class="sr-only" for="dq">Filter drugs</label><input id="dq" class="dinput" type="search" placeholder="Filter by name" autocomplete="off">' +
+      '<div class="dbar"><label class="sr-only" for="dq">Filter drugs</label><input id="dq" class="dinput" type="search" placeholder="Filter by name or brand" autocomplete="off">' +
       '<div class="seg" role="radiogroup" aria-label="Group by"><label><input type="radio" name="dby" value="k"' + (p.by === 'k' ? ' checked' : '') + '><span>Kaplan classes</span></label><label><input type="radio" name="dby" value="s"' + (p.by === 's' ? ' checked' : '') + '><span>Stahl families</span></label></div>' +
       '<div class="filters" role="group" aria-label="Book">' + [['all', 'All'], ['both', 'Both books'], ['k', 'Kaplan only'], ['s', 'Stahl only']].map(function (o) {
         return '<button type="button" class="filter" data-df="' + o[0] + '" aria-pressed="' + (p.f === o[0]) + '">' + o[1] + ' <small>' + counts[o[0]] + '</small></button>';
-      }).join('') + '</div></div>' +
-      groups.map(function (g) {
-        var ds = filterBooks(g.drugs, p.f); if (!ds.length) return '';
-        return '<section class="dgrp"><h2>' + (g.href ? '<a href="' + g.href + '">' + esc(g.label) + '</a>' : esc(g.label)) + ' <small>' + ds.length + '</small></h2><ul class="drows">' + ds.map(rowHTML).join('') + '</ul></section>';
-      }).join('') + '<p class="dempty" hidden>No drug matches that name.</p></div>';
+      }).join('') + '</div>' +
+      '<div class="dsel"><label class="dscope"><span>Class</span><select class="dinput" id="dcls"><option value="all">All classes</option>' + D.kClasses.map(function (c) { return '<option value="' + esc(c.id) + '"' + (p.cls === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="dscope"><span>Indication</span><select class="dinput" id="dind"><option value="">Any indication</option>' + Object.keys(IS).map(function (k) { return '<option value="' + esc(k) + '"' + (p.ind === k ? ' selected' : '') + '>' + esc(IS[k]) + '</option>'; }).join('') + '</select></label></div>' +
+      (LS.length ? '<div class="filters dlow" role="group" aria-label="Side-effect filters (Kaplan’s ratings)">' + LS.map(function (f) { return '<button type="button" class="filter" data-low="' + esc(f[0]) + '" aria-pressed="' + (p.low.indexOf(f[0]) >= 0) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' : '') +
+      (kOnly ? '<p class="dkonly">' + shownN + ' drug' + (shownN === 1 ? '' : 's') + ' match. Class, indication and side-effect filters use Kaplan’s chapter, so drugs only in Stahl are left out while they are on. <button type="button" class="btn btn--small" id="dclear">Clear filters</button></p>' : '') +
+      '</div>' + body +
+      (shownN ? '' : '<div class="empty"><h2>No drugs match</h2><p>Loosen a filter to see more.</p></div>') +
+      '<p class="dempty" hidden>No drug matches that name.</p>' +
+      '<p class="dnote dkey"><span>Side-effect bars from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Stahl does not rate these, so Stahl-only drugs have no bars.</p></div>';
   }
   function afterList() {
     var m = document.getElementById('main'), q = m.querySelector('#dq');
     function filt() {
       var v = q.value.trim().toLowerCase(), any = false;
       m.querySelectorAll('.dgrp').forEach(function (g) {
-        var n = 0; g.querySelectorAll('li').forEach(function (li) { var on = !v || li.querySelector('.drow__t').textContent.toLowerCase().indexOf(v) >= 0; li.hidden = !on; if (on) n++; });
+        var n = 0;
+        g.querySelectorAll('.dsub').forEach(function (s) { var k = 0; s.querySelectorAll('li').forEach(function (li) { var on = !v || li.getAttribute('data-q').indexOf(v) >= 0; li.hidden = !on; if (on) k++; }); s.hidden = !k; n += k; });
+        if (!g.querySelector('.dsub')) g.querySelectorAll('li').forEach(function (li) { var on = !v || li.getAttribute('data-q').indexOf(v) >= 0; li.hidden = !on; if (on) n++; });
         g.hidden = !n; if (n) any = true;
       });
-      m.querySelector('.dempty').hidden = any;
+      var e = m.querySelector('.dempty'); if (e) e.hidden = any || !m.querySelector('.dgrp');
     }
+    function set(fn) { var p = listPrefs(); fn(p); store.set('drugList', p); rerender(); }
     q.addEventListener('input', filt);
-    m.querySelectorAll('input[name=dby]').forEach(function (r) { r.addEventListener('change', function () { var p = store.get('drugList', { by: 'k', f: 'all' }); p.by = r.value; store.set('drugList', p); rerender(); }); });
-    m.querySelectorAll('[data-df]').forEach(function (b) { b.addEventListener('click', function () { var p = store.get('drugList', { by: 'k', f: 'all' }); p.f = b.getAttribute('data-df'); store.set('drugList', p); rerender(); }); });
+    m.querySelectorAll('input[name=dby]').forEach(function (r) { r.addEventListener('change', function () { set(function (p) { p.by = r.value; }); }); });
+    m.querySelectorAll('[data-df]').forEach(function (b) { b.addEventListener('click', function () { set(function (p) { p.f = b.getAttribute('data-df'); }); }); });
+    var c = m.querySelector('#dcls'); if (c) c.addEventListener('change', function () { set(function (p) { p.cls = c.value; p.ind = ''; p.low = []; }); });
+    var i = m.querySelector('#dind'); if (i) i.addEventListener('change', function () { set(function (p) { p.ind = i.value; }); });
+    m.querySelectorAll('[data-low]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-low'); set(function (p) { var j = p.low.indexOf(k); if (j >= 0) p.low.splice(j, 1); else p.low.push(k); }); }); });
+    var cl = m.querySelector('#dclear'); if (cl) cl.addEventListener('click', function () { set(function (p) { p.cls = 'all'; p.ind = ''; p.low = []; }); });
   }
   function viewClass(key) {
     var kind = key.slice(0, 2), id = key.slice(2), html;
@@ -184,9 +240,9 @@
           var gd = ds.filter(function (d) { return g.id ? d.k.group === g.id : !(c.groups || []).some(function (x) { return x.id === d.k.group; }); });
           if (!gd.length) return '';
           return '<section class="dgrp"><h2>' + esc(g.label) + '</h2>' + (dims.length ? '<div class="table-wrap"><table class="dtab dtab--grid"><thead><tr><th scope="col">Drug</th>' + dims.map(function (p) { return '<th scope="col">' + esc(p[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            gd.map(function (d) { return '<tr><th scope="row">' + drugLink(d) + (d.s ? '' : ' <span class="dcov dcov--k">K</span>') + '</th>' + dims.map(function (p) { var l = d.k.profile && d.k.profile[p[0]]; return '<td>' + (l ? '<span class="dlvl dlvl--' + l + '">' + l + '</span>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+            gd.map(function (d) { return '<tr><th scope="row">' + drugLink(d) + (d.s ? '' : ' <span class="dcov dcov--k">K</span>') + '</th>' + dims.map(function (p) { var l = d.k.profile && d.k.profile[p[0]]; return '<td>' + (l ? pips(l, p[1]) + '<span class="sr-only"> ' + esc(LEVEL[l]) + '</span>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
             '</tbody></table></div>' : '<ul class="drows">' + gd.map(rowHTML).join('') + '</ul>') + '</section>';
-        }).join('') + (dims.length ? '<p class="dnote">Levels from Kaplan: N none or minimal, L low, M moderate, H high. Drugs marked K are not in Stahl’s library.</p>' : '');
+        }).join('') + (dims.length ? '<p class="dnote dkey"><span>Levels from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Drugs marked K are not in Stahl’s library.</p>' : '');
       T = c.label + ' — PsychStudy Drugs';
     } else if (kind === 's-' && SFAM[id]) {
       var f = SFAM[id], fd = D.drugs.filter(function (d) { return d.fam === id; });
@@ -306,6 +362,7 @@
     if (kind === 'drug') return BY[v] ? [BY[v]] : [];
     if (kind === 'cls') return D.drugs.filter(function (d) { return d.cls === v; });
     if (kind === 'fam') return D.drugs.filter(function (d) { return d.fam === v; });
+    if (kind === 'grp') { var cg = v.split(':'); return D.drugs.filter(function (d) { return d.cls === cg[0] && d.k && d.k.group === cg[1]; }); }
     return D.drugs;
   }
   function scopeLabel(scope) {
@@ -315,6 +372,7 @@
     if (kind === 'drug' && BY[v]) return BY[v].name;
     if (kind === 'cls' && KCLS[v]) return KCLS[v].label + ' (Kaplan class)';
     if (kind === 'fam' && SFAM[v]) return SFAM[v].label + ' (Stahl family)';
+    if (kind === 'grp') { var cg = v.split(':'), c = KCLS[cg[0]], g = null; ((c && c.groups) || []).forEach(function (x) { if (x.id === cg[1]) g = x; }); if (c && g) return c.label + ': ' + (g.short || g.label) + ' (Kaplan)'; }
     return 'All drugs';
   }
   function scopeSelect(id, cur, withBooks) {
@@ -323,6 +381,7 @@
     D.kClasses.forEach(function (c) { o.push(['cls-' + c.id, 'Kaplan: ' + c.label]); });
     D.sFamilies.forEach(function (f) { o.push(['fam-' + f.id, 'Stahl: ' + f.label]); });
     if (cur && cur.indexOf('drug-') === 0 && BY[cur.slice(5)]) o.push([cur, BY[cur.slice(5)].name]);
+    if (cur && cur.indexOf('grp-') === 0) o.push([cur, scopeLabel(cur)]);
     return '<label class="dscope"><span>Scope</span><select class="dinput" id="' + id + '">' + o.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>';
   }
 

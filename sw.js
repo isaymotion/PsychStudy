@@ -7,7 +7,7 @@
    Book pages (kaplan/, stahl/ ...) are inside this worker's scope; they do not register workers of their own.
    Strategy: network first; offline, the cached copy (from the shell cache or the book's cache). */
 const PREFIX = 'psychstudy-';
-const VERSION = PREFIX + '1.8.1';
+const VERSION = PREFIX + '1.9.0';
 const BOOK_PREFIX = PREFIX + 'book-';
 const BOOKS = ['kaplan', 'stahl', 'dsm', 'shea', 'mi', 'drugs'];
 const CORE = ['./', './index.html', './css/app.css', './js/app.js', './js/skins.js', './js/ps-schemes.js', './js/ps-bridge.js',

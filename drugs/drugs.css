@@ -125,3 +125,32 @@ input.dinput{flex:1 1 220px}
   .dtab thead th{position:static}
   body,.dpage{background:#fff;color:#000}
 }
+
+/* Pass 7a: Kaplan-style filters and side-effect bars */
+.dsel{display:flex;flex-wrap:wrap;gap:8px 14px;width:100%}
+.dlow{width:100%}
+.dkonly{width:100%;margin:2px 0 0;font-size:.88rem;color:var(--ink-2);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.drow__b{grid-column:1/-1;color:var(--ink-3);font-size:.84rem;margin-top:-1px}
+.dupd{display:inline-block;margin-left:6px;padding:1px 7px;border:1px dashed #C98A1B;border-radius:999px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A6408;vertical-align:2px}
+:root[data-theme="dark"] .dupd{color:#F2C14E;border-color:#F2C14E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dupd{color:#F2C14E;border-color:#F2C14E}}
+.dmini{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.dmini__i{display:inline-flex;align-items:center;gap:6px}
+.dmini__l{font:600 .7rem/1 var(--sans,inherit);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.dpips{display:inline-flex;gap:2px;vertical-align:middle;flex:none}
+.dpips i{width:14px;height:7px;border-radius:2px;background:var(--rule)}
+.dpips--1 i.on{background:var(--good)}
+.dpips--2 i.on{background:#E0A030}
+.dpips--3 i.on{background:var(--bad)}
+.dlvlw{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dtab--grid td .dpips i{width:12px}
+.dkey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.dkey__i{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dsub{margin:14px 0 18px}
+.dsub__h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.dsub__h h3{margin:0;font-size:1rem}
+.dsub__h h3 small{font-weight:500;color:var(--ink-3);font-size:.85rem}
+.dsub__a{display:flex;flex-wrap:wrap;gap:6px}
+.dpage .table-wrap{position:relative}
+.dsel .dscope{min-width:0;max-width:100%}
+.dsel .dscope select{max-width:calc(100vw - 130px)}
