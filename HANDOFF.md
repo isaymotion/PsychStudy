@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 17 Dec 2026, after pass 6c)
+# PsychStudy handoff (updated 17 Dec 2026, after pass 6c and the Offline copy rollout)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -142,8 +142,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 6a: Board exam chapter picker per book (range or single chapters) + "unseen questions first", score trend chart (last 20 board exams and monthly quizzes), "Download all five books" on the Books page | Done, hub v1.7.0, pushed (01d827a; tools on dev-tools). qa1–qa11 all pass. Not yet checked on the live site |
 | Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: she declined (17 Dec 2026); none created |
 | Pass 6c: MI top bar refresh in the original MI app (MI Trainer 1.21.0, isaymotion/motivational 770b9a9), then re-copy (MI section v2.1.0) | Done, hub v1.8.1, pushed (c2ec0b6; tools on dev-tools). qa1–qa13 all pass, MI leak check fine. Not yet checked on the live site. See 7j |
-| **Offline downloads status panel in EVERY isaymotion app** (asked 17 Dec 2026, see 7k) | To do (next, before pass 7) |
-| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do, after the offline panel |
+| **Offline copy panel in every isaymotion app** (asked 17 Dec 2026, see 7k) | Done 17 Dec 2026: 28 repos pushed; skill updates delivered to her |
+| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do (next) |
 | Board-weighted mock exam (section 11 item 9) | Waiting for the board's subject weighting. Reminder email scheduled for 1 Feb 2027, 9:00 Manila (scheduled task "PsychStudy: board-weighted mock exam reminder", trig_018paJMeKt1xs54udi7zv2fa) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
@@ -223,10 +223,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - **Re-copy**: mi_usage still 33 blocks (identical JSON); `build_mi.py` now writes MI section version 2.1.0 with its own What's new entry; search index and offline list rebuilt (29 files, 0.8 MB). Hub 1.8.1.
 - `check_design.py --browser` times out at 1024px on MI and on Stahl (it clicks `#menu-btn`, which is hidden once the sidebar docks at 1000px). That's a limit of the checker, not of the apps. The static check passes; qa13 covers the browser side.
 
-## 7k. Next: Offline downloads panel in every isaymotion app (asked 17 Dec 2026)
-Her answers (17 Dec 2026): **status panel** (not the PsychStudy shell-only model): each app keeps saving its core files at install, and gains a "Download for offline" panel (in About and/or the ☰ More group) showing saved / not saved, size, "update available", Download / Remove, and `navigator.storage.persist()`. **Every isaymotion app** (Kaplan, Stahl, DSM-5-TR, Shea, MI, MSE Trainer, Usap Tayo, PsychInterview, the Rehearsal app, Batch Tickler, the duty scheduler, plus the spotootie apps). Add the pattern to **both skills** (`isaymotion-app-design`: starter, references/service-worker.md + components.md, check_sw; `isaymotion-study-app`: feature list). Do it before pass 7.
-- Model it on PsychStudy's `downloadBook()` / `offline-files.json` (section 3, 7h), but per app, inside its own cache prefix. Kaplan and Shea add CORE files one by one and skip failures, so their "saved" state must be checked file by file, not assumed.
-- Update the skill's starter and references FIRST, then roll out app by app (skill rule). Skill changes go to her as proposals / a `.skill` package; she saves them.
+## 7k. Offline copy panel in every isaymotion app (done 17 Dec 2026)
+See the project doc `claude/handoff.md` (section 7k) for the full notes; summary: shared `js/offline.js` + `offline-files.json` in 28 repos (tools in `build/offline/`: make_offline_list.py, add_offline.py, qa_offline.py), seven older apps' service workers fixed so they no longer delete other apps' caches, KansaiTrip's duplicate install-list entry fixed, PsychStudy book builds skip offline-files.json and the module turns itself off beside ps-bridge.js. Re-run make_offline_list.py on every publish after the version bump; check_sw.py fails on a stale list.
 
 ## 10. Improvements (offered 16 Dec 2026; ALL SIX approved 17 Dec 2026, scheduled as pass 6 in 7c)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
