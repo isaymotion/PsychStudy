@@ -8,7 +8,7 @@ import os as _os; WORK = _os.environ.get("PS_WORK", "/home/claude")
 import json, os, re, shutil, subprocess, sys
 SRC = WORK + '/src/sheatrainer'; DST = WORK + '/PsychStudy/shea'
 if os.path.exists(DST): shutil.rmtree(DST)
-skip_top = {'.git', 'sw.js', 'manifest.webmanifest', 'icons', 'README.md', 'tools', '.nojekyll'}
+skip_top = {'.git', 'sw.js', 'manifest.webmanifest', 'icons', 'README.md', 'tools', '.nojekyll', 'offline-files.json'}   # offline-files.json: the standalone app's Offline copy list; js/offline.js turns itself off beside ps-bridge.js
 shutil.copytree(SRC, DST, ignore=lambda d, names: [n for n in names if d == SRC and n in skip_top])
 
 NODE = r'''

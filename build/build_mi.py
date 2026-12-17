@@ -13,7 +13,7 @@ USAGE = WORK + '/build/mi_usage.json'
 if not os.path.exists(USAGE): sys.exit('run python3 build/mi_usage.py > build/mi_usage.json first')
 usage = json.load(open(USAGE))
 if os.path.exists(DST): shutil.rmtree(DST)
-skip_top = {'.git', 'sw.js', 'manifest.webmanifest', 'icons', 'README.md', 'tools', '.nojekyll'}
+skip_top = {'.git', 'sw.js', 'manifest.webmanifest', 'icons', 'README.md', 'tools', '.nojekyll', 'offline-files.json'}   # offline-files.json: the standalone app's Offline copy list; js/offline.js turns itself off beside ps-bridge.js
 shutil.copytree(SRC, DST, ignore=lambda d, names: [n for n in names if d == SRC and n in skip_top])
 
 NODE = r'''
