@@ -8,6 +8,7 @@ calendar, home strip; search; phone/desktop x light/dark screenshots (qa/p6b-*),
 Needs the local server. Expects "checks N of N", "errors 0"."""
 import os, json, subprocess
 from playwright.sync_api import sync_playwright
+VER = __import__('re').search(r"version: '([^']+)'", open('/home/claude/PsychStudy/data/app-meta.js').read()).group(1)   # was hard-coded 1.8.0
 
 U = 'http://127.0.0.1:8765/PsychStudy/'
 W = os.environ.get('PS_WORK', '/home/claude')
@@ -170,7 +171,7 @@ with sync_playwright() as p:
     check('search finds Streak and daily goal', 'Streak and daily goal' in pg.evaluate('() => document.body.innerText'))
     pg.keyboard.press('Escape')
     check('menu has Streak and daily goal', pg.locator('#sidenav a[href="#/goal"]').count() >= 1)
-    check('version 1.8.0', pg.evaluate('APP_META.version') == '1.8.0')
+    check('version ' + VER, pg.evaluate('APP_META.version') == VER)
 
     # ---- screenshots ----
     for vw, vh, tag in [(390, 844, 'phone'), (1280, 900, 'desktop')]:

@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 17 Dec 2026, after pass 6b)
+# PsychStudy handoff (updated 17 Dec 2026, after pass 6c)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -70,7 +70,7 @@ dsm/                             full DSM-5-TR app minus guides (v61.0.0, prefix
                                  with stahlPath() turning Stahl guide links into that chapter's high yield)
 shea/                            full Shea Trainer minus guides (v12.0.0; content/selfcheck-chN.js = high-yield box + case blocks +
                                  practice links per section; guide mode labelled "High yield", still the default; Quick review unchanged)
-mi/                              full MI Trainer minus guide (v2.0.0; `guide` mode removed, High yield is the default and shows quote +
+mi/                              full MI Trainer minus guide (v2.1.0 = MI Trainer 1.21.0 nav refresh; `guide` mode removed, High yield is the default and shows quote +
                                  key messages + chapter instruments; `sections` keep only the exhibits features read, see 7d)
 ```
 Kaplan selfcheck example: `KS.add("ch05","guide",{"parts":[{"title":"…","sections":[{"id":"s5-x","title":"…","blocks":[{"type":"case",…}]}]}]})`. The data key stays `guide`, so the app code keeps working; the mode label is "Self-check" and the route stays `#/c/<ch>/guide`.
@@ -118,7 +118,9 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Pass 5b QA: `python3 build/qa9.py` (expects "checks 54 of 54", "errors 0"; about 6 minutes because it downloads Kaplan, Stahl and DSM for the offline check; screenshots qa/p5b-*). qa7 needs `python3 build/mi_usage.py > build/mi_usage.json` first in a fresh workspace (it makes qa/mi_probe).
 - Pass 5c QA: `python3 build/qa10.py` (expects "checks 61 of 61", "errors 0"; Topic mode + Board plan; screenshots qa/p5c-*). Its shell-cache check now reads the cache name from APP_META.version (it was hard-coded to 1.6.0).
 - Pass 6a QA: `python3 build/qa11.py` (expects "checks 48 of 48", "errors 0"; about 2 minutes; chapter picker, unseen first for Kaplan/Shea/MI, score trend, Download all with 3 books pre-marked as downloaded so only Shea, MI and Drugs download; screenshots qa/p6a-*).
-- Pass 6b QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0").
+- Pass 6b QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0"). Its version check now reads APP_META.version (was hard-coded 1.8.0).
+- Pass 6c QA: `python3 build/qa13.py` (expects "checks 62 of 62", "errors 0"; tests the ORIGINAL MI app at /src/motivational/ on phone/tablet/desktop × light/dark: top bar order, phone search + Cancel, More tab sheet, Display sheet with theme; screenshots qa/p6c). Point its URL at /PsychStudy/mi/ to test the copy: 60 of 62, the 2 "fails" are the bridge's extra ps-home button (expected).
+- The MI source clone must be at `src/motivational` (build_mi.py, mi_usage.py, leak_check.py read it there). If add_repo clones it elsewhere, move it.
 - The foreground command limit is 10 minutes: run the QA scripts in batches (qa1–qa6, qa7–qa8, qa9, qa10, qa11–qa12), not in one loop.
 - Playwright `goto` to the same URL with only the hash unchanged does not reload; qa11's `go()` goes to about:blank first so seeded localStorage is read.
 - Push: `git -c push.negotiate=true push`.
@@ -126,7 +128,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.8.0 (sw `psychstudy-1.8.0`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.8.1 (sw `psychstudy-1.8.1`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -139,8 +141,9 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 5c: Topic mode (28 topics; overview with each book's high yield, mixed quiz, topic flashcards, teach it back with SM-2) and Board countdown + plan (her exam date; Kaplan core, Stahl switch on, DSM switch off; topic-by-topic weeks, review weeks, ticks, restart) | Done, hub v1.6.0, pushed (cae7153). The six `check` topic placements were approved by her on 17 Dec 2026 and the marks removed in 1.7.0 |
 | Pass 6a: Board exam chapter picker per book (range or single chapters) + "unseen questions first", score trend chart (last 20 board exams and monthly quizzes), "Download all five books" on the Books page | Done, hub v1.7.0, pushed (01d827a; tools on dev-tools). qa1–qa11 all pass. Not yet checked on the live site |
 | Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: she declined (17 Dec 2026); none created |
-| Pass 6c: MI top bar refresh in the original MI app, then re-copy | To do (next) |
-| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do, after 6c |
+| Pass 6c: MI top bar refresh in the original MI app (MI Trainer 1.21.0, isaymotion/motivational 770b9a9), then re-copy (MI section v2.1.0) | Done, hub v1.8.1, pushed (c2ec0b6; tools on dev-tools). qa1–qa13 all pass, MI leak check fine. Not yet checked on the live site. See 7j |
+| **Offline downloads status panel in EVERY isaymotion app** (asked 17 Dec 2026, see 7k) | To do (next, before pass 7) |
+| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do, after the offline panel |
 | Board-weighted mock exam (section 11 item 9) | Waiting for the board's subject weighting. Reminder email scheduled for 1 Feb 2027, 9:00 Manila (scheduled task "PsychStudy: board-weighted mock exam reminder", trig_018paJMeKt1xs54udi7zv2fa) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
@@ -175,7 +178,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 7c. Next step: pass 6 (all six section 10 ideas, approved 17 Dec 2026)
 - **6a, hub 1.7.0: DONE** (see 7h).
 - **6b, hub 1.8.0: DONE** (see 7i).
-- **6c**: MI top bar refresh in the ORIGINAL app `isaymotion/motivational` (add_repo push), using the `isaymotion-app-design` restyle workflow (Dec 2026 phone top bar: ☰, back, forward, brand, search icon, Aa; keep MI's hue, content and `mt:v1:` prefix; bump its version + What's new). Then re-copy into PsychStudy: `python3 build/mi_usage.py > build/mi_usage.json` (check the 33 blocks still match), `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`, qa7 must still pass. Bump hub.
+- **6c: DONE** (see 7j). Original plan, for reference: MI top bar refresh in the ORIGINAL app `isaymotion/motivational` (add_repo push), using the `isaymotion-app-design` restyle workflow (Dec 2026 phone top bar: ☰, back, forward, brand, search icon, Aa; keep MI's hue, content and `mt:v1:` prefix; bump its version + What's new). Then re-copy into PsychStudy: `python3 build/mi_usage.py > build/mi_usage.json` (check the 33 blocks still match), `python3 build/build_mi.py && node build/build_search.js && python3 build/offline_lists.py mi`, qa7 must still pass. Bump hub.
 - One chat for 6c. Still open with her: whether the Philippine board covers Stahl. She expects to know in mid to late January 2027; if it is excluded, flip the Stahl defaults in Board exam (`exPrefs()` books default and the Stahl note) and in the Board plan (`stahl` switch default), and bump the hub. The topic mappings are settled.
 - The "where the books differ" flags and "On our formulary" tag wait for late January 2027 (section 6).
 
@@ -213,6 +216,18 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0"; about 2 minutes; seeds real ids from `build/qa12_fixture.js`; screenshots qa/p6b-*).
 - **Email nudge**: the app has no server, so a daily email could only be a Claude scheduled task. She declined on 17 Dec 2026; do not offer it again.
 
+## 7j. Pass 6c notes (done)
+- **MI Trainer 1.21.0** (isaymotion/motivational, 770b9a9): brought to the Dec 2026 navigation standard following Stahl 34.5.0's code. Phone top bar ☰, back, forward, brand (no subtitle), search icon, Aa; theme and sidebar buttons hidden ≤720px. Search icon opens the field full screen with Cancel (`window.openSearch`, `/` key uses it). Aa = Display sheet (title + Done, Text size, Theme Match device/Light/Dark, Skins picker; bottom sheet on phones; `window.openDisplayPanel`). Tab bar: Home, Chapters, Review, Exam, **More** (dots icon, What's-new badge on it, tinted pill for the active tab); More opens the menu as a bottom sheet ending in a Display / Back up your data group. New strings (en + tl) copied from Stahl. The Theme row in the desktop popover is nowrap so "Match device" stays on one line. Hue, content, home layout and `mt:v1:` unchanged.
+- The edits are scripted: `build/pass6c_patch_mi.py <app dir> build/pass6c_navblock.css` (exact-match, asserted counts; the CSS block is Stahl's "Navigation (Dec 2026 refresh)" block with the tab-bar breakpoint at 999px, MI's own). Only for a fresh clone of MI 1.20.0; already applied.
+- Not done in MI (not part of the top-bar refresh): the hub-style home (`.home2`, Continue card, hub tiles) and the "‹ Section" crumbs. MI's home still has its hero and stat tiles.
+- **Re-copy**: mi_usage still 33 blocks (identical JSON); `build_mi.py` now writes MI section version 2.1.0 with its own What's new entry; search index and offline list rebuilt (29 files, 0.8 MB). Hub 1.8.1.
+- `check_design.py --browser` times out at 1024px on MI and on Stahl (it clicks `#menu-btn`, which is hidden once the sidebar docks at 1000px). That's a limit of the checker, not of the apps. The static check passes; qa13 covers the browser side.
+
+## 7k. Next: Offline downloads panel in every isaymotion app (asked 17 Dec 2026)
+Her answers (17 Dec 2026): **status panel** (not the PsychStudy shell-only model): each app keeps saving its core files at install, and gains a "Download for offline" panel (in About and/or the ☰ More group) showing saved / not saved, size, "update available", Download / Remove, and `navigator.storage.persist()`. **Every isaymotion app** (Kaplan, Stahl, DSM-5-TR, Shea, MI, MSE Trainer, Usap Tayo, PsychInterview, the Rehearsal app, Batch Tickler, the duty scheduler, plus the spotootie apps). Add the pattern to **both skills** (`isaymotion-app-design`: starter, references/service-worker.md + components.md, check_sw; `isaymotion-study-app`: feature list). Do it before pass 7.
+- Model it on PsychStudy's `downloadBook()` / `offline-files.json` (section 3, 7h), but per app, inside its own cache prefix. Kaplan and Shea add CORE files one by one and skip failures, so their "saved" state must be checked file by file, not assumed.
+- Update the skill's starter and references FIRST, then roll out app by app (skill rule). Skill changes go to her as proposals / a `.skill` package; she saves them.
+
 ## 10. Improvements (offered 16 Dec 2026; ALL SIX approved 17 Dec 2026, scheduled as pass 6 in 7c)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
 2. Weak topics by tag (load only the top weak chapters' card files) and a "drill my 3 weakest" button.
@@ -249,6 +264,7 @@ Suggested split: 7a = 1–3, 7b = 4–5, 7c = 6–8, one chat each, after 6c.
 - `gh api .../pages` is refused by the session proxy, so Pages build status can't be read from the workspace; check the live files instead (section 1).
 - The background http.server can stop between turns; restart it before any QA script (ERR_CONNECTION_REFUSED means it's down).
 - MI builds `SEARCH_INDEX` at load from every guide block, so any usage probe of MI must disable that loop first (mi_usage.py does).
+- In Playwright, a hidden badge's "0" is part of a tab's `textContent`; read the label span (`lastElementChild`) instead.
 
 ## 9. Files to re-attach
 None. All sources are her GitHub repos. Her icon master is `icon-black.png` on dev-tools.
