@@ -1,0 +1,19 @@
+# Summary
+1. Cloned all 6 repos OK (shallow): MSEtrainer, Stahl, DSMVapp, Tagalog, KaplanStudy, sheatrainer. No failures.
+2. They are NOT single index.html files: each is index.html + css/ + js/ (+ data/*.js content), plain HTML/CSS/vanilla JS, no build, GitHub Pages from main /(root), all on the shared origin isaymotion.github.io.
+3. Last pushes: MSE 11-02 23:07, DSM 11-02 20:07, Stahl 11-02 17:16, Shea 11-02 17:13, Usap Tayo 11-02 14:44, Kaplan 10-28. All got the "Text size (Aa)" feature on 2026-11-02.
+4. Canonical visual reference: the Companion family (DSMVapp newest, then Stahl, Kaplan). Same template: dark `--night` topbar, `--paper/--surface/--ink/--rule` tokens, `data-theme` + duplicated prefers-color-scheme block, pill buttons, drawer + bottom tab bar.
+5. Best behavior references: MSEtrainer (3-state theme, Alt+arrows, scroll restore) and sheatrainer (cleanest 3-state theme, scroll restoration, backup with theme/textSize); Stahl (index-stamped back/forward buttons, backup with undo, SM-2 review, What's New badge).
+6. Inconsistency: token names differ by family (--paper/--surface/--rule/--ink-3 vs --bg/--card/--rule/--muted vs --paper/--sunk/--line/--muted vs --bg/--surface/--line/--fg). Pick the Companion names.
+7. Theme toggle: Stahl/DSM/Kaplan = 2-state and Stahl/DSM default to DARK; MSE/Shea/Usap Tayo = 3-state, default match device. Resolve to 3-state, default match device.
+8. Alt+Left/Right is advertised (button titles, Usap Tayo About) in Stahl/DSM/Kaplan/Usap Tayo but only implemented in MSE and Shea. Companion also scrolls to top on every view (no scroll restoration).
+9. Footer credit wording varies: "App created by Isabella Navarro, MD. Latest version <Month YYYY>. isaymotion@gmail.com" (Companion, Usap Tayo, Stahl README) vs "Made by …" (MSE) vs "This app was created by … Last updated October 2026." (Shea). Standardize on the first; it is a mailto link.
+10. Version stamps drift: DSM footer says October 2026 but README says November 2026; Kaplan shows October. Only Usap Tayo has semver (2.9.1); others use integer changelog ids + ISO dates (Companion) or title+"Month YYYY" (MSE). Pick Companion's `{id, date:'YYYY-MM-DD', title, summary, items:[{type,text}]}`.
+11. What's New data shapes differ in all four families (SP.changelog / WHATS_NEW with version / WHATS_NEW with v / Shea array with date+teaser).
+12. Backup file schemas differ (data map of raw strings + undo in Stahl; whole-state JSON in MSE/Usap Tayo; store+theme+textSize in Shea). Companion adds Undo last import; others do not. Shea and MSE have no footer backup panel (menu / progress page).
+13. Service worker: Shea has none; MSE and Usap Tayo delete every cache not equal to their own name (can wipe sibling apps' caches on the shared origin), while Stahl guards with PREFIX so apps sharing the origin do not wipe each other. Use Stahl's pattern; keep localStorage prefixes unique too.
+14. Manifest: Shea's icons use ?v=2 and no `purpose:any`; MSE has `id` and root-level icons; Usap Tayo names maskables without "icon-". Use the DSM manifest (4 icons: 192/512 any + 192/512 maskable) and icons/ folder.
+15. Menu meaning differs: Companion ☰ = off-canvas sidebar drawer (<1100px); Kaplan ☰ = floating panel; MSE ☰ = actions dropdown; Shea ☰ = chapter drawer; Usap Tayo has no ☰ (rail + tab bar). Template should adopt the Companion drawer.
+16. Fonts/radii differ per app (Fraunces/Figtree/Source Serif 4 in Stahl+DSM; Literata+Schibsted in Kaplan; Newsreader+Public Sans MSE; Newsreader+Atkinson Shea; Figtree+Literata Usap Tayo). Choose one stack for the new app, ideally the Companion trio.
+17. Small bugs seen: Stahl/DSM `.badge` defined twice with different colors; theme-color meta static in Companion (does not follow theme toggle) while Shea updates it in JS.
+18. Files written: design-tokens.md, components.md, js-patterns.md, files-and-manifest.md, summary.md in /tmp/isaymotion-extract/.
