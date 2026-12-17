@@ -1,4 +1,4 @@
-# PsychStudy handoff (updated 17 Dec 2026, after pass 6c and the Offline copy rollout)
+# PsychStudy handoff (updated 17 Dec 2026, after pass 7a = hub 1.9.0)
 
 The live copy of this doc is the project doc `claude/handoff.md` in the "Exam Prep Central App" project; this file mirrors it.
 
@@ -51,6 +51,8 @@ review/index.js view.js review.css  Cross-book Daily review / Board exam / Mista
                                  Pass 6b adds weak topics BY TAG + "Drill my 3 weakest" (buildFocus) to WEAK TOPICS, and
                                  STREAK AND DAILY GOAL (#/goal). The day counter itself is window.PS_DAILY in js/app.js
                                  (home strip needs no module load); js/ps-bridge.js counts in-book card ratings. See 7i.
+                                 Pass 7a adds section "CONFIDENCE, MISTAKE NOTEBOOK, READINESS MAP": routes #/notebook,
+                                 #/readiness, #/mistakes/go/lucky. See 7l.
 data/topics.js                   window.PS_TOPICS: the topic map (28 topics; per topic the chapter ids of k/s/d/h/m). Loaded by
                                  index.html (home tile, search) and read by view.js. Edit it to change topics; no code changes.
 <book>/search-index.js           home search index for each ready book (build/build_search.js): window.PS_SEARCH.<book> =
@@ -61,6 +63,7 @@ drugs/data.js view.js drugs.css  Drugs tab, lazy: hub VIEWS.drugs injects them o
                                  calls PSDrugs.html(args) / PSDrugs.after(args, rerender). Routes: d/<id>, class/k-<id>|s-<id>,
                                  compare/<a,b,..>, mech[/scope], deck[/scope], monitor. Scopes: all, k, s, drug-<id>, cls-<id>, fam-<id>.
                                  Hub storage: drugSRS, drugMechStats, drugMonSheet, drugMonStd, drugList (all p:v1:)
+                                 1.9.0: list has Kaplan's class/indication selects, low chips and coloured bars; scope grp-<cls>:<group>
 sw.js                            ONE worker for all (book pages register '../sw.js' scope '../'). psychstudy-<ver> = shell;
                                  psychstudy-book-<id> = filled only by "Download for offline"; BOOKS array in sw.js lists folder ids
 kaplan/                          full Kaplan app minus guides (own js/app.js, data/chNN/{selfcheck,highyield,cards-*,learning}.js)
@@ -119,6 +122,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Pass 5c QA: `python3 build/qa10.py` (expects "checks 61 of 61", "errors 0"; Topic mode + Board plan; screenshots qa/p5c-*). Its shell-cache check now reads the cache name from APP_META.version (it was hard-coded to 1.6.0).
 - Pass 6a QA: `python3 build/qa11.py` (expects "checks 48 of 48", "errors 0"; about 2 minutes; chapter picker, unseen first for Kaplan/Shea/MI, score trend, Download all with 3 books pre-marked as downloaded so only Shea, MI and Drugs download; screenshots qa/p6a-*).
 - Pass 6b QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0"). Its version check now reads APP_META.version (was hard-coded 1.8.0).
+- Pass 7a QA: `python3 build/qa14.py` (expects "checks 76 of 76", "errors 0"; about 2 minutes; takes a real 20-question Kaplan+DSM exam with Guess-right / Sure-wrong / changed / skipped answers; notebook, lucky recheck, readiness map, Drugs filters and bars; screenshots qa/p7a-*). No fixture file needed.
 - Pass 6c QA: `python3 build/qa13.py` (expects "checks 62 of 62", "errors 0"; tests the ORIGINAL MI app at /src/motivational/ on phone/tablet/desktop × light/dark: top bar order, phone search + Cancel, More tab sheet, Display sheet with theme; screenshots qa/p6c). Point its URL at /PsychStudy/mi/ to test the copy: 60 of 62, the 2 "fails" are the bridge's extra ps-home button (expected).
 - The MI source clone must be at `src/motivational` (build_mi.py, mi_usage.py, leak_check.py read it there). If add_repo clones it elsewhere, move it.
 - The foreground command limit is 10 minutes: run the QA scripts in batches (qa1–qa6, qa7–qa8, qa9, qa10, qa11–qa12), not in one loop.
@@ -128,7 +132,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 ## 6. Status
 | Part | State |
 |---|---|
-| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.8.1 (sw `psychstudy-1.8.1`) |
+| Hub, icon (her pixel-art reader on black), 4 schemes, Books page, offline per book, one SW | Done, now v1.9.0 (sw `psychstudy-1.9.0`) |
 | Kaplan section (84 sections; 10,983 HY points, 9,098 cards, 4,014 cases, 3,220 checks, 277 chapter cases, 465 updates) | Done, v91.0.0, tested phone/desktop, light/dark, offline |
 | DSM, Shea, MI data copied without guides | Done (dsm 7.1 MB, shea 0.5 MB, mi 0.3 MB) |
 | Pass 2: Stahl section (v35.0.0; 1,102 HY points, 1,194 cards, 608 board questions, 170 vignettes, 62 cases, 71 updates; 3.2 MB offline) | Done, hub v1.1.0, pushed to main (bc81ee6) |
@@ -143,7 +147,8 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: she declined (17 Dec 2026); none created |
 | Pass 6c: MI top bar refresh in the original MI app (MI Trainer 1.21.0, isaymotion/motivational 770b9a9), then re-copy (MI section v2.1.0) | Done, hub v1.8.1, pushed (c2ec0b6; tools on dev-tools). qa1–qa13 all pass, MI leak check fine. Not yet checked on the live site. See 7j |
 | **Offline copy panel in every isaymotion app** (asked 17 Dec 2026, see 7k) | Done 17 Dec 2026: 28 repos pushed; skill updates delivered to her |
-| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do (next) |
+| Pass 7a: confidence tap + mistake notebook + board readiness map, plus (her request in the same chat) the Drugs tab gets Kaplan's Drugs browser: class/indication filters, "Low weight gain / Low EPS…" chips, coloured side-effect bars | Done, hub v1.9.0, pushed (4128e0c; tools on dev-tools). qa1–qa14 all pass. Not yet checked on the live site. See 7l |
+| Pass 7b (topic sheets to print + read aloud) and 7c (question of the day, quiz score codes, pass-the-phone Quiz Bee) | To do (next: 7b) |
 | Board-weighted mock exam (section 11 item 9) | Waiting for the board's subject weighting. Reminder email scheduled for 1 Feb 2027, 9:00 Manila (scheduled task "PsychStudy: board-weighted mock exam reminder", trig_018paJMeKt1xs54udi7zv2fa) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
@@ -175,9 +180,10 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - Home tile counts are computed in js/app.js `xCounts()` straight from localStorage (no index load), so they include keys a book no longer has.
 - All home tiles are live since 1.6.0 (Monthly quiz builder 1.5.0; Topic mode and Board countdown 1.6.0).
 
-## 7. NEXT STEP: pass 7a (one chat)
-Section 11 items 1–3: confidence tap (check DSM's own confidence log first), mistake notebook (hub keys only), board readiness map (itemStats() + data/topics.js). Code in review/view.js; hub 1.9.0 (sw.js, app-meta, changelog); new qa14.py modelled on qa12.py; run qa1–qa14 in batches (qa13 = original MI, 62 of 62). Then 7b (hub 1.10.0), 7c (hub 1.11.0).
-Offline copy tools are in build/offline/ (qa_offline.py expects /home/claude/offline and app clones in /home/claude/apps); the updated design skill is copied in skills/.
+## 7. NEXT STEP: pass 7b (one chat)
+Section 11 items 4–5: **printable one-page topic sheets** (Topic mode's high yield from every book for one topic; print CSS with the attribution footer; reuse the `x-print` styles of the quiz printout) and **read aloud** for Topic mode and high yield (speechSynthesis; reuse DSM's reader pattern in `dsm/js/study.js`).
+- Code in `review/view.js` TOPIC MODE section (e.g. `#/topic/<id>/sheet`), release as hub **1.10.0** (sw.js VERSION, app-meta, changelog). New QA **qa15.py** (model on qa14.py); run qa1–qa15 in batches (qa14 first, it is quick), check_design + check_sw, copy tools to dev-tools.
+- Then 7c (question of the day, score codes, pass-the-phone bee, hub 1.11.0).
 
 ## 7c. Pass 6 (all six section 10 ideas, approved 17 Dec 2026): DONE
 - **6a, hub 1.7.0: DONE** (see 7h).
@@ -227,6 +233,14 @@ Offline copy tools are in build/offline/ (qa_offline.py expects /home/claude/off
 - **Re-copy**: mi_usage still 33 blocks (identical JSON); `build_mi.py` now writes MI section version 2.1.0 with its own What's new entry; search index and offline list rebuilt (29 files, 0.8 MB). Hub 1.8.1.
 - `check_design.py --browser` times out at 1024px on MI and on Stahl (it clicks `#menu-btn`, which is hidden once the sidebar docks at 1000px). That's a limit of the checker, not of the apps. The static check passes; qa13 covers the browser side.
 
+## 7l. Pass 7a notes (done, hub 1.9.0)
+- **Confidence** (DSM's own scale and log format, checked in `src/DSMVapp/js/app.js` logAnswer: c 0 Guess / 1 Unsure / 2 Sure; `{n, ok, t, c, fc, lg}`). A "How sure?" row (Guess, Unsure, Sure; optional, tap again to unset) sits above the choices in the Board exam screen (so also monthly quizzes, topic quizzes, drills) and on the last step in Mistakes redo. Setting `p:v1:xConfOn` (default on), on the exam setup page. Exam items keep `c` and `p0` (first pick). On finish: `logConf()` writes `p:v1:xConf` (key b|ch|deck|id, last 2000) and, for DSM questions, DSM's own `dsm:v1:log` (every DSM answer, with or without confidence; DSM's `activity` is NOT written, so the daily count isn't doubled). Right + Guess → `p:v1:xLucky`; any other answer removes it.
+- **Lucky guesses** card on Mistakes → `#/mistakes/go/lucky` (recheck: right without Guess clears; right with Guess stays; wrong moves it to the book's mistakes). In normal Mistakes redo, a right answer tapped Guess does not clear the mistake. Results page: "How sure you were" table (Sure/Unsure/Guess right of n) + note on sure-but-wrong and lucky guesses; each question shows its tag. Weak topics: "Lucky guesses and false confidence" card (top 5 chapters by `fc`).
+- **Mistake notebook** `#/notebook`, hub key `p:v1:xNotes` {b|ch|deck|id → {b,ch,d,id,n,t,src,r,note,auto,fixed}}, newest 500. `addMistake(r, src, auto)` now calls `noteMiss()` (so every question miss anywhere in the hub lands there, Daily review included); `clearMistake()` marks `fixed`. Auto reasons: `changed` when `p0` was the right answer, `time` for questions unanswered when the timer expired (those get a notebook entry but no book mistake). Reasons: know / misread / changed / time. Reason chips + note on wrong questions on the results page, in Mistakes redo when wrong, and on the notebook page. Chart: one series, horizontal bars in `--accent` (no-reason bar grey), count + share labelled; filters All / Still in Mistakes / each reason / No reason yet (`xNotebookPrefs`). Book mistake formats unchanged.
+- **Readiness map** `#/readiness`: 28 topics × DSM, Kaplan, Stahl, Shea, MI (Topic mode order). Cell = % of the topic's cards+questions met (itemStats items with tries, plus Shea glossary cards with reps) and % right once 5+ tries; colour band by accuracy (≥75 good, 60–74 mid, <60 low, <5 tries grey), "—" when the book has no chapter in the topic. Row status: Not started / Started (<25% met) / Needs work (<60% right) / Building / Ready (≥60% met and ≥75% right). Sort Topic order / Least ready first (`xReadySort`). Phone: short book names, everything fits at 390px.
+- **Drugs** (her request, 17 Dec 2026, from a screenshot of Kaplan's Drugs page): the hub list now has Class and Indication selects and the class `lowFilters` chips (Kaplan's rule: a drug passes only if Kaplan rates it N or L, so unrated and Stahl-only drugs drop out while a filter is on; a note says so with Clear filters), rows with brands, an UPDATED badge and the first 4 Kaplan profile dimensions as 3-segment bars (green 1 / amber 2 / red 3; N = no bars), Kaplan groups inside each class with "Drill N cards" (new deck scope `grp-<cls>:<group>`) and Compare (first 4). Class pages, drug-page effect table and Compare use the same bars (with the word or sr-only text). Name filter now matches brands too. Prefs `drugList` {by, f, cls, ind, low}. No data change; `offline_lists.py drugs` re-run (view.js/css changed). No Stahl ratings were invented.
+- Pitfall found: an `.sr-only` (position:absolute) inside a scrolling `.table-wrap` widens the page on phones; the wraps that hold one now have `position:relative`.
+
 ## 7k. Offline copy panel in every isaymotion app (done 17 Dec 2026)
 See the project doc `claude/handoff.md` (section 7k) for the full notes; summary: shared `js/offline.js` + `offline-files.json` in 28 repos (tools in `build/offline/`: make_offline_list.py, add_offline.py, qa_offline.py), seven older apps' service workers fixed so they no longer delete other apps' caches, KansaiTrip's duplicate install-list entry fixed, PsychStudy book builds skip offline-files.json and the module turns itself off beside ps-bridge.js. Re-run make_offline_list.py on every publish after the version bump; check_sw.py fails on a stale list.
 
@@ -249,7 +263,7 @@ Rules as always: no server, study content only from the books, hub keys under `p
 7. **Quiz score codes**: after a monthly quiz, each phone shows a short code (quiz id + score + which questions were missed, with a checksum); the host pastes or scans the codes into a tally showing class averages and the most-missed questions. No server.
 8. **Pass-the-phone Quiz Bee practice**: 2–3 players on one phone, rapid-fire rounds, scoreboard (reuse the projector-round pattern in view.js).
 9. **Mock exam built like the real board**: needs the Philippine board's subject weighting from her; reminder email set for 1 Feb 2027 (see section 6). Ties in with the Stahl decision.
-Suggested split: 7a = 1–3, 7b = 4–5, 7c = 6–8, one chat each, after 6c.
+Suggested split: 7a = 1–3 (DONE, 1.9.0), 7b = 4–5, 7c = 6–8, one chat each.
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
@@ -267,6 +281,8 @@ Suggested split: 7a = 1–3, 7b = 4–5, 7c = 6–8, one chat each, after 6c.
 - The background http.server can stop between turns; restart it before any QA script (ERR_CONNECTION_REFUSED means it's down).
 - MI builds `SEARCH_INDEX` at load from every guide block, so any usage probe of MI must disable that loop first (mi_usage.py does).
 - In Playwright, a hidden badge's "0" is part of a tab's `textContent`; read the label span (`lastElementChild`) instead.
+- `.sr-only` inside a horizontally scrolling table widens the whole page on phones unless the wrap is `position:relative`.
+- Keep scratch copies of different files under different names (two files called view.js overwrote each other in /tmp in the 7a chat).
 
 ## 9. Files to re-attach
 None. All sources are her GitHub repos. Her icon master is `icon-black.png` on dev-tools.
