@@ -138,8 +138,10 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 | Pass 5b: Monthly quiz builder (Kaplan+Stahl+DSM; chapters and counts per book; preview with answers, swap/remove; share by link + QR; same questions, order and answer order for everyone; taken in the Board exam screen; print sheet + answer key; projector round with team scores from the Quiz Bee team round; "leave out used questions") | Done, hub v1.5.0, pushed (f558686; tools on dev-tools) |
 | Pass 5c: Topic mode (28 topics; overview with each book's high yield, mixed quiz, topic flashcards, teach it back with SM-2) and Board countdown + plan (her exam date; Kaplan core, Stahl switch on, DSM switch off; topic-by-topic weeks, review weeks, ticks, restart) | Done, hub v1.6.0, pushed (cae7153). The six `check` topic placements were approved by her on 17 Dec 2026 and the marks removed in 1.7.0 |
 | Pass 6a: Board exam chapter picker per book (range or single chapters) + "unseen questions first", score trend chart (last 20 board exams and monthly quizzes), "Download all five books" on the Books page | Done, hub v1.7.0, pushed (01d827a; tools on dev-tools). qa1–qa11 all pass. Not yet checked on the live site |
-| Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: offered to her as a Claude scheduled task, not created unless she says yes |
+| Pass 6b: weak topics by tag (5 weakest chapters' files only) + per-tag drill + "Drill my 3 weakest" (20 Qs), streak + daily goal (#/goal, home strip, 5-week calendar; counts hub screens, in-book card ratings via the bridge, Kaplan/Stahl exam answers, DSM activity, MI days) | Done, hub v1.8.0, pushed (d8b021c; tools on dev-tools). qa1–qa12 all pass. Not yet checked on the live site. Email nudge: she declined (17 Dec 2026); none created |
 | Pass 6c: MI top bar refresh in the original MI app, then re-copy | To do (next) |
+| Pass 7 (approved 17 Dec 2026, see section 11): 7a confidence tap + mistake notebook + board readiness map; 7b topic sheets to print + read aloud; 7c question of the day + quiz score codes + pass-the-phone Quiz Bee | To do, after 6c |
+| Board-weighted mock exam (section 11 item 9) | Waiting for the board's subject weighting. Reminder email scheduled for 1 Feb 2027, 9:00 Manila (scheduled task "PsychStudy: board-weighted mock exam reminder", trig_018paJMeKt1xs54udi7zv2fa) |
 | Later: "where the books differ" flags; "On our formulary" tag (needs MMWGH list; reminder emails 25 Jan 2027) | Waiting |
 
 ## 7. What pass 2 decided (for reference)
@@ -209,7 +211,7 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 - **Goal and streak**: `p:v1:xGoal` (default 20; 10/20/30/50/100 or own 1–500). Streak = consecutive days reaching the goal; today joins once met. Changing the goal re-scores past days (stated on the page). #/goal: tiles (today, streak, best), today's bar and per-source list, goal setting, last 5 weeks calendar (Mon-first, met / some / none, today outlined). Home: goal strip under Resume.
 - Offline lists rebuilt for all six (only drugs changed: drugs/view.js). qa2 still "cached 632".
 - QA: `python3 build/qa12.py` (expects "checks 47 of 47", "errors 0"; about 2 minutes; seeds real ids from `build/qa12_fixture.js`; screenshots qa/p6b-*).
-- **Email nudge**: the app has no server, so a daily email can only be a Claude scheduled task to isaynavi@gmail.com. Offered to her on 17 Dec 2026; create only if she says yes (and with the time she picks).
+- **Email nudge**: the app has no server, so a daily email could only be a Claude scheduled task. She declined on 17 Dec 2026; do not offer it again.
 
 ## 10. Improvements (offered 16 Dec 2026; ALL SIX approved 17 Dec 2026, scheduled as pass 6 in 7c)
 1. Exam: choose chapters / parts (e.g. "Kaplan Ch 1–20 only") and "unseen questions first".
@@ -218,6 +220,19 @@ python3 <skill>/scripts/check_design.py PsychStudy ; python3 <skill>/scripts/che
 4. Board exam score trend chart on #/exam (last 20 exams).
 5. Install/offline prompt: "Download all five books" one-tap on the Books page.
 6. MI top bar refresh in the original MI app, then re-copy (from 7d).
+
+## 11. Pass 7 ideas (offered and approved 17 Dec 2026; items 1–8 approved, 9 waits for February)
+Rules as always: no server, study content only from the books, hub keys under `p:v1:`, write back to books only in their own formats.
+1. **Confidence tap** (Sure / Unsure / Guess) on each answer in Board exam, quizzes, drills, Topic quiz and Mistakes redo. Right-but-guessed questions go back into review; Weak topics shows "lucky guesses". DSM already logs a confidence of its own, so check its format first.
+2. **Mistake notebook**: a reason for each miss (didn't know / misread / changed my answer / ran out of time) plus an optional note; a small chart of which reason costs the most. Keep it in hub keys and don't change the books' mistake formats.
+3. **Board readiness map**: 28 topics against the 5 books, showing coverage (seen vs not) and accuracy, built from itemStats() and data/topics.js.
+4. **Printable one-page topic sheets**: Topic mode's high yield from every book for one topic, print CSS with the attribution footer.
+5. **Read aloud** for Topic mode and high yield (speechSynthesis, as DSM's reader does; reuse its pattern).
+6. **Question of the day**: the same question for everyone, seeded by the date (Kaplan+Stahl+DSM bank via the index answer keys), with Share (link that opens it).
+7. **Quiz score codes**: after a monthly quiz, each phone shows a short code (quiz id + score + which questions were missed, with a checksum); the host pastes or scans the codes into a tally showing class averages and the most-missed questions. No server.
+8. **Pass-the-phone Quiz Bee practice**: 2–3 players on one phone, rapid-fire rounds, scoreboard (reuse the projector-round pattern in view.js).
+9. **Mock exam built like the real board**: needs the Philippine board's subject weighting from her; reminder email set for 1 Feb 2027 (see section 6). Ties in with the Stahl decision.
+Suggested split: 7a = 1–3, 7b = 4–5, 7c = 6–8, one chat each, after 6c.
 
 ## 8. Pitfalls
 - In `node -e` scripts, `process.argv[1]` is the first user argument; in `node file.js`, it is `argv[2]`. Getting this wrong caused infinite recursion of eval.
