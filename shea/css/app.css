@@ -36,8 +36,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 /* ---------- 1. Topbar ---------- */
 /* --sat = space kept clear at the top. New Home Screen installs start below the status bar (inset 0, so nothing is added).
    Copies installed with the old black-translucent setting keep it until re-added; there iOS 26+ draws a blur that reaches
-   past the status bar, so the bar content moves down up to 28px more to stay clear of it. */
-:root{--sat:calc(env(safe-area-inset-top,0px) + min(28px,env(safe-area-inset-top,0px)))}
+   past the status bar, so the bar content moves down up to 14px more to stay clear of it. */
+:root{--sat:calc(env(safe-area-inset-top,0px) + min(14px,env(safe-area-inset-top,0px)))}
 .topbar{position:sticky;top:0;z-index:30;background:var(--night);color:var(--night-ink);padding-top:var(--sat);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .topbar__inner{max-width:none;margin:0 auto;min-height:64px;padding:11px clamp(10px,2vw,22px);padding-left:max(clamp(10px,2vw,22px),env(safe-area-inset-left,0px));padding-right:max(clamp(10px,2vw,22px),env(safe-area-inset-right,0px));display:flex;flex-wrap:nowrap;align-items:center;gap:8px 12px}
 @media (max-width:720px){.topbar__inner{flex-wrap:wrap}.search{order:10;flex:1 1 100%;max-width:none}}
