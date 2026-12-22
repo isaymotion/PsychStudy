@@ -9,7 +9,7 @@ window.APP_CHANGELOG = [
     title: 'Clear top bar on iPhone',
     items: [
       { type: 'correction', text: 'On newer iPhones the top bar looked blurred when the app was opened from the Home Screen. The bar now sits below the blurred area.' },
-      { type: 'update', text: 'Optional: to remove the extra space above the bar, export a backup first, then delete the app from the Home Screen and add it again from Safari. Deleting it can erase your progress, so do not skip the backup.' }
+      { type: 'update', text: 'Optional: to remove the extra space above the bar, export a backup first, here and also inside each book you use (Kaplan, Stahl, DSM-5-TR, Shea, MI), because each keeps its own. Then delete the app from the Home Screen and add it again from Safari. Deleting it can erase your progress, so do not skip the backup.' }
     ]
   },
   {
