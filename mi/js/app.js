@@ -618,7 +618,7 @@
   function isPhone() { return window.matchMedia('(max-width: 720px)').matches; }
   function openSearch() { document.body.classList.add('search-open'); qInput.focus(); if (qInput.value.trim()) openSuggest(qInput.value); }
   function closeSearch() { document.body.classList.remove('search-open'); closeSuggest(); }
-  window.openSearch = function () { if (isPhone()) openSearch(); else { window.scrollTo(0, 0); qInput.focus(); qInput.select(); } };
+  window.openSearch = function () { if (isPhone()) openSearch(); else { qInput.focus(); qInput.select(); } };
   var searchBtn = document.getElementById('search-btn'), searchCancel = document.getElementById('search-cancel');
   if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(); });
   if (searchCancel) searchCancel.addEventListener('click', function () { qInput.value = ''; closeSearch(); if (searchBtn) searchBtn.focus(); });
@@ -629,6 +629,21 @@
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.matches && e.target.matches('input, textarea, select'))) { e.preventDefault(); window.openSearch(); qInput.select(); }
   });
 
+  /* ===== Hub home pieces (Dec 2026): eyebrow + headline + search field, one main card, tiles, one What's-new line ===== */
+  function homeTop(eyebrow, headline) {
+    return '<div class="home2__head"><p class="home2__eyebrow">' + esc(eyebrow) + '</p><h1 class="home2__h">' + esc(headline) + '</h1></div>' +
+      '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + esc(t('search.placeholder')) + '</span></button>';
+  }
+  function homeCard(href, kicker, title, meta) {
+    return '<a class="resume" href="' + esc(href) + '"><span class="resume__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="resume__body"><span class="resume__k">' + esc(kicker) + '</span><span class="resume__t">' + esc(title) + '</span>' + (meta ? '<span class="resume__m">' + esc(meta) + '</span>' : '') + '</span><svg class="resume__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+  }
+  function hubTile(href, ico, title, meta) { return '<a class="hub" href="' + esc(href) + '">' + icon(ico, 'hub__ico') + '<span class="hub__t">' + esc(title) + '</span>' + (meta ? '<span class="hub__m">' + esc(meta) + '</span>' : '') + '</a>'; }
+  function homeNews() {
+    var e = CHANGELOG[0]; if (!e) return '';
+    return '<a class="home2__news" href="#/whats-new">' + (unseenNews().length ? '<span class="home2__dot" aria-hidden="true"></span>' : '') + '<span>' + esc(tf('home.newIn', { version: e.version, title: e.title })) + '</span><span class="home2__see">' + esc(t('home.see')) + '</span></a>';
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-open-search]') && window.openSearch) window.openSearch(); });
+
   /* ===== Views ===== */
   var VIEWS = {};
   var AFTER = {};      // optional: AFTER.myScreen = function (arg) { ...wire events after render... }
@@ -636,22 +651,12 @@
   var SHELL_TITLES = { 'whats-new': 'nav.whatsNew', about: 'nav.about', search: 'search.title' };
 
   VIEWS.home = function () {
-    var tiles = NAV.filter(function (n) { return n.tile !== false && n.href !== '#/'; });
-    var first = tiles[0];
-    var latest = CHANGELOG[0];
-    return '<section class="hero"><div class="wrap hero__inner">' +
-        '<h1>' + esc(APP_NAME) + '</h1>' +
-        '<p class="hero__lead">Learn Motivational Interviewing chapter by chapter — the spirit, OARS, the four processes and the stages of change — with flashcards, quizzes, a glossary and the Appendix B screening tools, all built from SAMHSA TIP 35.</p>' +
-        '<p><a class="btn btn--solid" href="#/today">' + (todayState().done ? 'Today’s session: done' : 'Start today’s session') + '</a></p>' +
-      '</div></section>' +
-      '<div class="wrap home">' + homeToday() +
-        (tiles.length
-          ? '<h2 class="home__h">' + esc(t('home.explore')) + '</h2><div class="cards">' + tiles.map(function (n) {
-              return '<a class="card tile" href="' + esc(n.href) + '">' + icon(n.icon, 'tile__ico') + '<h3>' + esc(navLabel(n)) + '</h3></a>';
-            }).join('') + '</div>'
-          : '<div class="empty"><h2>' + esc(t('home.emptyTitle')) + '</h2><p>' + esc(t('home.emptyText')) + '</p></div>') +
-        '<a class="card news-strip" href="#/whats-new"><span class="badge" data-badge="news" hidden></span><strong>' + esc(t('nav.whatsNew')) + '</strong>' +
-          (latest ? '<span class="muted">' + esc(tf('home.latest', { title: latest.title, version: latest.version })) + '</span>' : '') + '</a>' +
+    var tiles = NAV.filter(function (n) { return n.tile !== false && n.href !== '#/' && n.href !== '#/today'; });
+    var st = todayState(), days = streak(), d = dueCount(), fresh = allCards().filter(function (x) { return !SRS[x.key]; }).length, m = mistakeCount();
+    var META_LINE = { '#/chapters': CHAPTERS.length + ' chapters', '#/review': d + ' due · ' + fresh + ' new', '#/mistakes': m + ' to retry' };
+    return '<div class="wrap home2">' + homeTop('SAMHSA TIP 35 · Motivational Interviewing', 'Learn motivational interviewing, one chapter at a time') +
+        homeCard('#/today', st.done ? 'Today’s session is done' : 'Today’s session · ' + plural(st.left, 'step', 'steps') + ' left', 'Cards, quiz questions and one drill', days ? plural(days, 'day', 'days') + ' in a row' : 'About 10 minutes') +
+        '<div class="hubs">' + tiles.map(function (n) { return hubTile(n.href, n.icon, navLabel(n), META_LINE[n.href]); }).join('') + '</div>' + homeNews() +
       '</div>';
   };
 

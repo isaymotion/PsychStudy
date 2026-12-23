@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.1',
+    date: '2026-12-23',
+    title: 'Cleaner Motivational Interviewing home',
+    items: [
+      { type: 'update', text: 'The Motivational Interviewing book opens on the same calm Home as the other books: search, today’s session, then its screens.' }
+    ]
+  },
+  {
     version: '1.10.0',
     date: '2026-12-23',
     title: 'Full screen from the sidebar button',
