@@ -376,7 +376,7 @@
         if (p[1] === 'mistakes') return presetExam('mistakes');
         return renderExamSetup();
       case 'glossary': return renderGlossary(p[1]);
-      case 'helpers': return p[1] ? renderHelper(p[1]) : renderHelpers();
+      case 'helpers': if (!(SP.helpers || []).length) return renderMissing(); return p[1] ? renderHelper(p[1]) : renderHelpers();
       case 'teach': return p[1] === 'run' ? renderTeachRun() : renderTeachSetup();
       case 'whats-new': return renderNews();
       case 'about': return renderAbout();

@@ -23,7 +23,7 @@ window.BOOKS = [
       ['Warm-up', '#/warmup'], ['Mistakes', '#/mistakes'], ['Topics and weak spots', '#/topics'], ['Reasoning', '#/reason'],
       ['Drugs', '#/drugs'], ['Receptors & targets', '#/targets'], ['Neurotransmitters', '#/nt'], ['Circuits', '#/circuits'],
       ['Diagrams', '#/diagrams'], ['Monitoring', '#/monitoring'], ['Cheat sheets', '#/cheat'], ['Glossary', '#/glossary'],
-      ['Diagnostic helpers', '#/helpers'], ['All high-yield (PDF)', '#/print-all'], ['Post-publication updates', '#/updates'], ['Teaching mode', '#/teach'], ['Chapters', '#/chapters']
+      ['All high-yield (PDF)', '#/print-all'], ['Post-publication updates', '#/updates'], ['Teaching mode', '#/teach'], ['Chapters', '#/chapters']
     ]
   },
   {
@@ -69,8 +69,8 @@ window.EXTRAS = [
   {
     id: 'drugs', base: 'drugs/', open: '#/drugs', href: '', status: 'ready', dot: '#6E58B0', extra: true,
     name: 'Drugs: Kaplan + Stahl', short: 'Drugs', source: 'Kaplan’s drug chapter and Stahl’s drug library, merged',
-    stat: '255 drugs · 124 in both books',
-    counts: [['255', 'drugs'], ['124', 'in both books'], ['72', 'Kaplan only'], ['59', 'Stahl only'], ['28', 'classes and families']],
+    stat: '255 drugs · 110 in both books',
+    counts: [['255', 'drugs'], ['110', 'in both books'], ['64', 'Kaplan only'], ['73', 'Stahl only'], ['8', 'in neither book'], ['28', 'classes and families']],
     tools: [['All drugs', '#/drugs'], ['Compare', '#/drugs/compare'], ['Mechanism drill', '#/drugs/mech'], ['Drug deck', '#/drugs/deck'], ['Monitoring sheet', '#/drugs/monitor']]
   }
 ];

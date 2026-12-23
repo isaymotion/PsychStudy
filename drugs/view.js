@@ -25,7 +25,16 @@
   D.drugs.forEach(function (d) { BY[d.id] = d; });
   D.kClasses.forEach(function (c) { KCLS[c.id] = c; });
   D.sFamilies.forEach(function (f) { SFAM[f.id] = f; });
-  function books(d) { return d.k && d.s ? 'both' : d.k ? 'k' : 's'; }
+  /* Kaplan's `book` flag: true = described in the 12th edition, 'list' = only named there, false = not in it (the
+     entry comes from current labeling). Coverage and tags follow the book, not the Kaplan section's entry. */
+  function in12(d) { return !!(d.k && d.k.book !== false); }
+  function books(d) { return in12(d) ? (d.s ? 'both' : 'k') : d.s ? 's' : 'new'; }
+  function not12(d) { return !!(d.k && (d.k.book === false || d.k.book === 'list')); }
+  function mark12(d) {
+    if (!not12(d)) return '';
+    var l = d.k.book === 'list';
+    return '<span class="dsrc dsrc--u" title="' + (l ? 'Only named in Kaplan’s 12th edition; details may come from later sources' : 'Not in Kaplan’s 12th edition; details from current labeling') + '">' + (l ? 'Listed only in 12e' : 'Not in 12e') + '</span>';
+  }
   var K = 'Kaplan', S = 'Stahl';
   var KBOOK = 'Kaplan & Sadock’s Synopsis of Psychiatry, 12th ed.', SBOOK = 'Stahl’s Essential Psychopharmacology, 5th ed.';
 
@@ -34,12 +43,12 @@
   function tag(b, extra) {
     return '<span class="dsrc dsrc--' + (b === K ? 'k' : b === S ? 's' : 'u') + '" title="' + esc(b === K ? KBOOK : b === S ? SBOOK : 'Published after both books') + '">' + esc(b) + (extra ? ' · ' + esc(extra) : '') + '</span>';
   }
-  function kTag(d) { return tag(K, kSec(d)); }
+  function kTag(d) { return mark12(d) || tag(K, kSec(d)); }
   function sTag(ref) { return tag(S, ref ? 'ch ' + parseInt(String(ref.ch).replace(/\D/g, ''), 10) + (ref.pages ? ', p. ' + ref.pages : '') : ''); }
   function sTagD(d) { var c = d.s && d.s.chapters && d.s.chapters[0]; return sTag(c); }
   function coverage(d) {
     var b = books(d);
-    return '<span class="dcov dcov--' + b + '">' + (b === 'both' ? 'In both books' : b === 'k' ? 'Kaplan only' : 'Stahl only') + '</span>';
+    return '<span class="dcov dcov--' + b + '">' + (b === 'both' ? 'In both books' : b === 'k' ? 'Kaplan only' : b === 's' ? 'Stahl only' : 'In neither book') + '</span>';
   }
   function kClassOf(d) { return d.cls ? KCLS[d.cls] : null; }
   function kGroupOf(d) { var c = kClassOf(d); if (!c || !d.k) return null; for (var i = 0; i < (c.groups || []).length; i++) if (c.groups[i].id === d.k.group) return c.groups[i]; return null; }
@@ -80,10 +89,10 @@
   function effectTable(d) {
     var rows = effectRows(d);
     if (!rows.length) return '';
-    return '<div class="table-wrap"><table class="dtab dtab--fx"><thead><tr><th scope="col">Effect</th><th scope="col">' + tag(K, 'level') + '</th><th scope="col">' + tag(S, 'why') + '</th></tr></thead><tbody>' +
+    return '<div class="table-wrap"><table class="dtab dtab--fx"><thead><tr><th scope="col">Effect</th><th scope="col">' + (mark12(d) || tag(K, 'level')) + '</th><th scope="col">' + tag(S, 'why') + '</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var sCell = r.s.length ? r.s.map(function (x) { return '<p class="dfx__e">' + fmt(x.e) + '</p><p class="dfx__via">' + fmt(x.via || '') + '</p>'; }).join('') :
-          (d.s ? '<span class="dnone">Not listed by Stahl · <b>Kaplan only</b></span>' : '<span class="dnone">Not in Stahl</span>');
+          (d.s ? '<span class="dnone">Not listed by Stahl' + (not12(d) ? '' : ' · <b>Kaplan only</b>') + '</span>' : '<span class="dnone">Not in Stahl</span>');
         var kCell = r.level ? lvl(r.level) : (d.k ? '<span class="dnone">Not rated by Kaplan · <b>Stahl only</b></span>' : '<span class="dnone">Not in Kaplan</span>');
         return '<tr><th scope="row">' + (r.label ? esc(r.label) : '<span class="dnone">Stahl only</span>') + '</th><td>' + kCell + '</td><td>' + sCell + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
@@ -149,7 +158,7 @@
   function hasUpd(d) { return ((d.k && d.k.updates) || []).length || ((d.s && d.s.updates) || []).length; }
   function rowHTML(d) {
     var sub = d.k ? (d.k.summary || '') : (d.s.short || ''), br = d.k && d.k.brands && d.k.brands.length ? d.k.brands.join(', ') : d.s && d.s.brand ? String(d.s.brand) : '';
-    return '<li data-q="' + esc((d.name + ' ' + br).toLowerCase()) + '"><a class="drow" href="#/drugs/d/' + esc(d.id) + '"><span class="drow__t">' + esc(d.name) + (hasUpd(d) ? ' <span class="dupd">Updated</span>' : '') + '</span>' + coverage(d) +
+    return '<li data-q="' + esc((d.name + ' ' + br).toLowerCase()) + '"><a class="drow" href="#/drugs/d/' + esc(d.id) + '"><span class="drow__t">' + esc(d.name) + (hasUpd(d) ? ' <span class="dupd">Updated</span>' : '') + (not12(d) ? ' ' + mark12(d) : '') + '</span>' + coverage(d) +
       (br ? '<span class="drow__b">' + esc(br) + '</span>' : '') + '<span class="drow__s">' + fmt(sub) + '</span>' + miniBars(d) + '</a></li>';
   }
   function filterBooks(arr, f) { return arr.filter(function (d) { return f === 'all' || books(d) === f; }); }
@@ -165,14 +174,14 @@
   function viewList() {
     T = 'Drugs: Kaplan + Stahl — PsychStudy';
     var p = listPrefs(), kOnly = p.cls !== 'all' || p.ind || p.low.length;
-    var counts = { all: D.drugs.length, both: 0, k: 0, s: 0 }; D.drugs.forEach(function (d) { counts[books(d)]++; });
+    var counts = { all: D.drugs.length, both: 0, k: 0, s: 0, 'new': 0 }; D.drugs.forEach(function (d) { counts[books(d)]++; });
     var pool = D.drugs.filter(function (d) { return passes(d, p); }), groups = [];
     if (p.by === 'k') {
       D.kClasses.forEach(function (c) { if (p.cls === 'all' || p.cls === c.id) groups.push({ c: c, href: '#/drugs/class/k-' + c.id, label: c.label, drugs: pool.filter(function (d) { return d.cls === c.id; }) }); });
-      if (!kOnly) groups.push({ label: 'Not in Kaplan’s drug chapter (Stahl only)', drugs: pool.filter(function (d) { return !d.k; }) });
+      if (!kOnly) groups.push({ label: 'No entry in the Kaplan section (Stahl only)', drugs: pool.filter(function (d) { return !d.k; }) });
     } else {
       D.sFamilies.forEach(function (f) { groups.push({ href: '#/drugs/class/s-' + f.id, label: f.label, drugs: pool.filter(function (d) { return d.fam === f.id; }) }); });
-      groups.push({ label: 'Not in Stahl’s drug library (Kaplan only)', drugs: pool.filter(function (d) { return !d.s; }) });
+      groups.push({ label: 'Not in Stahl’s drug library', drugs: pool.filter(function (d) { return !d.s; }) });
     }
     var LS = lowSet(p), IS = indSet(p), shownN = 0;
     var body = groups.map(function (g) {
@@ -192,21 +201,21 @@
       } else inner = '<ul class="drows">' + ds.map(rowHTML).join('') + '</ul>';
       return '<section class="dgrp"><h2>' + (g.href ? '<a href="' + g.href + '">' + esc(g.label) + '</a>' : esc(g.label)) + ' <small>' + ds.length + '</small></h2>' + inner + '</section>';
     }).join('');
-    return '<div class="wrap page dpage">' + head('Drugs: Kaplan + Stahl', 'Every drug from Kaplan’s drug chapter and Stahl’s drug library on one page each, with the book named on every field. ' + D.drugs.length + ' drugs: ' + counts.both + ' in both books, ' + counts.k + ' Kaplan only, ' + counts.s + ' Stahl only.', '#/', 'Home') +
+    return '<div class="wrap page dpage">' + head('Drugs: Kaplan + Stahl', 'Every drug from Kaplan’s drug chapter and Stahl’s drug library on one page each, with the book named on every field. ' + D.drugs.length + ' drugs: ' + counts.both + ' in both books, ' + counts.k + ' Kaplan only, ' + counts.s + ' Stahl only, ' + counts['new'] + ' in neither book.', '#/', 'Home') +
       tools('') +
       '<div class="dbar"><label class="sr-only" for="dq">Filter drugs</label><input id="dq" class="dinput" type="search" placeholder="Filter by name or brand" autocomplete="off">' +
       '<div class="seg" role="radiogroup" aria-label="Group by"><label><input type="radio" name="dby" value="k"' + (p.by === 'k' ? ' checked' : '') + '><span>Kaplan classes</span></label><label><input type="radio" name="dby" value="s"' + (p.by === 's' ? ' checked' : '') + '><span>Stahl families</span></label></div>' +
-      '<div class="filters" role="group" aria-label="Book">' + [['all', 'All'], ['both', 'Both books'], ['k', 'Kaplan only'], ['s', 'Stahl only']].map(function (o) {
+      '<div class="filters" role="group" aria-label="Book">' + [['all', 'All'], ['both', 'Both books'], ['k', 'Kaplan only'], ['s', 'Stahl only'], ['new', 'In neither book']].map(function (o) {
         return '<button type="button" class="filter" data-df="' + o[0] + '" aria-pressed="' + (p.f === o[0]) + '">' + o[1] + ' <small>' + counts[o[0]] + '</small></button>';
       }).join('') + '</div>' +
       '<div class="dsel"><label class="dscope"><span>Class</span><select class="dinput" id="dcls"><option value="all">All classes</option>' + D.kClasses.map(function (c) { return '<option value="' + esc(c.id) + '"' + (p.cls === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '</select></label>' +
       '<label class="dscope"><span>Indication</span><select class="dinput" id="dind"><option value="">Any indication</option>' + Object.keys(IS).map(function (k) { return '<option value="' + esc(k) + '"' + (p.ind === k ? ' selected' : '') + '>' + esc(IS[k]) + '</option>'; }).join('') + '</select></label></div>' +
       (LS.length ? '<div class="filters dlow" role="group" aria-label="Side-effect filters (Kaplan’s ratings)">' + LS.map(function (f) { return '<button type="button" class="filter" data-low="' + esc(f[0]) + '" aria-pressed="' + (p.low.indexOf(f[0]) >= 0) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' : '') +
-      (kOnly ? '<p class="dkonly">' + shownN + ' drug' + (shownN === 1 ? '' : 's') + ' match. Class, indication and side-effect filters use Kaplan’s chapter, so drugs only in Stahl are left out while they are on. <button type="button" class="btn btn--small" id="dclear">Clear filters</button></p>' : '') +
+      (kOnly ? '<p class="dkonly">' + shownN + ' drug' + (shownN === 1 ? '' : 's') + ' match. Class, indication and side-effect filters use the Kaplan section, so drugs it has no entry for are left out while they are on. <button type="button" class="btn btn--small" id="dclear">Clear filters</button></p>' : '') +
       '</div>' + body +
       (shownN ? '' : '<div class="empty"><h2>No drugs match</h2><p>Loosen a filter to see more.</p></div>') +
       '<p class="dempty" hidden>No drug matches that name.</p>' +
-      '<p class="dnote dkey"><span>Side-effect bars from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Stahl does not rate these, so Stahl-only drugs have no bars.</p></div>';
+      '<p class="dnote dkey"><span>Side-effect bars from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Stahl does not rate these, so drugs with only a Stahl entry have no bars. Drugs marked “Not in 12e” or “Listed only in 12e” are not described in Kaplan’s 12th edition, so their details and ratings are from later sources.</p></div>';
   }
   function afterList() {
     var m = document.getElementById('main'), q = m.querySelector('#dq');
@@ -240,9 +249,9 @@
           var gd = ds.filter(function (d) { return g.id ? d.k.group === g.id : !(c.groups || []).some(function (x) { return x.id === d.k.group; }); });
           if (!gd.length) return '';
           return '<section class="dgrp"><h2>' + esc(g.label) + '</h2>' + (dims.length ? '<div class="table-wrap"><table class="dtab dtab--grid"><thead><tr><th scope="col">Drug</th>' + dims.map(function (p) { return '<th scope="col">' + esc(p[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            gd.map(function (d) { return '<tr><th scope="row">' + drugLink(d) + (d.s ? '' : ' <span class="dcov dcov--k">K</span>') + '</th>' + dims.map(function (p) { var l = d.k.profile && d.k.profile[p[0]]; return '<td>' + (l ? pips(l, p[1]) + '<span class="sr-only"> ' + esc(LEVEL[l]) + '</span>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+            gd.map(function (d) { return '<tr><th scope="row">' + drugLink(d) + (not12(d) ? ' ' + mark12(d) : '') + (d.s || !in12(d) ? '' : ' <span class="dcov dcov--k">K</span>') + '</th>' + dims.map(function (p) { var l = d.k.profile && d.k.profile[p[0]]; return '<td>' + (l ? pips(l, p[1]) + '<span class="sr-only"> ' + esc(LEVEL[l]) + '</span>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
             '</tbody></table></div>' : '<ul class="drows">' + gd.map(rowHTML).join('') + '</ul>') + '</section>';
-        }).join('') + (dims.length ? '<p class="dnote dkey"><span>Levels from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Drugs marked K are not in Stahl’s library.</p>' : '');
+        }).join('') + (dims.length ? '<p class="dnote dkey"><span>Levels from Kaplan:</span> <span class="dkey__i">' + pips('L', 'Low') + ' low</span><span class="dkey__i">' + pips('M', 'Moderate') + ' moderate</span><span class="dkey__i">' + pips('H', 'High') + ' high</span><span class="dkey__i">' + pips('N', 'None') + ' none or minimal</span>. Drugs marked K are not in Stahl’s library. “Not in 12e” and “Listed only in 12e” mark drugs the 12th edition does not describe, so their levels are from later sources.</p>' : '');
       T = c.label + ' — PsychStudy Drugs';
     } else if (kind === 's-' && SFAM[id]) {
       var f = SFAM[id], fd = D.drugs.filter(function (d) { return d.fam === id; });
@@ -259,7 +268,7 @@
     var d = BY[id]; if (!d) return missing();
     var k = d.k, s = d.s, kc = kClassOf(d), kg = kGroupOf(d), sf = sFamOf(d);
     var brands = [];
-    if (k && k.brands && k.brands.length) brands.push(esc(k.brands.join(', ')) + ' ' + tag(K));
+    if (k && k.brands && k.brands.length) brands.push(esc(k.brands.join(', ')) + ' ' + (mark12(d) || tag(K)));
     if (s && s.brand) brands.push(esc(s.brand) + ' ' + tag(S));
     var chips = '';
     if (kc) chips += '<a class="chip" href="#/drugs/class/k-' + kc.id + '">' + esc(kc.label) + (kg ? ' · ' + esc(kg.short || kg.label) : '') + '</a>';
@@ -299,7 +308,7 @@
       block('Where the book says it', tag(S), s && s.facts && s.facts.length ? '<ul class="dlist">' + s.facts.map(function (f) { return '<li>' + fmt(f.text) + ' ' + sTag(f) + '</li>'; }).join('') + '</ul>' : '');
     var upd = updatesHTML(d);
     var open = '<p class="dacts dopen">' + (k ? '<a class="btn btn--small" href="kaplan/#/drugs/' + esc(k.id) + '">Open in Kaplan</a>' : '') + (s ? '<a class="btn btn--small" href="stahl/#/drugs/' + esc(s.id) + '">Open in Stahl</a>' : '') + '</p>';
-    var only = !k ? '<p class="callout dcall">Kaplan’s drug chapter has no entry for ' + esc(d.name) + '; everything below is from Stahl.</p>' : !s ? '<p class="callout dcall">Stahl’s drug library has no entry for ' + esc(d.name) + '; everything below is from Kaplan.</p>' : '';
+    var only = not12(d) ? '<p class="callout dcall">' + (k.book === 'list' ? 'Kaplan’s 12th edition only names ' + esc(d.name) + '; points tagged “Listed only in 12e” may come' : esc(d.name) + ' is not in Kaplan’s 12th edition; points tagged “Not in 12e” come') + ' from current labeling and later sources, not from the book.' + (s ? '' : ' Stahl’s drug library has no entry for it.') + '</p>' : !k ? '<p class="callout dcall">Kaplan’s drug chapter has no entry for ' + esc(d.name) + '; everything below is from Stahl.</p>' : !s ? '<p class="callout dcall">Stahl’s drug library has no entry for ' + esc(d.name) + '; everything below is from Kaplan.</p>' : '';
     var toc = [['dm', 'Mechanism', mech], ['du', 'Uses', uses], ['dx', 'Side effects and why', fx], ['dd', 'Dosing', dose], ['dn', 'Monitoring', mon], ['di', 'Interactions', inter], ['dp', 'Pearls', pearls], ['dup', 'Updates', upd]].filter(function (x) { return x[2]; });
     T = d.name + ' — PsychStudy Drugs';
     return '<div class="wrap page dpage">' + '<p class="crumb"><a href="#/drugs"><svg class="crumb__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Drugs</a></p>' +
@@ -325,7 +334,7 @@
         return '<tr><th scope="row">' + esc(label) + ' ' + tg + '</th>' + cells.map(function (c) { return '<td>' + (c || '<span class="dnone">—</span>') + '</td>'; }).join('') + '</tr>';
       }
       var topT = function (s) { return s && s.targets ? s.targets.slice().sort(function (a, b) { return (b.s || 0) - (a.s || 0); }).slice(0, 6).map(function (t) { return esc(D.targets[t.t] || t.t) + ' ' + esc(t.action) + ' ' + dots(t.s || 0); }).join('<br>') : ''; };
-      body = '<div class="table-wrap"><table class="dtab dtab--cmp"><thead><tr><th scope="col"><span class="sr-only">Field</span></th>' + ds.map(function (d) { return '<th scope="col">' + drugLink(d) + '<br>' + coverage(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      body = '<div class="table-wrap"><table class="dtab dtab--cmp"><thead><tr><th scope="col"><span class="sr-only">Field</span></th>' + ds.map(function (d) { return '<th scope="col">' + drugLink(d) + '<br>' + coverage(d) + (not12(d) ? ' ' + mark12(d) : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
         row('Class', tag(K), function (d) { var c = kClassOf(d), g = kGroupOf(d); return c ? esc(c.label) + (g ? '<br><span class="dnone">' + esc(g.short || g.label) + '</span>' : '') : ''; }) +
         row('Family', tag(S), function (d) { return d.s ? esc(d.s.group) : ''; }) +
         row('Mechanism', tag(K), function (d) { return d.k ? fmt(d.k.drill && d.k.drill.mech || d.k.mechanism) : ''; }) +
@@ -337,7 +346,7 @@
         row('Half-life', tag(K), function (d) { return d.k ? fmt(d.k.half || '') : ''; }) +
         row('Monitoring', tag(K), function (d) { return d.k ? fmt(d.k.drill && d.k.drill.mon !== '—' ? d.k.drill.mon : '') : ''; }) +
         row('Defining side effects', tag(K), function (d) { return d.k ? fmt(d.k.drill && d.k.drill.se || '') : ''; }) +
-        '</tbody></table></div><p class="dnote">Each row names its book. A dash means that book has nothing on it for that drug.</p>';
+        '</tbody></table></div><p class="dnote">Each row names its book. A dash means that book has nothing on it for that drug.' + (ds.some(not12) ? ' For drugs marked “Not in 12e” or “Listed only in 12e”, the Kaplan rows are from later sources, not from the 12th edition.' : '') + '</p>';
     } else body = '<p class="dnote">Choose two to four drugs. Tip: “Compare with…” on any drug page starts here with that drug filled in.</p>';
     T = 'Compare drugs — PsychStudy Drugs';
     return '<div class="wrap page dpage">' + head('Compare drugs', 'Two to four drugs side by side: Kaplan’s mechanism, side-effect profile, dose and monitoring next to Stahl’s binding profile and side effects with their reasons.', '#/drugs', 'Drugs') + tools('compare') + picker + body + '</div>';
@@ -396,6 +405,7 @@
     VIA_POOL = Object.keys(v); FX_POOL = f;
   }
   function dimsOf(text) { var o = []; for (var k in DIM_RE) if (DIM_RE[k].test(text)) o.push(k); return o; }
+  function lowLabel(s) { return s.replace(/^[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); }); }   // keeps EPS, QTc, CYP, GI
   function mechItems(scope) {
     pools();
     var out = [];
@@ -407,7 +417,7 @@
       var rows = effectRows(d);
       se.forEach(function (x, i) {
         var kRow = null; rows.forEach(function (r) { if (r.level && r.s.indexOf(x) >= 0) kRow = r; });
-        var kNote = kRow ? 'Kaplan rates ' + kRow.label.toLowerCase() + ' for ' + d.name + ': ' + (LEVEL[kRow.level] || kRow.level).toLowerCase() + '.' : '';
+        var kNote = kRow ? (not12(d) ? 'Rating of ' : 'Kaplan rates ') + lowLabel(kRow.label) + ' for ' + d.name + ': ' + (LEVEL[kRow.level] || kRow.level).toLowerCase() + '.' : '';
         out.push({ id: d.id + ':why' + i, d: d, kind: 'why', x: x, kNote: kNote, wrong: VIA_POOL.filter(function (v) { return ownVia.indexOf(v) < 0; }) });
         var wrongFx = FX_POOL.filter(function (f) { return f.d !== d.id && f.via !== plain(x.via) && !dimsOf(plain(f.e)).some(function (k) { return ownDims[k]; }); });
         if (wrongFx.length >= 3) out.push({ id: d.id + ':fx' + i, d: d, kind: 'fx', x: x, kNote: kNote, wrong: wrongFx.map(function (f) { return f.e; }) });

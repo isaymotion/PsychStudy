@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.2',
+    date: '2026-12-23',
+    title: 'Drug pages show what is really in Kaplan’s 12th edition',
+    items: [
+      { type: 'correction', text: 'Drugs: Kaplan + Stahl tagged 22 drugs, such as suvorexant and xanomeline–trospium, as if they were in Kaplan’s 12th edition. They are now marked “Not in 12e”, and 8 drugs the book only names are marked “Listed only in 12e”, as in the Kaplan section. Corrected count: 110 of the 255 drugs are in both books.', href: '#/drugs' },
+      { type: 'correction', text: 'Stahl: removed the Diagnostic helpers link, which opened an empty page. Stahl has no helpers; Kaplan and DSM-5-TR do.' },
+      { type: 'correction', text: 'Mechanism drill: abbreviations such as EPS and QTc keep their capitals in the answer notes.', href: '#/drugs/mech' }
+    ]
+  },
+  {
     version: '1.10.1',
     date: '2026-12-23',
     title: 'Cleaner Motivational Interviewing home',

@@ -28,7 +28,7 @@ Kaplan keeps Kaplan Study's storage prefix (`ks:v1:`), so a resident's flashcard
 
 ### Stahl section
 
-Every chapter's high-yield list and PDF handout, the mechanism, drug and clinical card decks, board questions, two-step vignettes, warm-up tests, topics and weak spots, daily review, exams, mistakes, reasoning questions, diagrams, teaching mode, all high-yield (PDF), and the library: drugs, receptors and targets, neurotransmitters, circuits, monitoring, mechanism grid, cheat sheets, diagnostic helpers, glossary and post-publication updates.
+Every chapter's high-yield list and PDF handout, the mechanism, drug and clinical card decks, board questions, two-step vignettes, warm-up tests, topics and weak spots, daily review, exams, mistakes, reasoning questions, diagrams, teaching mode, all high-yield (PDF), and the library: drugs, receptors and targets, neurotransmitters, circuits, monitoring, mechanism grid, cheat sheets, glossary and post-publication updates.
 
 **Cases & updates** replaces the study guide in each chapter: section titles with the chapter's clinical vignettes, interactive diagrams and post-publication updates (`data/chNN/selfcheck.js`). High yield is each chapter's first page; page chips open it. Stahl keeps its storage prefix (`sp:v1:`).
 
@@ -40,7 +40,7 @@ Every chapter's high-yield list and PDF, criteria, differential, specifier and c
 
 ### Drugs: Kaplan + Stahl (`#/drugs`)
 
-One page per drug (255: 124 in both books, 72 Kaplan only, 59 Stahl only), every field tagged with its book; side effects with Kaplan's rating beside Stahl's mechanism (rows join only where Stahl names the same effect; nothing is inferred); a mechanism-to-effect drill; compare 2 to 4 drugs; Kaplan class and Stahl family pages; one combined drug deck with spaced repetition (`p:v1:drugSRS`); and a printable monitoring sheet. The data in `drugs/data.js` is generated from the two book sections by `build/build_drugs.js` on the dev-tools branch; it and `drugs/view.js` load only when the tab opens, and can be downloaded for offline use on the Books page.
+One page per drug (255: 110 in both books, 64 Kaplan only, 73 Stahl only, 8 in neither; drugs that Kaplan's 12th edition does not cover are marked "Not in 12e"), every field tagged with its book; side effects with Kaplan's rating beside Stahl's mechanism (rows join only where Stahl names the same effect; nothing is inferred); a mechanism-to-effect drill; compare 2 to 4 drugs; Kaplan class and Stahl family pages; one combined drug deck with spaced repetition (`p:v1:drugSRS`); and a printable monitoring sheet. The data in `drugs/data.js` is generated from the two book sections by `build/build_drugs.js` on the dev-tools branch; it and `drugs/view.js` load only when the tab opens, and can be downloaded for offline use on the Books page.
 
 ## How it is put together
 
