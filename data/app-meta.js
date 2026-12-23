@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'PsychStudy',
   short: 'PsychStudy',
   tagline: 'Board, monthly quiz and Quiz Bee prep',
-  version: '1.9.3',
+  version: '1.10.0',
   repo: 'PsychStudy',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };

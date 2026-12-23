@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.0',
+    date: '2026-12-23',
+    title: 'Full screen from the sidebar button',
+    items: [
+      { type: 'feature', text: 'On computers and iPad landscape, press the sidebar button once to hide the menu and again for full screen: the top bar, menu and bottom tabs disappear and the page fills the screen. On iPad portrait one press does it. The round button in the top-right corner, or Esc, brings everything back.' }
+    ]
+  },
+  {
     version: '1.9.3',
     date: '2026-12-23',
     title: 'Top bar moved back up',

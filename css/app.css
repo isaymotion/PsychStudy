@@ -403,3 +403,24 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
 .ps-toast.is-on{opacity:1;transform:translate(-50%,0)}
 .kind--sub{color:var(--ink-3);font-weight:500}
 .result__meta,.suggest__meta{flex-wrap:wrap}
+
+/* ---------- Full screen: the sidebar button's last step (tablets and desktop) ----------
+   html.focus-mode hides every navigation bar so the page fills the screen; .focus-exit brings them back.
+   html.nav-collapsed is also set while in full screen, so the "sidebar hidden" layouts apply. */
+@media (min-width:721px) and (max-width:1099px){.collapse-btn{display:grid}}   /* tablets: the menu is a drawer, so one press goes straight to full screen */
+html.focus-mode{--wrap:none;--measure:none}   /* the page uses the whole width */
+html.focus-mode .topbar,html.focus-mode .sidenav,html.focus-mode .nav-backdrop,html.focus-mode .tabbar,
+html.focus-mode .readgrid .jumpnav,html.focus-mode details.jump,html.focus-mode div.jump:has(.jumpnav){display:none!important}
+html.focus-mode .readgrid{display:block!important}
+html.focus-mode :is(.home2,.narrow,.reading,.reading p,.pg__body,.search-page,.news__entry,.page__head){max-width:none}
+html.focus-mode .toolbar{padding-right:72px}   /* clear of the exit button */
+html.focus-mode :is(.home2 h1,.page__head h1){padding-right:52px}
+html.focus-mode body{padding-top:var(--sat)}
+html.focus-mode .site-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.focus-exit{position:fixed;z-index:80;top:calc(12px + var(--sat));right:calc(14px + env(safe-area-inset-right,0px));width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;border:1px solid rgba(255,255,255,.45);background:var(--night);color:var(--night-ink);box-shadow:0 6px 20px -6px rgba(0,0,0,.45);opacity:.92;transition:opacity .3s}
+.focus-exit[hidden],body.presenting .focus-exit,body.is-teaching .focus-exit{display:none}   /* presenter and teaching screens have their own Exit */
+.focus-exit svg{width:20px;height:20px}
+.focus-exit.is-idle{opacity:.5}
+.focus-exit:hover,.focus-exit:focus-visible{opacity:1}
+@media (prefers-reduced-motion:reduce){.focus-exit{transition:none}}
+@media print{.focus-exit{display:none!important}}
