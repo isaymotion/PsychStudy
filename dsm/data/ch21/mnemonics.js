@@ -12,7 +12,7 @@ SP.add("ch21", "mnemonics", [
       ["C", "CK up", "Creatine kinase at least 4 times the upper limit of normal is common; leukocytosis, acidosis and low serum iron may also appear"],
       ["D", "Dopamine blocker in the last 72 hours", "Exposure to an antipsychotic or other DRBA within 72 hours before symptoms"]
     ],
-    caveat: "DSM check: NMS has **no criteria set**; these are the manual's described features (p. 810). **No single lab result is specific**, CSF and imaging are usually normal and the EEG shows generalized slowing (p. 810). Mental status and neurological signs usually come **before** the systemic signs (p. 811)."
+    caveat: "NMS has **no criteria set**; these are the manual's described features (p. 810). **No single lab result is specific**, CSF and imaging are usually normal and the EEG shows generalized slowing (p. 810). Mental status and neurological signs usually come **before** the systemic signs (p. 811)."
   },
   {
     id: "m21-02", short: "EPS ladder: DAPT", name: "DAPT: hours, days, weeks, months", original: true, dx: "medication-induced-acute-dystonia", sec: "s21-timeline",
@@ -23,7 +23,7 @@ SP.add("ch21", "mnemonics", [
       ["P", "Parkinsonism: weeks", "Typically 2–4 weeks after starting a DRBA, usually by 3 months (a second peak near 1 year mainly with calcium channel blockers)"],
       ["T", "Tardive dyskinesia: months to years", "At least 3 months of exposure (1 month at age 60 or older); can also appear after the drug is stopped"]
     ],
-    caveat: "DSM check: these are **typical** windows, not strict cutoffs, except for TD's exposure and duration rules (pp. 808, 812, 813, 815–816). Dystonia, akathisia and MIP can also follow **lowering an anticholinergic** given against EPS (pp. 808, 812, 813). NMS sits apart: DRBA exposure **within 72 hours**, most cases in the first week, virtually all within 30 days (pp. 810–811)."
+    caveat: "These are **typical** windows, not strict cutoffs, except for TD's exposure and duration rules (pp. 808, 812, 813, 815–816). Dystonia, akathisia and MIP can also follow **lowering an anticholinergic** given against EPS (pp. 808, 812, 813). NMS sits apart: DRBA exposure **within 72 hours**, most cases in the first week, virtually all within 30 days (pp. 810–811)."
   },
   {
     id: "m21-03", short: "DRBAs: 1, 2, Gut, Amox", name: "1, 2, Gut, Amox: the dopamine receptor blocking agents", original: true, dx: "medication-induced-parkinsonism", sec: "s21-intro",
@@ -34,7 +34,7 @@ SP.add("ch21", "mnemonics", [
       ["Gut", "Antiemetic and promotility drugs", "prochlorperazine, promethazine, trimethobenzamide, thiethylperazine, metoclopramide"],
       ["Amox", "Amoxapine", "An antidepressant that also blocks dopamine receptors"]
     ],
-    caveat: "DSM check: the list is on p. 807. Newer antipsychotics may cause some movement disorders less often, but **they still occur** (p. 807). G21.11 applies to these agents; MIP from other drugs (calcium channel blockers, valproate, lithium, SSRIs, dopamine depleters) is **G21.19** (pp. 807–808)."
+    caveat: "The list is on p. 807. Newer antipsychotics may cause some movement disorders less often, but **they still occur** (p. 807). G21.11 applies to these agents; MIP from other drugs (calcium channel blockers, valproate, lithium, SSRIs, dopamine depleters) is **G21.19** (pp. 807–808)."
   },
   {
     id: "m21-04", short: "TD numbers: 4-3-1-4-8", name: "4-3-1-4-8: the tardive dyskinesia time rules", original: true, dx: "tardive-dyskinesia", sec: "s21-td",
@@ -46,7 +46,7 @@ SP.add("ch21", "mnemonics", [
       ["4", "4 weeks after an oral agent", "Onset may come during exposure or within 4 weeks of stopping an oral drug"],
       ["8", "8 weeks after a depot", "Or within 8 weeks of stopping a long-acting injectable"]
     ],
-    caveat: "DSM check: pp. 814–815. Withdrawal dyskinesia may remit; TD is considered once it lasts **at least 4 weeks** (p. 816). The differential section phrases the 1-month rule as 'middle-age and elderly' (p. 816), while the description says **60 or older** (p. 815). Any dyskinesia on an antipsychotic is **not automatically** TD (p. 815)."
+    caveat: "Pp. 814–815. Withdrawal dyskinesia may remit; TD is considered once it lasts **at least 4 weeks** (p. 816). The differential section phrases the 1-month rule as 'middle-age and elderly' (p. 816), while the description says **60 or older** (p. 815). Any dyskinesia on an antipsychotic is **not automatically** TD (p. 815)."
   },
   {
     id: "m21-05", short: "Discontinuation: FINISH", name: "FINISH: antidepressant discontinuation symptoms (Berber 1998)", source: "Berber MJ. FINISH: remembering the discontinuation syndrome. J Clin Psychiatry. 1998;59(5):255.", dx: "antidepressant-discontinuation", sec: "s21-discontinuation",
@@ -59,7 +59,7 @@ SP.add("ch21", "mnemonics", [
       ["S", "Sensory disturbances", "'Electric shock' sensations, tingling, tinnitus"],
       ["H", "Hyperarousal", "Anxiety, irritability, agitation"]
     ],
-    caveat: "DSM check: the manual says there are **no pathognomonic symptoms** and names, for SSRIs, **dizziness, tinnitus, 'electric shock' sensations, insomnia and acute anxiety**; for tricyclics, **cramping (cholinergic rebound) and rebound hypomania** (p. 818). Onset is usually **2–4 days** after the last dose, lasting **up to 2 weeks**, seldom beyond 3 (pp. 818–819). FINISH is Berber's published mnemonic, not a DSM list."
+    caveat: "The manual says there are **no pathognomonic symptoms** and names, for SSRIs, **dizziness, tinnitus, 'electric shock' sensations, insomnia and acute anxiety**; for tricyclics, **cramping (cholinergic rebound) and rebound hypomania** (p. 818). Onset is usually **2–4 days** after the last dose, lasting **up to 2 weeks**, seldom beyond 3 (pp. 818–819). FINISH is Berber's published mnemonic, not a DSM list."
   },
   {
     id: "m21-06", short: "Lithium tremor worse: SAFA + 3 Hs + P", name: "SAFA, three Hs and a P: what makes lithium tremor worse", original: true, dx: "medication-induced-postural-tremor", sec: "s21-tremor",
@@ -74,7 +74,7 @@ SP.add("ch21", "mnemonics", [
       ["H", "Hypothermia", "Low body temperature"],
       ["P", "Pheochromocytoma", "Catecholamine-secreting tumor"]
     ],
-    caveat: "DSM check: p. 817. Each of these can also **cause tremor by itself**, independent of the drug (p. 817). Do not confuse with the **risk factors** for lithium tremor: older age, high serum level, added antidepressant or DRBA, heavy caffeine, personal or family history of tremor, alcohol use disorder and anxiety (p. 817). A **coarse** tremor with twitching, fasciculations or ataxia suggests a level near toxicity (p. 817)."
+    caveat: "P. 817. Each of these can also **cause tremor by itself**, independent of the drug (p. 817). Do not confuse with the **risk factors** for lithium tremor: older age, high serum level, added antidepressant or DRBA, heavy caffeine, personal or family history of tremor, alcohol use disorder and anxiety (p. 817). A **coarse** tremor with twitching, fasciculations or ataxia suggests a level near toxicity (p. 817)."
   },
   {
     id: "m21-07", short: "NMS risk: DIRE PATH", name: "DIRE PATH: what raises the risk of neuroleptic malignant syndrome", original: true, dx: "nms", sec: "s21-nms-course",
@@ -89,7 +89,7 @@ SP.add("ch21", "mnemonics", [
       ["T", "Total dose high", "Higher total dosage"],
       ["H", "High-potency agent", "Greater risk than low-potency and atypical antipsychotics"]
     ],
-    caveat: "DSM check: p. 811. NMS can follow **any** antipsychotic or other DRBA, including metoclopramide and prochlorperazine, in people with or without a mental disorder, and it **usually occurs within the therapeutic dose range**. Genetic receptor findings have **not** been consistently replicated (p. 811)."
+    caveat: "P. 811. NMS can follow **any** antipsychotic or other DRBA, including metoclopramide and prochlorperazine, in people with or without a mental disorder, and it **usually occurs within the therapeutic dose range**. Genetic receptor findings have **not** been consistently replicated (p. 811)."
   },
   {
     id: "m21-08", short: "Akathisia signs: FRPS", name: "Fidget, Rock, Pace, can't Stay: what the examiner sees in akathisia", original: true, dx: "medication-induced-acute-akathisia", sec: "s21-akathisia",
@@ -100,6 +100,6 @@ SP.add("ch21", "mnemonics", [
       ["P", "Pace", "Pacing to relieve the restlessness"],
       ["S", "can't Stay still", "Unable to sit or stand still for at least several minutes; at worst, unable to hold any position for more than a few seconds"]
     ],
-    caveat: "DSM check: p. 813. The manual's description needs the **subjective** complaint (inner restlessness, mostly in the legs, urge to move, distress if asked to stay still) **plus at least one** observed movement, typically within **4 weeks** of starting or raising the drug. A dose **increase** tends to worsen akathisia but temporarily relieve TD (p. 814)."
+    caveat: "P. 813. The manual's description needs the **subjective** complaint (inner restlessness, mostly in the legs, urge to move, distress if asked to stay still) **plus at least one** observed movement, typically within **4 weeks** of starting or raising the drug. A dose **increase** tends to worsen akathisia but temporarily relieve TD (p. 814)."
   }
 ]);

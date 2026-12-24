@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.4',
+    date: '2026-12-24',
+    title: 'DSM-5-TR label corrections',
+    items: [
+      { type: 'correction', text: 'DSM-5-TR Mnemonics: 105 cards showed the words “DSM check” twice. They now show them once.', href: 'dsm/#/mnemonics' },
+      { type: 'correction', text: 'DSM-5-TR Reference library: the Time criteria tile said “304 time rules”. It lists 304 diagnoses, and now says so.', href: 'dsm/#/library' }
+    ]
+  },
+  {
     version: '1.10.3',
     date: '2026-12-24',
     title: 'DSM-5-TR case builder no longer assumes findings',

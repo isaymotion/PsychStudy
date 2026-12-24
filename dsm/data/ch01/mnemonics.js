@@ -9,7 +9,7 @@ SP.add("ch01", "mnemonics", [
       ["S", "Social", "Empathy, awareness of others, communication, friendships, social judgment"],
       ["P", "Practical", "Personal care, money, job duties, recreation, organizing tasks"]
     ],
-    caveat: "DSM check: severity comes from **adaptive functioning**, not IQ; Criterion B needs at least **one** domain needing ongoing support."
+    caveat: "Severity comes from **adaptive functioning**, not IQ; Criterion B needs at least **one** domain needing ongoing support."
   },
   {
     id: "m1-02", short: "ASD criteria A and B", name: "RNR + SIRS (3 of 3, 2 of 4)", original: true, dx: "asd", sec: "s1-asd-criteria",
@@ -23,7 +23,7 @@ SP.add("ch01", "mnemonics", [
       ["R", "Restricted interests (B3)", "Abnormal in intensity or focus"],
       ["S", "Sensory (B4)", "Hyper- or hyporeactivity, unusual sensory interests"]
     ],
-    caveat: "DSM check: A needs **all three**, B needs **two of four**; both can be met **by history**, but impairment must be **current**."
+    caveat: "A needs **all three**, B needs **two of four**; both can be met **by history**, but impairment must be **current**."
   },
   {
     id: "m1-03", short: "ADHD numbers", name: "6-6-12-2 (5 at 17)", original: true, dx: "adhd", sec: "s1-adhd-criteria",
@@ -35,7 +35,7 @@ SP.add("ch01", "mnemonics", [
       ["2", "Two settings", "Several symptoms in two or more"],
       ["5", "Five from 17", "Adolescents 17 and older and adults need five"]
     ],
-    caveat: "DSM check: the presentation (F90.0, F90.1, F90.2) is based on the **past 6 months**; symptoms must not be **solely** oppositional."
+    caveat: "The presentation (F90.0, F90.1, F90.2) is based on the **past 6 months**; symptoms must not be **solely** oppositional."
   },
   {
     id: "m1-04", short: "ASD specifiers", name: "SILAC", original: true, dx: "asd", sec: "s1-asd-criteria",
@@ -47,7 +47,7 @@ SP.add("ch01", "mnemonics", [
       ["A", "Associated with…", "A genetic, medical or environmental factor, or a neurodevelopmental, mental or behavioral problem"],
       ["C", "Catatonia", "Add F06.1"]
     ],
-    caveat: "DSM check: “associated with” records **clinical relevance**, not cause; code the associated medical condition too."
+    caveat: "“Associated with” records **clinical relevance**, not cause; code the associated medical condition too."
   },
   {
     id: "m1-05", short: "Social (pragmatic) communication deficits", name: "PACT", original: true, dx: "spcd", sec: "s1-spcd",
@@ -58,7 +58,7 @@ SP.add("ch01", "mnemonics", [
       ["C", "Conversation rules", "Turn-taking, rephrasing, storytelling"],
       ["T", "Take the hint", "Understanding inference, idioms, humor, metaphor"]
     ],
-    caveat: "DSM check: **all four** are required, and any current or past restricted, repetitive behavior means **ASD** instead."
+    caveat: "**All four** are required, and any current or past restricted, repetitive behavior means **ASD** instead."
   },
   {
     id: "m1-06", short: "Language disorder components", name: "VSD: Vocabulary, Sentences, Discourse", original: true, dx: "language-disorder", sec: "s1-language",
@@ -68,7 +68,7 @@ SP.add("ch01", "mnemonics", [
       ["S", "Sentence structure", "Grammar and word endings"],
       ["D", "Discourse", "Connecting sentences to explain, narrate or converse"]
     ],
-    caveat: "DSM check: exclude **hearing loss** first; a verbal–nonverbal discrepancy is **not** required."
+    caveat: "Exclude **hearing loss** first; a verbal–nonverbal discrepancy is **not** required."
   },
   {
     id: "m1-07", short: "Specific learning disorder numbers", name: "6 · 1.5 · 17", original: true, dx: "sld", sec: "s1-sld-criteria",
@@ -78,7 +78,7 @@ SP.add("ch01", "mnemonics", [
       ["1.5", "1.5 SD", "Below the mean (standard score ≤78) for greatest certainty"],
       ["17", "Age 17", "A documented history can replace standardized testing"]
     ],
-    caveat: "DSM check: 1.0 SD may be used with **converging evidence**; code each impaired domain separately (**F81.0, F81.81, F81.2**)."
+    caveat: "1.0 SD may be used with **converging evidence**; code each impaired domain separately (**F81.0, F81.81, F81.2**)."
   },
   {
     id: "m1-08", short: "Stereotypies versus tics", name: "Stereotypies are EaRly, Rhythmic, Fixed, Fun", original: true, dx: "stereotypic-movement", sec: "s1-stereotypic",
@@ -89,7 +89,7 @@ SP.add("ch01", "mnemonics", [
       ["F", "Fixed", "Same pattern; tics change over time"],
       ["F", "Fun", "Ego-syntonic and no premonitory urge; tics are usually unwelcome and preceded by an urge"]
     ],
-    caveat: "DSM check: **both** stereotypies and tics are reduced by distraction, so distraction does not separate them."
+    caveat: "**Both** stereotypies and tics are reduced by distraction, so distraction does not separate them."
   },
   {
     id: "m1-09", short: "Tic disorders", name: "Tourette’s = Two kinds, Twelve months, Teens", original: true, dx: "tourette", sec: "s1-tic-criteria",
@@ -99,7 +99,7 @@ SP.add("ch01", "mnemonics", [
       ["Twelve months", "More than 1 year", "Since the first tic, through tic-free gaps"],
       ["Teens", "Onset before 18", "Later onset: other specified tic disorder"]
     ],
-    caveat: "DSM check: hierarchy **Tourette’s → persistent → provisional**; once higher criteria are met, a lower diagnosis is never given."
+    caveat: "Hierarchy **Tourette’s → persistent → provisional**; once higher criteria are met, a lower diagnosis is never given."
   },
   {
     id: "m1-10", short: "Ages that matter", name: "3 · 5 · 12 · 17 · 18", original: true, dx: "adhd", sec: "s1-synthesis",
@@ -111,6 +111,6 @@ SP.add("ch01", "mnemonics", [
       ["17", "ADHD and SLD", "Five symptoms suffice; history may replace testing"],
       ["18", "Tics", "Onset before 18"]
     ],
-    caveat: "DSM check: autism is usually recognized at **12–24 months** and stuttering begins by **6** in 80%–90%."
+    caveat: "Autism is usually recognized at **12–24 months** and stuttering begins by **6** in 80%–90%."
   }
 ]);
