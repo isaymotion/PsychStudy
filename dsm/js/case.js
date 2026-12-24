@@ -68,35 +68,38 @@
   /* ---------- suggestions (inserted on request, then edited) ---------- */
   function sugg() {
     var t = tags(), c = C(), s = admStats(), psy = SP.casePsyEval ? SP.casePsyEval() : { P: {} };
+    /* Suggestions state only what was entered. Anything else is marked (if present), (if true) or (confirm). */
+    var sex = (c.pres || {}).sex || '', male = isMale(sex), med = t.olanzapine ? 'olanzapine' : 'medication';
     var subs = [], pastSubs = [];
     (c.subSel || []).forEach(function (id) {
       var e = SP.caseSubEval(id), nm = (e.r.specific || SP.caseApi.NAMES[id]).toLowerCase();
       if (id === 'tobacco' && !e.r.specific) nm = 'tobacco';
-      if (e.status === 'current') { if (e.sev) subs.push(e.sev === 'mild' ? nm : 'heavy ' + nm); } else pastSubs.push(nm);
+      if (e.status === 'current') { if (e.sev) subs.push(nm); } else pastSubs.push(nm);
     });
     var G = {};
-    G['Predisposing|Biological'] = ['Family history of psychiatric illness (if present)', t.amphetamine ? 'Methamphetamine use in adolescence' : '', 'Male sex, early-adult onset'].filter(Boolean).join('; ');
-    G['Precipitating|Biological'] = [t.nonadherence ? 'Stopping olanzapine before admission' : '', t.alcohol ? 'Heavy drinking' : '', t.tobacco ? 'Resuming smoking, which lowers olanzapine levels (CYP1A2 induction)' : ''].filter(Boolean).join('; ');
-    G['Perpetuating|Biological'] = [t.nonadherence ? 'Recurrent nonadherence; oral regimen' : '', t.alcohol ? 'Ongoing alcohol use disorder' : '', t.tobacco ? 'Tobacco use disorder' : '', 'Medication side effects (weight gain, sedation)'].filter(Boolean).join('; ');
-    G['Protective|Biological'] = 'Clear response to olanzapine when taken; no major medical illness';
-    G['Predisposing|Psychological'] = 'Premorbid personality traits; early adversity (if present)';
-    G['Precipitating|Psychological'] = 'Belief that he no longer needs medication';
-    G['Perpetuating|Psychological'] = 'Poor insight into illness; low motivation; cognitive impairment';
+    G['Predisposing|Biological'] = ['Family history of psychiatric illness (if present)', t.amphetamine ? 'Methamphetamine use' : '', male ? 'Male sex' : ''].filter(Boolean).join('; ');
+    G['Precipitating|Biological'] = [t.nonadherence ? 'Stopping or reducing ' + med + ' before admission' : '', t.alcohol ? 'Alcohol use' : '', t.tobacco ? 'Smoking' + (t.olanzapine || t.clozapine ? ', which lowers ' + (t.olanzapine ? 'olanzapine' : 'clozapine') + ' levels (CYP1A2 induction)' : '') : ''].filter(Boolean).join('; ');
+    G['Perpetuating|Biological'] = [t.nonadherence ? 'Nonadherence to medication' : '', t.alcohol ? 'Alcohol use disorder' : '', t.tobacco ? 'Tobacco use disorder' : '', 'Medication side effects (if present)'].filter(Boolean).join('; ');
+    G['Protective|Biological'] = 'Clear response to ' + med + ' when taken (if true); no major medical illness (if true)';
+    G['Predisposing|Psychological'] = 'Premorbid personality traits (if present); early adversity (if present)';
+    G['Precipitating|Psychological'] = 'Belief that medication is no longer needed (if present)';
+    G['Perpetuating|Psychological'] = 'Poor insight into illness (if present); low motivation (if present); cognitive impairment (if present)';
     G['Protective|Psychological'] = 'Recognizes some early warning signs when well (if present)';
-    G['Predisposing|Socio-cultural'] = 'Low educational or occupational attainment; stigma';
-    G['Precipitating|Socio-cultural'] = 'Conflict at home; loss of supervision of medication';
-    G['Perpetuating|Socio-cultural'] = 'Cost and access to medicines; limited follow-up; peers who drink or smoke';
-    G['Protective|Socio-cultural'] = 'Involved family; access to a mental health service';
+    G['Predisposing|Socio-cultural'] = 'Low educational or occupational attainment (if present); stigma (if present)';
+    G['Precipitating|Socio-cultural'] = 'Conflict at home (if present); loss of supervision of medication (if present)';
+    G['Perpetuating|Socio-cultural'] = 'Cost and access to medicines (if present); limited follow-up (if present); peers who drink or smoke (if present)';
+    G['Protective|Socio-cultural'] = 'Involved family (if present); access to a mental health service (if present)';
     G['Protective|Spiritual'] = 'Religious community and faith as support (if present)';
+    var ind = t.amphetamine ? ['Methamphetamine-induced psychotic disorder', 'Methamphetamine use'] : t.cocaine ? ['Cocaine-induced psychotic disorder', 'Cocaine use'] : ['Substance/medication-induced psychotic disorder', 'Substance or medication use (if present)'];
     var ddx = [
-      ['Schizoaffective disorder', 'Recurrent psychosis with relapses', 'No mood episodes for a majority of the illness (Criterion D of schizophrenia met)'],
-      ['Bipolar I disorder with psychotic features', 'Aggression and agitation during relapses', 'No distinct manic episodes with decreased need for sleep and elevated mood'],
-      [t.amphetamine || t.cocaine ? 'Methamphetamine-induced psychotic disorder' : 'Substance/medication-induced psychotic disorder', t.amphetamine ? 'History of methamphetamine use' : 'Substance use history', 'Psychosis recurs years after stopping and persists beyond 1 month of abstinence'],
-      t.alcohol ? ['Alcohol-induced psychotic disorder', 'Heavy drinking', 'Psychosis is not confined to intoxication or withdrawal'] : null,
-      ['Psychotic disorder due to another medical condition', 'Must be excluded', 'No neurological signs; normal workup']
+      ['Schizoaffective disorder', 'Psychosis with mood symptoms (if present)', 'No mood episodes for a majority of the illness (confirm)'],
+      ['Bipolar I disorder with psychotic features', 'Agitation or elevated mood (if present)', 'No distinct manic episodes with decreased need for sleep and elevated mood (confirm)'],
+      [ind[0], ind[1], 'Psychosis persists beyond about 1 month of abstinence (confirm)'],
+      t.alcohol ? ['Alcohol-induced psychotic disorder', 'Alcohol use', 'Psychosis is not confined to intoxication or withdrawal (confirm)'] : null,
+      ['Psychotic disorder due to another medical condition', 'Must be excluded', 'No neurological signs; normal workup (confirm)']
     ].filter(Boolean);
     var goals = {
-      imm: ['Ensure safety of patient and others; manage aggression with the least restrictive measures', t.alcohol ? 'Prevent and monitor alcohol withdrawal (CIWA-Ar), give thiamine' : '', 'Resume antipsychotic treatment and reduce psychotic symptoms'].filter(Boolean),
+      imm: ['Ensure safety of patient and others; manage aggression with the least restrictive measures', t.alcohol ? 'Prevent and monitor alcohol withdrawal (CIWA-Ar), give thiamine' : '', 'Start or resume antipsychotic treatment and reduce psychotic symptoms'].filter(Boolean),
       short: ['Achieve remission of positive symptoms', t.nonadherence ? 'Start a long-acting injectable antipsychotic before discharge' : '', 'Psychoeducation for patient and family on relapse signs', t.alcohol || t.tobacco ? 'Begin treatment of ' + subs.filter(function (x) { return /alcohol|tobacco/.test(x); }).join(' and ') + ' use' : ''].filter(Boolean),
       long: ['Prevent relapse and readmission', 'Sustain adherence and abstinence', 'Restore social and occupational functioning', 'Monitor metabolic health']
     };
@@ -110,18 +113,21 @@
       'Family psychoeducation; crisis and relapse-prevention plan; close follow-up within 7 days of discharge; consider assertive community treatment.'
     ].filter(Boolean);
     var prog = {
-      good: ['Clear response to olanzapine', 'Family involvement', 'Acute onset of relapses with full remission between episodes (if true)'],
-      poor: [s.n ? s.n + ' readmissions' : 'Multiple readmissions', 'Repeated nonadherence and poor insight', t.alcohol || t.tobacco ? 'Comorbid substance use' : '', s.viol ? 'Violence when unwell' : '', 'Male sex, early onset'].filter(Boolean)
+      good: ['Clear response to ' + med + ' (if true)', 'Family involvement (if true)', 'Acute onset of relapses with full remission between episodes (if true)'],
+      poor: [s.n > 1 ? s.n + ' admissions' : '', t.nonadherence ? 'Nonadherence to medication' : '', 'Poor insight (if true)', t.alcohol || t.tobacco ? 'Comorbid substance use' : '', s.viol ? 'Violence when unwell' : '', male ? 'Male sex' : '', 'Early onset (if true)'].filter(Boolean)
     };
     var oneliner = (function () {
       var p = c.pres || {};
+      var dx = SP.casePsyLine && SP.casePsyLine() ? ' with schizophrenia' : psy.nA ? ' with psychotic symptoms' : '';   // named only from the schizophrenia assessment
       var dur = psy.P && psy.P.onset ? ', ill since ' + psy.P.onset : '';
-      return (p.alias || 'The patient') + ', a ' + (p.age || '__') + '-year-old ' + (p.sex || 'man') + ' with schizophrenia' + dur +
-        (s.n ? ', on his ' + ordinal(s.n) + ' admission' : '') + (s.non ? ', ' + (s.non === s.n ? 'each admission' : s.non + ' of ' + s.n + ' admissions') + ' following nonadherence to ' + (t.olanzapine ? 'olanzapine' : 'antipsychotics') : '') +
-        (subs.length ? ', with ' + joinAnd(subs) + ' use' : '') + (pastSubs.length ? (subs.length ? ' and past ' : ', with past ') + joinAnd(pastSubs) + ' use' : '') + ', admitted for ' + (p.reason || 'psychosis with aggression') + '.';
+      return (p.alias || 'The patient') + ', a ' + (p.age || '__') + '-year-old ' + (p.sex || 'patient') + dx + dur +
+        (s.n ? ', on the ' + ordinal(s.n) + ' admission' : '') + (s.non ? ', ' + (s.non === s.n ? (s.n > 1 ? 'each admission' : 'this admission') : s.non + ' of ' + s.n + ' admissions') + ' following nonadherence to ' + med : '') +
+        (subs.length ? ', with ' + joinAnd(subs) + ' use' : '') + (pastSubs.length ? (subs.length ? ' and past ' : ', with past ') + joinAnd(pastSubs) + ' use' : '') + ', admitted for ' + (p.reason || '[reason for admission]') + '.';
     })();
     return { grid: G, ddx: ddx, goals: goals, plans: plans, prog: prog, oneliner: oneliner };
   }
+  function isMale(x) { return /^\s*(m|man|male|boy|lalaki)\b/i.test(x || ''); }
+  function isFemale(x) { return /^\s*(f|woman|female|girl|babae)\b/i.test(x || ''); }
   function joinAnd(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 
@@ -175,7 +181,7 @@
     if (!c.adm.length) for (var i = 0; i < 3; i++) c.adm.push({});
     var lines = dxLines();
     var T = SP.tools.teaching;
-    var html = '<div class="wrap page as-page">' + K.head('Case presentation builder', 'Prepares the parts of the case protocol that need clinical reasoning, using what you entered in the substance and schizophrenia tools. Insert suggestions, then edit them to fit your patient. Send the result to PsychInterview, which holds the full protocol and builds the slides.', 'Case presentation') + K.privacy() +
+    var html = '<div class="wrap page as-page">' + K.head('Case presentation builder', 'Prepares the parts of the case protocol that need clinical reasoning, using what you entered in the substance and schizophrenia tools. The suggestions are written for schizophrenia and related psychotic disorders. They use what you entered and mark the rest “if present”, “if true” or “confirm”: check each one, then edit or delete it. Send the result to PsychInterview, which holds the full protocol and builds the slides.', 'Case presentation') + K.privacy() +
       '<nav class="as-toc"><a href="#cp-basics">Basics</a><a href="#cp-hosp">Hospitalizations</a><a href="#cp-dx">Diagnosis</a><a href="#cp-ddx">Differentials</a><a href="#cp-form">Formulation</a><a href="#cp-risk">Risk & prognosis</a><a href="#cp-plan">Goals & plan</a><a href="#cp-disc">Discussion</a><a href="#cp-send">Print & send</a></nav>' +
       sect('cp-basics', 'Title, objectives and one-liner',
         '<div class="as-row">' + txt('pres.title', 'Case title', 'The Revolving Door: Relapse, Nonadherence and Violence in Schizophrenia') + '</div>' +
@@ -355,7 +361,7 @@
       '<div class="as-hand__cols"><div>' +
       (d.oneliner ? '<h2>Identifying data</h2><p>' + esc(d.oneliner) + '</p>' : '') +
       (d.admissions.length ? '<h2>Hospitalization history</h2>' + timelineSVG() + '<p><strong>' + esc(d.stats) + '</strong></p>' : '') +
-      (d.adherence.reasons.length || d.adherence.words ? '<h2>Why he stops treatment</h2><p>' + esc(d.adherence.reasons.join('; ')) + (d.adherence.words ? ' <em>' + esc(d.adherence.words) + '</em>' : '') + '</p>' : '') +
+      (d.adherence.reasons.length || d.adherence.words ? '<h2>Why treatment stops</h2><p>' + esc(d.adherence.reasons.join('; ')) + (d.adherence.words ? ' <em>' + esc(d.adherence.words) + '</em>' : '') + '</p>' : '') +
       (d.subRows.length ? '<h2>Substance history</h2>' + li(d.subRows.map(function (r) { return '<strong>' + esc(r.name) + '</strong> (' + esc(r.status.toLowerCase()) + '): ' + esc(r.summary.replace(/ \((?:[^()]|\([^)]*\))*\)/, '')); })) : '') +
       (d.lines.length ? '<h2>Working diagnosis</h2>' + li(d.lines.map(function (l) { return (l.code ? '<strong>' + esc(l.code) + '</strong> ' : '') + esc(l.text); })) : '') +
       (d.ddx.length ? '<h2>Differentials considered</h2><p>' + esc(d.ddx.map(function (r) { return r[0]; }).join('; ')) + '</p>' : '') +
@@ -462,7 +468,7 @@
   function renderScript() {
     var d = compile(), c = C(), p = c.pres || {}, s = admStats(), t = tags();
     var total = Number(p.minutes) || 45, qaMin = Number(p.qaMinutes) || 20;
-    var who = p.alias || 'the patient', hePr = /woman|female|she/i.test(p.sex || '') ? 'she' : 'he', his = hePr === 'she' ? 'her' : 'his';
+    var who = p.alias || 'the patient', hePr = isFemale(p.sex) ? 'she' : isMale(p.sex) ? 'he' : 'the patient', his = isFemale(p.sex) ? 'her' : isMale(p.sex) ? 'his' : 'the patient’s';
     var subNames = d.subRows.map(function (r) { return r.name.toLowerCase(); });
     var Q = function (re) { return d.questions.filter(function (x) { return re.test(x.q); }); };
     var seg = function (title, w, say, trans, qs, tip) { return { title: title, w: w, say: say, trans: trans || '', qs: qs || [], tip: tip || '' }; };
@@ -470,27 +476,27 @@
       seg('Title', 0.5, 'Good morning. I am ' + (p.presenter || '[name]') + ', and I will present ' + (d.title ? '“' + d.title + '”' : 'the case of ' + who) + ', supervised by ' + ([p.supervisor, p.supResident].filter(Boolean).join(' and ') || '[supervisors]') + '.', 'Let me start with what we hope to achieve.'),
       seg('Objectives', 0.8, d.objectives.length ? 'By the end of this presentation, we aim ' + d.objectives.map(function (o) { return o.replace(/^to /i, 'to '); }).join('; ') + '.' : '[Read the 2–3 objectives.]', 'Let me introduce our patient.'),
       seg('Identifying data, chief complaint, sources', 1.5, (d.oneliner || '[One-liner.]') + ' ' + hePr.charAt(0).toUpperCase() + hePr.slice(1) + ' was brought in because [chief complaint, in the patient’s or informant’s words]. Sources were [patient and family], with [good/fair] reliability.', 'To understand how we got here, let me take you through the history of present illness.', [], 'Pause after the one-liner: it is the frame for everything that follows.'),
-      seg('Premorbid personality', 1, '[Before the illness: temperament, school and work, friends, interests.] This matters because it shows the level of functioning he has lost (Criterion B).', ''),
-      seg('History of present illness', 6, '[Tell it as a story: onset at age __ in ' + ((c.psy || {}).onset || '____') + ', first symptoms, the first admission, then this episode: when ' + hePr + ' stopped medication, the first warning signs, how long until psychosis and aggression, and what led to admission.] Keep dates and the trigger of this admission clear.', 'This was not ' + his + ' first admission.', [], 'End the HPI with the event that brought him in; the consultants will want the trigger.'),
+      seg('Premorbid personality', 1, '[Before the illness: temperament, school and work, friends, interests.] This matters because it is the baseline for judging any loss of functioning (Criterion B).', ''),
+      seg('History of present illness', 6, '[Tell it as a story: onset at age __ in ' + ((c.psy || {}).onset || '____') + ', first symptoms, the first admission, then this episode: medication taken or stopped, the first warning signs, how the symptoms developed, and what led to admission.] Keep dates and the trigger of this admission clear.', s.n > 1 ? 'This was not ' + his + ' first admission.' : 'Let me turn to the past psychiatric history.', [], 'End the HPI with the event that led to admission; the consultants will want the trigger.'),
       seg('Past psychiatric history', 3, (s.n ? 'This is ' + his + ' ' + ordinal(s.n) + ' admission. ' : '') + (d.medTrials ? 'Medication history: ' + d.medTrials.replace(/\n/g, '; ') + '. ' : '') + '[Past diagnoses, treatments, response, adherence.]', 'I have put all the admissions on one timeline.', Q(/established nonadherence/)),
-      seg('Hospitalization timeline', 3, (d.stats || '[Summary of admissions.]') + ' The colors show the pattern: almost every admission followed stopping medication, and the rings mark violence. ' + (s.median != null ? 'On average, ' + hePr + ' was readmitted about every ' + yrs(s.median) + '.' : ''), 'Substance use is part of this pattern.', Q(/oral olanzapine and discharge/), 'This is your key slide: let it sit for a few seconds before speaking.'),
-      seg('Substance history', 3, d.subRows.length ? d.subRows.map(function (r) { return r.name + ': ' + (r.pattern ? r.pattern + '; ' : '') + r.summary + '.'; }).join(' ') : '[Substances, amount, pattern, last use, criteria.]', 'Next, the family history.', Q(/smoking affect|alcohol use disorder\?/), t.tobacco ? 'Mention that smoking lowers olanzapine levels (CYP1A2): it links his smoking to his relapses.' : ''),
+      seg('Hospitalization timeline', 3, (d.stats || '[Summary of admissions.]') + ' The colors show whether medication was being taken before each admission, and the rings mark threats or violence. ' + (s.median != null ? 'On average, ' + hePr + ' was readmitted about every ' + yrs(s.median) + '.' : ''), d.subRows.length ? 'Next, the substance history.' : '', Q(/oral medication and discharge/), 'This is your key slide: let it sit for a few seconds before speaking.'),
+      seg('Substance history', 3, d.subRows.length ? d.subRows.map(function (r) { return r.name + ': ' + (r.pattern ? r.pattern + '; ' : '') + r.summary + '.'; }).join(' ') : '[Substances, amount, pattern, last use, criteria.]', 'Next, the family history.', Q(/smoking affect|alcohol use disorder\?/), t.tobacco && (t.olanzapine || t.clozapine) ? 'Mention that smoking lowers olanzapine and clozapine levels (CYP1A2).' : ''),
       seg('Past medical history', 0.7, '[Medical illnesses, allergies, current non-psychiatric medicines; head injury or seizures.]', ''),
-      seg('Family history, genogram and profile', 2, '[Psychiatric illness in the family; who lives with him; relationships; who supervises his medicines.]', 'Let me now go through his development.'),
-      seg('Anamnesis (personal and social history)', 3.5, '[Infancy and childhood, adolescence (school, methamphetamine use), adulthood (work, relationships), current psychosocial situation, religion, sexual and legal history.]', 'On examination…', [], 'Keep anamnesis brief and selective: what predisposes and what perpetuates.'),
+      seg('Family history, genogram and profile', 2, '[Psychiatric illness in the family; who lives with the patient; relationships; who supervises the medicines.]', 'Let me now go through ' + his + ' development.'),
+      seg('Anamnesis (personal and social history)', 3.5, '[Infancy and childhood, adolescence (school, substance use), adulthood (work, relationships), current psychosocial situation, religion, sexual and legal history.]', 'On examination…', [], 'Keep anamnesis brief and selective: what predisposes and what perpetuates.'),
       seg('Review of systems, physical and neurological examination', 1, '[Pertinent findings: vital signs, signs of withdrawal, EPS, weight and BMI.]', ''),
-      seg('Mental status examination', 3, '[Appearance and behavior, speech, mood and affect, thought process and content (delusions), perception (hallucinations), cognition, insight and judgment.] Emphasize insight: it explains the nonadherence.', 'This led to our admitting impression.', Q(/capacity/)),
+      seg('Mental status examination', 3, '[Appearance and behavior, speech, mood and affect, thought process and content (delusions), perception (hallucinations), cognition, insight and judgment.]' + (t.nonadherence ? ' Emphasize insight: it may help explain the nonadherence.' : ''), 'This led to our admitting impression.', Q(/capacity/)),
       seg('Admitting impression and course in the wards', 3, '[Admitting impression; hospital-day highlights: medicines started and doses, response, aggression management, withdrawal monitoring' + (t.alcohol ? ' (CIWA-Ar)' : '') + ', current status.]', 'Here are the key laboratory results.'),
       seg('Laboratory and ancillary results', 1, '[Pertinent labs: CBC, liver and renal function, electrolytes, glucose and lipids (metabolic baseline), ECG, urine drug screen.]', 'Putting it all together, these are the salient features.'),
-      seg('Salient features', 1.2, '[Pertinent positives and negatives: psychosis with aggression, multiple relapses after nonadherence, substance use; absence of mood episodes, medical cause or current stimulant use.]', 'We considered the following differentials.'),
+      seg('Salient features', 1.2, '[Pertinent positives and negatives: psychotic symptoms and their duration, relapses, adherence, substance use, mood episodes, medical causes.]', 'We considered the following differentials.'),
       seg('Differentials', 2, d.ddx.length ? d.ddx.map(function (r) { return r[0] + ': more likely because ' + (r[1] || '…') + '; less likely because ' + (r[2] || '…') + '.'; }).join(' ') : '[Each differential, for and against.]', 'This brings us to our working diagnosis.', Q(/substance-induced|schizoaffective/)),
-      seg('Working diagnosis', 1.5, d.lines.length ? d.lines.map(function (l) { return (l.code ? l.code + ' ' : '') + l.text; }).join('. ') + '.' : '[Diagnosis with specifiers and codes.]', 'Why did this happen, and why does it keep happening?', Q(/course specifier/), 'Say the specifiers aloud, slowly.'),
-      seg('Biopsychosocial formulation', 3, d.integrated || '[Walk through the grid row by row: predisposing, precipitating, perpetuating, protective, across biological, psychological, socio-cultural and spiritual. End with one sentence that ties it together.]', 'Given this, what is his risk?'),
-      seg('Risk assessment', 1.3, (d.risk.v ? 'Violence risk is ' + d.risk.v.toLowerCase() + '. ' : '') + (d.risk.s ? 'Suicide risk is ' + d.risk.s.toLowerCase() + '. ' : '') + (d.risk.chronic.length ? 'Historical factors: ' + d.risk.chronic.join('; ') + '. ' : '') + (d.risk.protective.length ? 'Protective: ' + d.risk.protective.join('; ') + '.' : ''), 'And his prognosis.', Q(/violence risk/)),
+      seg('Working diagnosis', 1.5, d.lines.length ? d.lines.map(function (l) { return (l.code ? l.code + ' ' : '') + l.text; }).join('. ') + '.' : '[Diagnosis with specifiers and codes.]', s.n > 1 ? 'Why did this happen, and why does it keep happening?' : 'Why did this happen?', Q(/course specifier/), 'Say the specifiers aloud, slowly.'),
+      seg('Biopsychosocial formulation', 3, d.integrated || '[Walk through the grid row by row: predisposing, precipitating, perpetuating, protective, across biological, psychological, socio-cultural and spiritual. End with one sentence that ties it together.]', 'Given this, what is ' + his + ' risk?'),
+      seg('Risk assessment', 1.3, (d.risk.v ? 'Violence risk is ' + d.risk.v.toLowerCase() + '. ' : '') + (d.risk.s ? 'Suicide risk is ' + d.risk.s.toLowerCase() + '. ' : '') + (d.risk.chronic.length ? 'Historical factors: ' + d.risk.chronic.join('; ') + '. ' : '') + (d.risk.protective.length ? 'Protective: ' + d.risk.protective.join('; ') + '.' : ''), 'And ' + his + ' prognosis.', Q(/violence risk/)),
       seg('Prognosis', 1, (d.progRating ? d.progRating + '. ' : '') + (d.prognosis || '[Good and poor prognostic factors.]'), 'Our goals and plan address each driver of relapse.', Q(/prognosis/)),
       seg('Goals and plan of management', 3.5, (d.goals.imm.length ? 'Immediate: ' + d.goals.imm.join('; ') + '. ' : '') + (d.goals.short.length ? 'Short term: ' + d.goals.short.join('; ') + '. ' : '') + (d.goals.long.length ? 'Long term: ' + d.goals.long.join('; ') + '. ' : '') + (d.plans ? 'Plans: ' + linesOf(d.plans).join(' ') : ''), 'I would like to end with a short discussion.', Q(/Which LAI|clozapine/)),
-      seg('Discussion', Math.min(12, Math.max(6, d.points.length * 1.5)), d.points.length ? d.points.map(function (x) { return x.title + '. ' + plainMd(x.text); }).join('\n\n') : (d.discussion || '[Three or four evidence points tied back to the patient.]'), 'In summary…', [], 'Tie every evidence point back to him: “For our patient, this means…”.'),
-      seg('Summary, references and thank you', 1, 'In summary, we presented ' + (d.oneliner ? d.oneliner.replace(/\.$/, '') : 'this patient') + '. The way out of the revolving door is to treat the causes of relapse, not just the relapse: sustained treatment' + (t.nonadherence ? ' with a long-acting injectable' : '') + (t.alcohol || t.tobacco ? ', treatment of ' + subNames.filter(function (x) { return /alcohol|tobacco/.test(x); }).join(' and ') + ' use' : '') + ', and family and community support. Thank you; I welcome your questions.', '')
+      seg('Discussion', Math.min(12, Math.max(6, d.points.length * 1.5)), d.points.length ? d.points.map(function (x) { return x.title + '. ' + plainMd(x.text); }).join('\n\n') : (d.discussion || '[Three or four evidence points tied back to the patient.]'), 'In summary…', [], 'Tie every evidence point back to the patient: “For our patient, this means…”.'),
+      seg('Summary, references and thank you', 1, 'In summary, we presented ' + (d.oneliner ? d.oneliner.replace(/\.$/, '') : 'this patient') + (s.n > 1 ? '. The way out of repeated admissions is to treat the causes of relapse, not just the relapse: sustained treatment' : '. The aim is to prevent relapse: sustained treatment') + (t.nonadherence ? ' with a long-acting injectable' : '') + (t.alcohol || t.tobacco ? ', treatment of ' + subNames.filter(function (x) { return /alcohol|tobacco/.test(x); }).join(' and ') + ' use' : '') + ', and family and community support. Thank you; I welcome your questions.', '')
     ];
     var W = L.reduce(function (a, x) { return a + x.w; }, 0), clock = 0;
     L.forEach(function (x) { x.min = x.w / W * total; x.start = clock; clock += x.min; });

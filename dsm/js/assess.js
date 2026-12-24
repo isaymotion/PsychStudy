@@ -215,11 +215,11 @@
       return '<li class="as-crit"><label class="as-check"><input type="checkbox" data-k="' + p + 'crit.' + c.n + '"><span><strong>' + c.n + '. ' + esc(c.short) + '</strong> ' + esc(c.text) +
         (c.rx && s.rx ? ' <em class="as-rx">Not counted if taken as prescribed.</em>' : '') + '</span></label>' +
         '<p class="as-ask">' + esc(q(s, c.ask)) + (c.tip ? ' <span class="muted">' + esc(c.tip) + '</span>' : '') + '</p>' +
-        '<input class="as-note" type="text" placeholder="Evidence (what he said or did)" data-k="' + p + 'note.' + c.n + '"></li>';
+        '<input class="as-note" type="text" placeholder="Evidence (what the patient said or did)" data-k="' + p + 'note.' + c.n + '"></li>';
     }).join('');
     var wd = '';
     if (s.wd) {
-      wd = '<div class="as-wd" data-wdbox="' + s.id + '"><h3>Withdrawal now</h3>' + chk(p + 'wd.on', 'He is in withdrawal from ' + esc(s.noun) + ' (assess now)') +
+      wd = '<div class="as-wd" data-wdbox="' + s.id + '"><h3>Withdrawal now</h3>' + chk(p + 'wd.on', 'The patient is in withdrawal from ' + esc(s.noun) + ' (assess now)') +
         '<div class="as-wd__body"><p class="muted">' + esc(s.wd.timing) + (s.wd.need ? ' Needs <strong>' + (s.wd.required ? s.wd.required.toLowerCase() + ' plus ' : '') + s.wd.need + ' or more</strong> of these.' : '') + '</p>' +
         (s.wd.required ? chk(p + 'wd.req', '<strong>' + esc(s.wd.required) + '</strong>') : '') +
         '<div class="as-grid2">' + s.wd.signs.map(function (x, i) { return chk(p + 'wd.signs.' + i, esc(x)); }).join('') + '</div>' +
@@ -335,28 +335,28 @@
   function renderPsychosis() {
     var Z = SP.tools.schizo;
     var group = function (title, key, list) { return '<fieldset class="as-fs"><legend>' + title + '</legend><div class="as-grid2">' + list.map(function (x, i) { return chk('psy.' + key + '.' + i, esc(x)); }).join('') + '</div></fieldset>'; };
-    var html = '<div class="wrap page as-page">' + head('Schizophrenia assessment', 'Work through the criteria, course and current severity, then the two questions that drive a relapsing course: why he stops treatment, and how risky he is when he does.', 'Schizophrenia') + privacy() +
+    var html = '<div class="wrap page as-page">' + head('Schizophrenia assessment', 'Work through the criteria, course and current severity, then the two questions that drive a relapsing course: why treatment stops, and how risky the patient is when it does.', 'Schizophrenia') + privacy() +
       '<nav class="as-toc"><a href="#ps-dx">Diagnosis</a><a href="#ps-sev">Severity</a><a href="#ps-ind">Induced or independent</a><a href="#ps-adh">Adherence</a><a href="#ps-risk">Risk</a></nav>' +
       '<section class="as-card" id="ps-dx"><div class="as-card__head"><h2>Criteria A–F</h2><a class="muted" href="#/dx/schizophrenia">Criteria in the library</a></div>' +
       '<h3>A. Characteristic symptoms</h3><ol class="as-crits">' + Z.aSymptoms.map(function (x) {
         return '<li class="as-crit">' + chk('psy.a.' + x.id, '<strong>' + esc(x.label) + '</strong>' + (x.core ? ' <span class="as-core">core</span>' : '')) + '<p class="as-ask">' + esc(x.ask) + '</p></li>';
       }).join('') + '</ol><p class="as-tally" id="ps-atally"></p>' +
       '<ol class="as-crits as-crits--plain">' + Z.criteria.map(function (c) { return '<li>' + chk(c.id === 'a1m' ? 'psy.a1m' : 'psy.crit.' + c.id, esc(c.label)) + '</li>'; }).join('') + '</ol>' +
-      chk('psy.asd', 'He has a history of autism spectrum disorder or a childhood communication disorder') +
+      chk('psy.asd', 'History of autism spectrum disorder or a childhood communication disorder') +
       '<div class="as-row"><label class="as-field"><span>Year of onset (first psychotic episode)</span><input type="text" inputmode="numeric" data-k="psy.onset" placeholder="e.g., 2012"></label>' +
       '<label class="as-field"><span>Course specifier (after 1 year)</span><select data-k="psy.course"><option value="">Choose</option>' + Z.courses.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="muted">' + esc(Z.courseNote) + '</p>' + chk('psy.catatonia', 'With catatonia (3 or more catatonic features; code also F06.1)') +
       '<div class="as-dxline" id="ps-line" aria-live="polite"></div></section>' +
       '<section class="as-card" id="ps-sev"><div class="as-card__head"><h2>Current severity</h2><a class="btn btn--small" href="#/assess/scale/crdpss">Rate with anchors</a></div><p class="muted">DSM-5-TR Clinician-Rated Dimensions of Psychosis Symptom Severity, past 7 days: 0 not present, 1 equivocal, 2 mild, 3 moderate, 4 severe.</p><div class="as-sevgrid">' +
       DOMAINS.map(function (d, i) { return '<label class="as-field"><span>' + d + '</span><select data-k="scales.crdpss.ans.' + i + '" data-num><option value="">–</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>'; }).join('') + '</div></section>' +
-      '<section class="as-card" id="ps-ind"><div class="as-card__head"><h2>Substance-induced or independent?</h2></div><p class="muted">Psychosis caused by a substance begins during or soon after use and usually settles within about a month of abstinence. Check what fits his history.</p>' +
+      '<section class="as-card" id="ps-ind"><div class="as-card__head"><h2>Substance-induced or independent?</h2></div><p class="muted">Psychosis caused by a substance begins during or soon after use and usually settles within about a month of abstinence. Check what fits the history.</p>' +
       Z.induced.map(function (x) { return chk('psy.ind.' + x.id, esc(x.label)); }).join('') + '<p class="as-verdict" id="ps-ind-v"></p>' +
       '<label class="as-field as-field--wide"><span>Timeline of substance use and psychosis</span><textarea data-k="psy.indNote" placeholder="e.g., Methamphetamine use in high school (age 15–17). First psychosis at 21, 4 years after stopping; relapses since then follow stopping olanzapine."></textarea></label></section>' +
       '<section class="as-card" id="ps-adh"><div class="as-card__head"><h2>Adherence</h2></div>' +
       '<fieldset class="as-fs"><legend>How nonadherence was established</legend><div class="as-grid2">' + Z.adherence.methods.map(function (x, i) { return chk('psy.adhm.' + i, esc(x)); }).join('') + '</div></fieldset>' +
       '<label class="as-field"><span>Estimated share of doses taken in the month before admission</span><select data-k="psy.adhPct"><option value="">Choose</option><option>0% (stopped completely)</option><option>Under 50%</option><option>50–79%</option><option>80% or more</option></select></label>' +
       Z.adherence.reasons.map(function (g, gi) { return '<fieldset class="as-fs"><legend>Reasons: ' + esc(g.g) + '</legend><div class="as-grid2">' + g.items.map(function (x, i) { return chk('psy.adhr.' + gi + '_' + i, esc(x)); }).join('') + '</div></fieldset>'; }).join('') +
-      '<label class="as-field as-field--wide"><span>In his own words: why does he stop?</span><textarea data-k="psy.adhWords" placeholder="“I’m not sick. The pills make me fat and sleepy.”"></textarea></label></section>' +
+      '<label class="as-field as-field--wide"><span>In the patient’s own words: why stop?</span><textarea data-k="psy.adhWords" placeholder="“I’m not sick. The pills make me fat and sleepy.”"></textarea></label></section>' +
       '<section class="as-card" id="ps-risk"><div class="as-card__head"><h2>Violence and suicide risk</h2></div>' +
       group('Historical factors', 'vh', Z.violence.historical) + group('Current clinical factors', 'vc', Z.violence.clinical) + group('Future and risk-management factors', 'vf', Z.violence.future) + group('Protective factors', 'vp', Z.violence.protective) +
       '<div class="as-row"><label class="as-field"><span>Violence risk</span><select data-k="psy.vRisk"><option value="">Choose</option><option>Low</option><option>Moderate</option><option>High</option></select></label>' +

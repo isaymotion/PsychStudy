@@ -14,7 +14,7 @@ SP.add("ch19", "mnemonics", [
       ["F", "Fetishistic (F65.0)", "Target group, aimed elsewhere: nonliving objects or a specific nongenital body part"],
       ["T", "Transvestic (F65.1)", "Target group, aimed elsewhere: cross-dressing"]
     ],
-    caveat: "DSM check: VEF and MS are **anomalous activity** preferences (courtship and algolagnic); PFT are **anomalous target** preferences. The eight are listed because they are relatively common and some are crimes; dozens of other paraphilias exist (p. 779)."
+    caveat: "VEF and MS are **anomalous activity** preferences (courtship and algolagnic); PFT are **anomalous target** preferences. The eight are listed because they are relatively common and some are crimes; dozens of other paraphilias exist (p. 779)."
   },
   {
     id: "m19-02", short: "Shared rules: 6-FUB-B-5", name: "Six months, FUB, two-pronged B, Five years out", original: true, dx: "pedophilic-disorder", sec: "s19-shared-rules",
@@ -25,7 +25,7 @@ SP.add("ch19", "mnemonics", [
       ["B", "Criterion B = consequences", "A alone = the paraphilia; A + B = the disorder"],
       ["5", "Five years (remission)", "No distress or impairment and no acting on urges with a nonconsenting person, for 5 years in an uncontrolled environment"]
     ],
-    caveat: "DSM check: 'in full remission' says nothing about whether the paraphilia itself is still present. Pedophilic disorder has **no remission or controlled-environment specifier** (pp. 780–781, 783, 786, 793)."
+    caveat: "'in full remission' says nothing about whether the paraphilia itself is still present. Pedophilic disorder has **no remission or controlled-environment specifier** (pp. 780–781, 783, 786, 793)."
   },
   {
     id: "m19-03", short: "B arms: 'Victims Exist For Sadists'", name: "Victims Exist For Sadists; My Fetish Troubles me", original: true, dx: "sexual-sadism-disorder", sec: "s19-shared-rules",
@@ -40,7 +40,7 @@ SP.add("ch19", "mnemonics", [
       ["T", "Transvestic", "Distress or impairment only"],
       ["P", "Pedophilic (its own wording)", "Has acted on the urges, or marked distress or interpersonal difficulty"]
     ],
-    caveat: "DSM check: pedophilic Criterion B does not say 'with a nonconsenting person' and uses 'interpersonal difficulty' rather than the usual functioning wording (pp. 780, 783, 785, 788, 790, 792, 796, 798)."
+    caveat: "Pedophilic Criterion B does not say 'with a nonconsenting person' and uses 'interpersonal difficulty' rather than the usual functioning wording (pp. 780, 783, 785, 788, 790, 792, 796, 798)."
   },
   {
     id: "m19-04", short: "Pedophilic: 16-5, E/N, M/F/B, I", name: "Sixteen and Five; Exclusive or Not; Males, Females or Both; Incest", original: true, dx: "pedophilic-disorder", sec: "s19-pedophilic-criteria",
@@ -53,7 +53,7 @@ SP.add("ch19", "mnemonics", [
       ["I", "Limited to incest", "Focus confined to the family"],
       ["0", "No remission", "No 'in full remission' and no 'in a controlled environment'"]
     ],
-    caveat: "DSM check: 'prepubescent' is generally age 13 or younger and is approximate because puberty timing varies. Compare voyeuristic disorder (18) and exhibitionistic/frotteuristic (no minimum age) (pp. 780, 784, 787, 792–793)."
+    caveat: "'prepubescent' is generally age 13 or younger and is approximate because puberty timing varies. Compare voyeuristic disorder (18) and exhibitionistic/frotteuristic (no minimum age) (pp. 780, 784, 787, 792–793)."
   },
   {
     id: "m19-05", short: "Offender clues: S-C-M-B-U", name: "Self-report, Child images, Many victims, Boys, Unrelated", original: true, dx: "pedophilic-disorder", sec: "s19-pedophilic-features",
@@ -65,7 +65,7 @@ SP.add("ch19", "mnemonics", [
       ["B", "Boy victims", "Victims who are boys"],
       ["U", "Unrelated victims", "Victims outside the family"]
     ],
-    caveat: "DSM check: child sexual images inform Criterion A but **without in-person acting do not meet Criterion B**. Emotional congruence with children is also linked to pedophilic interest and reoffending (pp. 793–794)."
+    caveat: "Child sexual images inform Criterion A but **without in-person acting do not meet Criterion B**. Emotional congruence with children is also linked to pedophilic interest and reoffending (pp. 793–794)."
   },
   {
     id: "m19-06", short: "Disinhibition rule-outs: MINIPS", name: "MINIPS: when disinhibition, not desire, explains it", original: true, dx: "frotteuristic-disorder", sec: "s19-courtship-compare",
@@ -78,7 +78,7 @@ SP.add("ch19", "mnemonics", [
       ["P", "Personality change due to another medical condition", "Disinhibited personality change"],
       ["S", "Schizophrenia", "Disinhibition or impaired judgment"]
     ],
-    caveat: "DSM check: diagnose the paraphilic disorder only if the behavior **also happens outside** these conditions. Conduct disorder and ASPD are a separate heading: broad norm-breaking, specific sexual interest usually lacking (pp. 782, 785, 787, 796)."
+    caveat: "Diagnose the paraphilic disorder only if the behavior **also happens outside** these conditions. Conduct disorder and ASPD are a separate heading: broad norm-breaking, specific sexual interest usually lacking (pp. 782, 785, 787, 796)."
   },
   {
     id: "m19-07", short: "Other specified: 'The Nurse Zapped Clinic Keys Upstairs'", name: "Telephone, Necro, Zoo, Copro, Klisma, Uro", original: true, dx: "other-specified-paraphilic", sec: "s19-residual",
@@ -91,7 +91,7 @@ SP.add("ch19", "mnemonics", [
       ["K", "Klismaphilia", "Enemas"],
       ["U", "Urophilia", "Urine"]
     ],
-    caveat: "DSM check: record 'other specified paraphilic disorder' plus the reason, e.g., **'other specified paraphilic disorder, zoophilia'** (F65.89). Examples need at least 6 months and marked distress or impairment; 'in remission' and 'in a controlled environment' may be added. Unspecified is **F65.9** (p. 801)."
+    caveat: "Record 'other specified paraphilic disorder' plus the reason, e.g., **'other specified paraphilic disorder, zoophilia'** (F65.89). Examples need at least 6 months and marked distress or impairment; 'in remission' and 'in a controlled environment' may be added. Unspecified is **F65.9** (p. 801)."
   },
   {
     id: "m19-08", short: "Transvestic: Fabric Falls, Woman Wins", name: "Fabric Falls, Woman Wins", original: true, dx: "transvestic-disorder", sec: "s19-fetish-transvestic-gd",
@@ -101,6 +101,6 @@ SP.add("ch19", "mnemonics", [
       ["W", "With autogynephilia", "Arousal from thoughts or images of oneself as a woman: gender dysphoria more likely"],
       ["GD", "Gender dysphoria check", "Incongruence, a wish to be another gender and a childhood cross-gender history point to gender dysphoria; both can be diagnosed"]
     ],
-    caveat: "DSM check: some cases progress to gender dysphoria, usually with less arousal from cross-dressing; middle-aged and older men with transvestism more often present with gender dysphoria. 'Purging and acquisition' signals distress (pp. 798–800; see [[ch:ch14|Chapter 14]], pp. 519–520)."
+    caveat: "Some cases progress to gender dysphoria, usually with less arousal from cross-dressing; middle-aged and older men with transvestism more often present with gender dysphoria. 'Purging and acquisition' signals distress (pp. 798–800; see [[ch:ch14|Chapter 14]], pp. 519–520)."
   }
 ]);

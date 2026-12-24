@@ -14,7 +14,7 @@ SP.add("ch14", "mnemonics", [
       ["D", "Dislike (A7)", "Strong dislike of one's own sexual anatomy"],
       ["D", "Desire (A8)", "Strong wish for the sex characteristics that match the experienced gender"]
     ],
-    caveat: "DSM check: **at least 6 of 8**, one of which **must be A1**, for **6 months**, plus distress or impairment (Criterion B). Six behavioral and anatomic items **without A1** do not qualify (p. 512)."
+    caveat: "**At least 6 of 8**, one of which **must be A1**, for **6 months**, plus distress or impairment (Criterion B). Six behavioral and anatomic items **without A1** do not qualify (p. 512)."
   },
   {
     id: "m14-02", short: "Adult set: 2 of 6", name: "Incongruent body: Rid it, Want the other, Be, be Treated, Feel", original: true, dx: "gender-dysphoria-adults", sec: "s14-adults",
@@ -27,7 +27,7 @@ SP.add("ch14", "mnemonics", [
       ["T", "Treated (A5)", "Strong wish to be treated as the other or an alternative gender"],
       ["F", "Feel (A6)", "Strong conviction of having the typical feelings and reactions of the other or an alternative gender"]
     ],
-    caveat: "DSM check: **2 of 6** for **6 months** with distress or impairment. No single item is mandatory, so A4 + A5 alone can qualify without any wish to change the body (pp. 512–513)."
+    caveat: "**2 of 6** for **6 months** with distress or impairment. No single item is mandatory, so A4 + A5 alone can qualify without any wish to change the body (pp. 512–513)."
   },
   {
     id: "m14-03", short: "6-of-8 vs 2-of-6", name: "Kids 6 of 8, grown-ups 2 of 6, everyone 6 months", original: true, dx: "gender-dysphoria-children", sec: "s14-coding",
@@ -38,7 +38,7 @@ SP.add("ch14", "mnemonics", [
       ["6 mo", "Both sets", "At least 6 months; full criteria for less time = other specified, brief gender dysphoria (F64.8)"],
       ["B", "Both sets", "Clinically significant distress or impairment (school in children, occupational in adults)"]
     ],
-    caveat: "DSM check: unspecified gender dysphoria is **F64.9**. F64.A (outside the DSM) was added to ICD-10-CM on October 1, 2026; DSM-5-TR still lists F64.0/F64.2 (see the coding section)."
+    caveat: "Unspecified gender dysphoria is **F64.9**. F64.A (outside the DSM) was added to ICD-10-CM on October 1, 2026; DSM-5-TR still lists F64.0/F64.2 (see the coding section)."
   },
   {
     id: "m14-04", short: "Differential: N-T-B-A-S-O", name: "Never Treat Bodies, Autism or Schizophrenia as Obvious", original: true, dx: "gender-dysphoria-adults", sec: "s14-differential",
@@ -51,7 +51,7 @@ SP.add("ch14", "mnemonics", [
       ["S", "Schizophrenia and other psychoses", "Gender-themed delusions in up to 20%: bizarre, fluctuate with episodes; both can co-occur"],
       ["O", "Other presentations", "Genital surgery wanted for aesthetics or to remove androgen effects, with male identity kept: criteria not met"]
     ],
-    caveat: "DSM check: a wish to amputate a healthy limb (called body integrity identity disorder by some) is usually **not** about gender. Without psychosis, insisting on another gender is **not** a delusion (pp. 519–520)."
+    caveat: "A wish to amputate a healthy limb (called body integrity identity disorder by some) is usually **not** about gender. Without psychosis, insisting on another gender is **not** a delusion (pp. 519–520)."
   },
   {
     id: "m14-05", short: "Posttransition = full-time + one procedure", name: "Full-time, Plus a Procedure (Paper optional)", original: true, dx: "gender-dysphoria-adults", sec: "s14-specifiers",
@@ -61,7 +61,7 @@ SP.add("ch14", "mnemonics", [
       ["P", "Procedure", "At least one gender-affirming procedure or regimen done, or being prepared for: regular hormones or surgery"],
       ["P", "Paper optional", "A legal gender change is not required"]
     ],
-    caveat: "DSM check: surgical examples are breast augmentation or vulvovaginoplasty (assigned male) and chest surgery, phalloplasty or metoidioplasty (assigned female). Used in the context of continuing treatment that supports the new gender assignment (p. 513)."
+    caveat: "Surgical examples are breast augmentation or vulvovaginoplasty (assigned male) and chest surgery, phalloplasty or metoidioplasty (assigned female). Used in the context of continuing treatment that supports the new gender assignment (p. 513)."
   },
   {
     id: "m14-06", short: "D for both, P for grown-ups", name: "D for both, P for grown-ups", original: true, dx: "gender-dysphoria-adults", sec: "s14-specifiers",
@@ -70,6 +70,6 @@ SP.add("ch14", "mnemonics", [
       ["D", "With a disorder/difference of sex development", "Both sets; only for a specific, codable DSD documented in the record; code the DSD too (e.g., E25.0, E34.50)"],
       ["P", "Posttransition", "Adolescent and adult set only"]
     ],
-    caveat: "DSM check: the child set (F64.2) has **only** the DSD specifier; the adolescent and adult set (F64.0) has both (pp. 512–513)."
+    caveat: "The child set (F64.2) has **only** the DSD specifier; the adolescent and adult set (F64.0) has both (pp. 512–513)."
   }
 ]);

@@ -11,7 +11,7 @@ SP.add("ch22", "mnemonics", [
       ["E", "Exacerbation or onset", "It helped start or worsen a mental disorder"],
       ["W", "Whole management plan", "It is something the overall treatment plan has to take into account"]
     ],
-    caveat: "DSM check: p. 821. Any one reason is enough. These are **not mental disorders**; the chapter exists to flag issues seen in practice and give a systematic way to document them (p. 821). A Z code is usually listed **alongside** a diagnosis, not in place of one (app guidance)."
+    caveat: "P. 821. Any one reason is enough. These are **not mental disorders**; the chapter exists to flag issues seen in practice and give a systematic way to document them (p. 821). A Z code is usually listed **alongside** a diagnosis, not in place of one (app guidance)."
   },
   {
     id: "m22-02", short: "14 groups: sentence", name: "'Sad And Restless, Every Office Has Extra Stress; Lawyers Often Ask Patients Confusing Arguments'", original: true, dx: "other-psychosocial-circumstances", sec: "s22-map",
@@ -32,7 +32,7 @@ SP.add("ch22", "mnemonics", [
       ["C", "Counseling and medical advice", "Z31.5, Z70.9, Z71.3, Z71.9"],
       ["A", "Additional conditions", "Wandering, uncomplicated bereavement, phase of life, religious or spiritual, antisocial behavior, nonadherence, overweight, malingering, R41.81, R41.83"]
     ],
-    caveat: "DSM check: the list of 14 groups is on pp. 821–822; the 'Additional' group runs pp. 834–836. Codes shown are current after the APA coding updates (Z59.10 from October 2023, Z59.71/Z59.72 from October 2024; T14.91XA/XD from September 2022). Not every entry is a Z code: T, R and E codes appear too."
+    caveat: "The list of 14 groups is on pp. 821–822; the 'Additional' group runs pp. 834–836. Codes shown are current after the APA coding updates (Z59.10 from October 2023, Z59.71/Z59.72 from October 2024; T14.91XA/XD from September 2022). Not every entry is a Z code: T, R and E codes appear too."
   },
   {
     id: "m22-03", short: "Self-harm: AIM", name: "AIM: sorting suicidal behavior, NSSI and a changed mind", original: true, dx: "suicidal-behavior", sec: "s22-suicidal",
@@ -42,7 +42,7 @@ SP.add("ch22", "mnemonics", [
       ["I", "Intent to die?", "Any intent, stated or inferred from the circumstances, means suicidal behavior (T14.91XA/XD), with or without injury"],
       ["M", "Marks without intent?", "Self-inflicted damage likely to cause bleeding, bruising or pain with no suicidal intent is nonsuicidal self-injury (R45.88)"]
     ],
-    caveat: "DSM check: p. 822. Past behavior at any time in life takes **Z91.51** (suicidal) or **Z91.52** (NSSI). The XA/XD form follows the **APA coding update, September 2022** (printed T14.91A/D, with a coding note that wrongly says '6th character'). (App guidance.) An uncodable aborted attempt still needs a full risk assessment and safety plan."
+    caveat: "P. 822. Past behavior at any time in life takes **Z91.51** (suicidal) or **Z91.52** (NSSI). The XA/XD form follows the **APA coding update, September 2022** (printed T14.91A/D, with a coding note that wrongly says '6th character'). (App guidance.) An uncodable aborted attempt still needs a full risk assessment and safety plan."
   },
   {
     id: "m22-04", short: "Maltreatment code anatomy", name: "Reading a maltreatment T code: 74/76 · 0-1-2-3 · 1/2 · A/D", original: true, dx: "child-physical-abuse", sec: "s22-how-to-code",
@@ -53,7 +53,7 @@ SP.add("ch22", "mnemonics", [
       ["1/2", "Adult or child (5th character)", "1 = adult (partner or nonpartner), 2 = child"],
       ["A/D", "Encounter (7th character)", "A = Active treatment (surgery, emergency visit, new clinician); D = Done with active care, now routine recovery care (cast change, device removal, medication adjustment, follow-up)"]
     ],
-    caveat: "DSM check: pp. 822–828 (coding note p. 823). Examples: T74.12XA confirmed child physical abuse, initial; T76.31XD suspected adult psychological abuse, subsequent. The type and age digits are an app reading of the ICD-10-CM structure, checked against every code the chapter lists. Because of the **legal implications**, assess and code abuse with care (p. 822)."
+    caveat: "Pp. 822–828 (coding note p. 823). Examples: T74.12XA confirmed child physical abuse, initial; T76.31XD suspected adult psychological abuse, subsequent. The type and age digits are an app reading of the ICD-10-CM structure, checked against every code the chapter lists. Because of the **legal implications**, assess and code abuse with care (p. 822)."
   },
   {
     id: "m22-05", short: "Z69: victim before perpetrator", name: "Victim first: the Z69 encounter digits", original: true, dx: "adult-abuse-nonpartner", sec: "s22-how-to-code",
@@ -63,7 +63,7 @@ SP.add("ch22", "mnemonics", [
       ["11/12", "Spouse or partner", "Z69.11 victim, Z69.12 perpetrator (physical violence, neglect, psychological abuse)"],
       ["81/82", "Nonpartner adult (and partner sexual victims)", "Z69.81 victim, Z69.82 perpetrator; Z69.81 is also the DSM's victim code for partner sexual violence"]
     ],
-    caveat: "DSM check: pp. 823–828. In each pair the **victim's code comes first**. Trap: the victim of **partner sexual** violence takes **Z69.81**, not Z69.11, while the perpetrator still takes Z69.12 (p. 826). History codes are separate: Z62.810/.811/.812 for childhood, Z91.410/.411/.412 for partner maltreatment."
+    caveat: "Pp. 823–828. In each pair the **victim's code comes first**. Trap: the victim of **partner sexual** violence takes **Z69.81**, not Z69.11, while the perpetrator still takes Z69.12 (p. 826). History codes are separate: Z62.810/.811/.812 for childhood, Z91.410/.411/.412 for partner maltreatment."
   },
   {
     id: "m22-06", short: "Code updates: HINT", name: "HINT: the chapter's codes changed since printing", original: true, dx: "housing-problem", sec: "s22-coding",
@@ -74,7 +74,7 @@ SP.add("ch22", "mnemonics", [
       ["N", "Nonadherence", "Z91.19 → Z91.199 (APA coding update, September 2022; effective October 1, 2022)"],
       ["T", "T14.91", "Current suicidal behavior T14.91A/D → T14.91XA/XD (APA correction, September 2022)"]
     ],
-    caveat: "DSM check: the printed codes are on pp. 822, 831, 832 and 835; the changes come from the APA's coding updates, not the printed text. As of October 2026 no later change to this chapter was found; confirm against the current APA update and ICD-10-CM tabular list before billing."
+    caveat: "The printed codes are on pp. 822, 831, 832 and 835; the changes come from the APA's coding updates, not the printed text. As of October 2026 no later change to this chapter was found; confirm against the current APA update and ICD-10-CM tabular list before billing."
   },
   {
     id: "m22-07", short: "Malingering: LIES", name: "LIES: when to strongly consider malingering", original: true, dx: "malingering", sec: "s22-malingering",
@@ -85,7 +85,7 @@ SP.add("ch22", "mnemonics", [
       ["E", "Evasive cooperation", "Poor cooperation with the evaluation and with prescribed treatment"],
       ["S", "Sociopathy", "Antisocial personality disorder is present"]
     ],
-    caveat: "DSM check: p. 835. These are **indicators, not a criteria set**; none proves malingering. The core is **intentional** false or grossly exaggerated symptoms for an **external incentive**; with no external incentive and a sick-role aim, think **factitious disorder** (p. 835). (App guidance.) Use the label privately for study only; document observed facts, not the word 'lies'."
+    caveat: "P. 835. These are **indicators, not a criteria set**; none proves malingering. The core is **intentional** false or grossly exaggerated symptoms for an **external incentive**; with no external incentive and a sick-role aim, think **factitious disorder** (p. 835). (App guidance.) Use the label privately for study only; document observed facts, not the word 'lies'."
   },
   {
     id: "m22-08", short: "Not a disorder: D-BRAIN", name: "D-BRAIN: chapter conditions and the disorders they resemble", original: true, dx: "uncomplicated-bereavement", sec: "s22-exam",
@@ -98,6 +98,6 @@ SP.add("ch22", "mnemonics", [
       ["I", "Intellectual functioning, borderline (R41.83)", "Compare mild IDD by weighing intellectual and adaptive functioning (p. 836)"],
       ["N", "Nonadherence (Z91.199)", "Only if severe enough for its own attention and PFAMC is not met (p. 835)"]
     ],
-    caveat: "DSM check: each line cites its page. In every pair, **diagnose the disorder when its criteria are met**; the chapter code covers problems that fall short of a disorder or need attention on their own (pp. 28, 821; app reading). Z91.199 per the APA coding update, September 2022 (printed Z91.19)."
+    caveat: "Each line cites its page. In every pair, **diagnose the disorder when its criteria are met**; the chapter code covers problems that fall short of a disorder or need attention on their own (pp. 28, 821; app reading). Z91.199 per the APA coding update, September 2022 (printed Z91.19)."
   }
 ]);

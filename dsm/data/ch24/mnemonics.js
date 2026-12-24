@@ -13,7 +13,7 @@ SP.add("ch24", "mnemonics", [
       ["R", "Relationship", "Cultural features of the relationship between the person and the clinician, team and institution: differences in background and status, effects of racism on trust"],
       ["O", "Overall assessment", "Summary of what the first four mean for differential diagnosis and management"]
     ],
-    caveat: "DSM check: pp. 860–862. The hook shortens the official category names; the third is **psychosocial stressors and cultural features of vulnerability and resilience** and the fourth covers the **treatment team and institution**, not only the clinician. The Outline is for **every** patient, not only those from unfamiliar backgrounds (p. 860)."
+    caveat: "Pp. 860–862. The hook shortens the official category names; the third is **psychosocial stressors and cultural features of vulnerability and resilience** and the fourth covers the **treatment team and institution**, not only the clinician. The Outline is for **every** patient, not only those from unfamiliar backgrounds (p. 860)."
   },
   {
     id: "m24-02", short: "CFI: 3-7-3-3 = 16", name: "Define, Cause, Past, Present: the four core CFI domains as 3-7-3-3", original: true, dx: "cultural-formulation", sec: "s24-cfi-domains",
@@ -24,7 +24,7 @@ SP.add("ch24", "mnemonics", [
       ["P", "Past (Q11–13)", "Cultural Factors Affecting Self-Coping and Past Help Seeking: self-coping (11), past help (12), barriers (13)"],
       ["P", "Present (Q14–16)", "Cultural Factors Affecting Current Help Seeking: preferences now (14–15) and the clinician-patient relationship (16)"]
     ],
-    caveat: "DSM check: p. 863 (domains and ranges) and pp. 864–867 (subheadings). **Barriers (Q13) belong to the past domain**, and the clinician-patient relationship (Q16) closes the current domain; it is not a fifth domain. The **Informant version has 17 questions** because it opens with the informant's relationship to the person, shifting every number by one (pp. 868–871). The app describes the questions; it does not reprint them."
+    caveat: "P. 863 (domains and ranges) and pp. 864–867 (subheadings). **Barriers (Q13) belong to the past domain**, and the clinician-patient relationship (Q16) closes the current domain; it is not a fifth domain. The **Informant version has 17 questions** because it opens with the informant's relationship to the person, shifting every number by one (pp. 868–871). The app describes the questions; it does not reprint them."
   },
   {
     id: "m24-03", short: "CFI when: Different Unusual Severe Healers Clash, Mistrust, Exit", name: "Different Unusual Severe Healers Clash, Mistrust, Exit: seven times the CFI helps most", original: true, dx: "cultural-formulation", sec: "s24-cfi-when",
@@ -38,7 +38,7 @@ SP.add("ch24", "mnemonics", [
       ["M", "Mistrust", "Possible mistrust of mainstream services among people with collective histories of trauma and oppression"],
       ["E", "Exit (engagement)", "Limited engagement in and adherence to treatment"]
     ],
-    caveat: "DSM check: p. 863. These are situations where the CFI is **especially** useful, not limits on its use: it can be used with anyone, at any age, in any setting, and people who seem to share a background may still differ (p. 863)."
+    caveat: "P. 863. These are situations where the CFI is **especially** useful, not limits on its use: it can be used with anyone, at any age, in any setting, and people who seem to share a background may still differ (p. 863)."
   },
   {
     id: "m24-04", short: "Three types: Say it, Cause it, Cluster it", name: "Say it, Cause it, Cluster it: the three types of cultural concepts of distress", original: true, dx: "cultural-formulation", sec: "s24-concepts-types",
@@ -48,7 +48,7 @@ SP.add("ch24", "mnemonics", [
       ["Cause", "Explanation (perceived cause)", "A label or attribution giving symptoms a culturally recognized meaning or cause; dhat, maladi dyab and susto are explanations"],
       ["Cluster", "Syndrome", "A locally recognized cluster of symptoms and attributions; ataque de nervios, hikikomori, khyâl cap, shenjing shuairuo and taijin kyofusho are described as syndromes"]
     ],
-    caveat: "DSM check: pp. 871–872. The boxes are not exclusive: **the same term often serves as more than one type** (the 'depression' example, p. 872), and nervios and kufungisisa are each described as both idiom and explanation (pp. 876–877). None of the types is a diagnosis (p. 873). The old term 'culture-bound syndrome' is retired (p. 871)."
+    caveat: "Pp. 871–872. The boxes are not exclusive: **the same term often serves as more than one type** (the 'depression' example, p. 872), and nervios and kufungisisa are each described as both idiom and explanation (pp. 876–877). None of the types is a diagnosis (p. 873). The old term 'culture-bound syndrome' is retired (p. 871)."
   },
   {
     id: "m24-05", short: "Key features: MARC", name: "MARC: four key features of cultural concepts of distress", original: true, dx: "cultural-formulation", sec: "s24-concepts-features",
@@ -59,7 +59,7 @@ SP.add("ch24", "mnemonics", [
       ["R", "Reused term", "One term often denotes more than one type, as 'depression' can be a syndrome, an idiom or an explanation"],
       ["C", "Change over time", "Concepts shift with local and global influences, as culture and the DSM do"]
     ],
-    caveat: "DSM check: p. 872. These four features are separate from the **seven reasons** the manual gives for why concepts matter (better detection, avoiding misdiagnosis, useful clinical information, rapport and engagement, therapeutic efficacy, guiding research, cultural epidemiology; pp. 872–873)."
+    caveat: "P. 872. These four features are separate from the **seven reasons** the manual gives for why concepts matter (better detection, avoiding misdiagnosis, useful clinical information, rapport and engagement, therapeutic efficacy, guiding research, cultural epidemiology; pp. 872–873)."
   },
   {
     id: "m24-06", short: "Ten examples: 3 Latinx, 2 Japan, 5 singles", name: "3-2-5: the ten example cultural concepts by cultural context", original: true, dx: "cultural-formulation", sec: "s24-concepts-practice",
@@ -73,6 +73,6 @@ SP.add("ch24", "mnemonics", [
       ["1", "Haiti", "Maladi dyab (sent sickness)"],
       ["1", "China", "Shenjing shuairuo (weakness of the nervous system)"]
     ],
-    caveat: "DSM check: pp. 873–879. The hook ties each concept to one place, but the manual lists **related conditions in many other settings** (e.g., hikikomori-type withdrawal in 14 countries, p. 875; offensive-type concerns in the United States and elsewhere, p. 879), and the ten were chosen as **illustrations**; the principles apply to countless other concepts (p. 873). None is a diagnosis: record the disorder that is met and name the concept in the formulation (p. 873)."
+    caveat: "Pp. 873–879. The hook ties each concept to one place, but the manual lists **related conditions in many other settings** (e.g., hikikomori-type withdrawal in 14 countries, p. 875; offensive-type concerns in the United States and elsewhere, p. 879), and the ten were chosen as **illustrations**; the principles apply to countless other concepts (p. 873). None is a diagnosis: record the disorder that is met and name the concept in the formulation (p. 873)."
   }
 ]);

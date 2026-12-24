@@ -97,6 +97,7 @@
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = src;
+      s.async = false;   // download together, run in the listed order: time charts and look-alikes stay in chapter order
       s.onload = resolve;
       s.onerror = function () { reject(new Error('Could not load ' + src)); };
       document.head.appendChild(s);
@@ -871,7 +872,7 @@
   /* ---------- library hub ---------- */
   function renderLibrary() {
     var counts = { dx: (SP.disorders || []).length, helpers: (SP.helpers || []).length, compare: (SP.disorders || []).length, time: (SP.disorders || []).filter(function (d) { return d.duration; }).length, codes: (SP.disorders || []).length, glossary: (SP.glossary || []).length, updates: collectUpdates().length, mnemonics: (SP.mnemonicList ? SP.mnemonicList().length : 0), complaints: (SP.complaints || []).length, assess: 3 + ((SP.tools && SP.tools.scales) || []).length };
-    var unit = { mnemonics: ['mnemonic'], complaints: ['presenting complaint'], dx: ['diagnosis', 'diagnoses'], helpers: ['helper'], compare: ['diagnosis', 'diagnoses'], time: ['time rule'], codes: ['diagnosis', 'diagnoses'], glossary: ['term'], updates: ['note'], assess: ['tool'] };
+    var unit = { mnemonics: ['mnemonic'], complaints: ['presenting complaint'], dx: ['diagnosis', 'diagnoses'], helpers: ['helper'], compare: ['diagnosis', 'diagnoses'], time: ['diagnosis', 'diagnoses'], codes: ['diagnosis', 'diagnoses'], glossary: ['term'], updates: ['note'], assess: ['tool'] };
     var html = '<div class="wrap page"><header class="page__head"><h1>Reference library</h1><p>Cross-linked tools built from the chapters as they are added. Every entry cites its chapter and DSM-5-TR pages; anything from outside the manual is boxed and labeled.</p></header>' +
       '<div class="tools tools--lib">' + LIBRARY.map(function (l) {
         var u = unit[l.key] || ['entry', 'entries'];

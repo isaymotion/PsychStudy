@@ -14,7 +14,7 @@ SP.add("ch15", "mnemonics", [
       ["D", "Defies (A5)", "Actively defies or refuses requests from authority figures or rules"],
       ["S", "Spiteful (A8)", "Spiteful or vindictive at least twice in 6 months. Vindictiveness group"]
     ],
-    caveat: "DSM check: need **≥4 of 8** for **≥6 months**, shown with **at least one person who is not a sibling**. Not exclusively during psychotic, substance use, depressive or bipolar disorder, and **not if DMDD criteria are met**. Code **F91.3**."
+    caveat: "Need **≥4 of 8** for **≥6 months**, shown with **at least one person who is not a sibling**. Not exclusively during psychotic, substance use, depressive or bipolar disorder, and **not if DMDD criteria are met**. Code **F91.3**."
   },
   {
     id: "m15-02", short: "ODD frequency and severity", name: "Under 5 daily, 5 and up weekly; settings 1-2-3", original: true, dx: "oppositional-defiant", sec: "s15-odd-criteria",
@@ -26,7 +26,7 @@ SP.add("ch15", "mnemonics", [
       ["2", "Moderate", "Some symptoms in at least two settings"],
       ["3", "Severe", "Some symptoms in three or more settings"]
     ],
-    caveat: "DSM check: the frequency guide is a **minimum**; behavior must also exceed what is normative for age, gender and culture. **A8 (spite) has its own rule: twice in 6 months.** Daily tantrums occur in only about 10% of preschoolers."
+    caveat: "The frequency guide is a **minimum**; behavior must also exceed what is normative for age, gender and culture. **A8 (spite) has its own rule: twice in 6 months.** Daily tantrums occur in only about 10% of preschoolers."
   },
   {
     id: "m15-03", short: "IED 2×3 or 3 in 12", name: "Two a week for three months, or three in twelve", original: true, dx: "ied", sec: "s15-ied-criteria",
@@ -38,7 +38,7 @@ SP.add("ch15", "mnemonics", [
       ["12", "In 12 months (A2)", "All three within one year"],
       ["6", "Age 6 or older (E)", "Chronological age, or equivalent developmental level"]
     ],
-    caveat: "DSM check: either route is enough. Also needs **out of proportion** (B), **not premeditated and not for a tangible goal** (C), distress, impairment or financial/legal consequences (D). Ages 6–18: not if part of an **adjustment disorder**. Code **F63.81**."
+    caveat: "Either route is enough. Also needs **out of proportion** (B), **not premeditated and not for a tangible goal** (C), distress, impairment or financial/legal consequences (D). Ages 6–18: not if part of an **adjustment disorder**. Code **F63.81**."
   },
   {
     id: "m15-04", short: "DMDD versus IED", name: "Mood between, before 10, not first after 18", original: true, dx: "ied", sec: "s15-ied-ddx",
@@ -49,7 +49,7 @@ SP.add("ch15", "mnemonics", [
       ["18", "Not first diagnosed after 18", "DMDD is never diagnosed for the first time after age 18"],
       ["X", "Mutually exclusive", "Otherwise, IED and DMDD are not given together"]
     ],
-    caveat: "DSM check: IED **can be added** to ADHD, conduct disorder, ODD or autism spectrum disorder when outbursts go beyond what those disorders usually show and need their own attention. ODD is **not** given when DMDD criteria are met."
+    caveat: "IED **can be added** to ADHD, conduct disorder, ODD or autism spectrum disorder when outbursts go beyond what those disorders usually show and need their own attention. ODD is **not** given when DMDD criteria are met."
   },
   {
     id: "m15-05", short: "Conduct disorder 7-2-3-3", name: "A Person Destroys Rules: 7 + 2 + 3 + 3 = 15", original: true, dx: "conduct-disorder", sec: "s15-cd-criteria",
@@ -60,7 +60,7 @@ SP.add("ch15", "mnemonics", [
       ["D", "Deceitfulness or theft (3)", "Breaking in, conning, stealing without confronting a victim (A10–A12)"],
       ["R", "Rule violations (3)", "Out at night before 13, running away overnight, truancy before 13 (A13–A15)"]
     ],
-    caveat: "DSM check: **≥3 of 15 in the past 12 months, ≥1 in the past 6 months**, with impairment. Running away as a **direct consequence of abuse** does not typically count. Age 18+: diagnose only if **antisocial personality disorder** criteria are not met."
+    caveat: "**≥3 of 15 in the past 12 months, ≥1 in the past 6 months**, with impairment. Running away as a **direct consequence of abuse** does not typically count. Age 18+: diagnose only if **antisocial personality disorder** criteria are not met."
   },
   {
     id: "m15-06", short: "Conduct disorder numbers", name: "10 sets the type, 13 sets the rules, 18 sets the limit", original: true, dx: "conduct-disorder", sec: "s15-cd-specifiers",
@@ -71,7 +71,7 @@ SP.add("ch15", "mnemonics", [
       ["16", "Late onset is rare", "First onset after 16 is rare"],
       ["18", "ASPD check", "At 18 or older, conduct disorder is diagnosed only if antisocial personality disorder criteria are not met"]
     ],
-    caveat: "DSM check: childhood onset needs only **one symptom** before 10, not full criteria. **F91.9** is shared with **unspecified disruptive, impulse-control, and conduct disorder**. Severity mild/moderate/severe depends on number of problems **and harm to others**."
+    caveat: "Childhood onset needs only **one symptom** before 10, not full criteria. **F91.9** is shared with **unspecified disruptive, impulse-control, and conduct disorder**. Severity mild/moderate/severe depends on number of problems **and harm to others**."
   },
   {
     id: "m15-07", short: "Limited prosocial emotions: no RECS", name: "No Remorse, Empathy, Concern or Sincere affect", original: true, dx: "conduct-disorder", sec: "s15-cd-specifiers",
@@ -82,7 +82,7 @@ SP.add("ch15", "mnemonics", [
       ["C", "Concern about performance lacking", "Does not care about poor school or work performance; blames others"],
       ["S", "Shallow or deficient affect", "Emotion is superficial, insincere, switched on and off, or used for gain"]
     ],
-    caveat: "DSM check: **≥2 of 4**, **persistently ≥12 months**, across **multiple relationships and settings**. Needs **multiple informants** who have known the person for a long time, since self-report may hide the traits. More common with childhood onset and severe ratings."
+    caveat: "**≥2 of 4**, **persistently ≥12 months**, across **multiple relationships and settings**. Needs **multiple informants** who have known the person for a long time, since self-report may hide the traits. More common with childhood onset and severe ratings."
   },
   {
     id: "m15-08", short: "Pyromania and kleptomania: rule out C-M-A", name: "Conduct disorder, Mania, ASPD first; then check the motive", original: true, dx: "pyromania", sec: "s15-motive",
@@ -94,6 +94,6 @@ SP.add("ch15", "mnemonics", [
       ["A", "Anger or vengeance", "Excluded for both disorders"],
       ["P", "Psychosis", "Acts in response to a delusion or hallucination are excluded for both"]
     ],
-    caveat: "DSM check: pyromania also excludes **money, sociopolitical ideology, concealing a crime, improving living circumstances** and **impaired judgment** (major NCD, intellectual developmental disorder, intoxication). Kleptomania items are **not needed for use or value**; ordinary theft and **malingering** are key look-alikes."
+    caveat: "Pyromania also excludes **money, sociopolitical ideology, concealing a crime, improving living circumstances** and **impaired judgment** (major NCD, intellectual developmental disorder, intoxication). Kleptomania items are **not needed for use or value**; ordinary theft and **malingering** are key look-alikes."
   }
 ]);

@@ -29,8 +29,8 @@ window.BOOKS = [
   {
     id: 'dsm', href: 'dsm/', status: 'ready', dot: '#A33A55',
     name: 'DSM-5-TR', short: 'DSM-5-TR', source: 'Diagnostic and Statistical Manual, text revision',
-    stat: '26 chapters · 6,200 cards, questions and drills',
-    counts: [['26', 'chapters'], ['3,429', 'high-yield points'], ['3,216', 'flashcards and mnemonics'], ['996', 'board questions'], ['600', 'board vignettes'], ['1,080', 'drills and traps'], ['304', 'disorders'], ['41', 'diagnostic helpers']],
+    stat: '26 chapters · 5,700 cards, questions and drills',
+    counts: [['26', 'chapters'], ['3,429', 'high-yield points'], ['3,038', 'flashcards and mnemonics'], ['996', 'board questions'], ['600', 'board vignettes'], ['1,080', 'drills and traps'], ['304', 'disorders'], ['41', 'diagnostic helpers']],
     tools: [
       ['High yield', '#/c/ch01/high-yield'], ['Cases & updates', '#/c/ch01/guide'], ['Today', '#/today'], ['Daily review', '#/review'], ['Board exam', '#/exam'],
       ['Mistakes', '#/mistakes'], ['Progress', '#/progress'], ['Mnemonics', '#/mnemonics'], ['Start from the complaint', '#/complaints'],
