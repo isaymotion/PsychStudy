@@ -31,7 +31,7 @@ SP.tools.schizo = {
   adherence: {
     methods: ["Patient report", "Family or caregiver report", "Pill count or blister packs", "Pharmacy refill records", "Missed appointments or depot doses", "Plasma antipsychotic level", "Relapse soon after stopping (by history)"],
     reasons: [
-      { g: "Illness", items: ["Poor insight (does not believe he is ill)", "Persecutory beliefs about medicine or doctors", "Cognitive impairment or disorganization (forgets doses)", "Feels well and stops (“I’m cured”)", "Depression or hopelessness"] },
+      { g: "Illness", items: ["Poor insight (does not believe there is an illness)", "Persecutory beliefs about medicine or doctors", "Cognitive impairment or disorganization (forgets doses)", "Feels well and stops (“I’m cured”)", "Depression or hopelessness"] },
       { g: "Medication", items: ["Weight gain or metabolic effects", "Sedation", "Sexual dysfunction", "Extrapyramidal effects or akathisia", "Complex regimen or many daily doses"] },
       { g: "Substances", items: ["Alcohol use", "Other drug use", "Smoking changes drug levels (CYP1A2)"] },
       { g: "Social and system", items: ["Cost or access to medicines", "Lives alone or little supervision", "Stigma", "Poor follow-up or weak therapeutic alliance", "Family attitudes against medication"] }

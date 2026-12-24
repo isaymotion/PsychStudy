@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.3',
+    date: '2026-12-24',
+    title: 'DSM-5-TR case builder no longer assumes findings',
+    items: [
+      { type: 'correction', text: 'DSM-5-TR, Case presentation builder: the suggestions, likely questions and slide-by-slide script could state things you had not entered, such as schizophrenia, a response to olanzapine or a normal workup. They now use only what you entered, and mark the rest “if present”, “if true” or “confirm”. If you already inserted suggestions into a case, please read them again.', href: 'dsm/#/assess/case' },
+      { type: 'correction', text: 'DSM-5-TR case tools no longer call every patient “he”.' },
+      { type: 'correction', text: 'DSM-5-TR counts on the Home and Books pages: 3,038 flashcards and mnemonics, and about 5,700 cards, questions and drills in all.' },
+      { type: 'correction', text: 'DSM-5-TR, Time criteria and Compare disorders: the charts and look-alikes now always appear in chapter order.' }
+    ]
+  },
+  {
     version: '1.10.2',
     date: '2026-12-23',
     title: 'Drug pages show what is really in Kaplan’s 12th edition',

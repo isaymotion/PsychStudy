@@ -97,6 +97,7 @@
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = src;
+      s.async = false;   // download together, run in the listed order: time charts and look-alikes stay in chapter order
       s.onload = resolve;
       s.onerror = function () { reject(new Error('Could not load ' + src)); };
       document.head.appendChild(s);
