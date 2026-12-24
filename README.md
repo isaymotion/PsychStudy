@@ -46,6 +46,7 @@ One page per drug (255: 110 in both books, 64 Kaplan only, 73 Stahl only, 8 in n
 
 - `index.html`, `css/`, `js/app.js`: the PsychStudy home (books, exam prep, Books page with offline downloads, What's new, About, search).
 - `kaplan/`, `stahl/`, `dsm/` (and later `shea/`, `mi/`): each book is its own page and loads only when opened. Its code is the original app's, with the study guides taken out.
+- **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - `js/ps-bridge.js`: loaded first on every book page. Shares one theme and text size across PsychStudy and adds the PsychStudy home button.
 - `js/ps-schemes.js`: the four PsychStudy colour schemes (Lavender dusk, the default; Lagoon; Sage and clay; Harbor), each light and dark, shown first in Aa above the shared isaymotion colour themes. `js/skins.js` is the shared file and is not edited.
 - `sw.js`: one service worker for the whole app. It keeps the home page offline, and keeps a book offline only after **Download for offline** on the Books page (cache `psychstudy-book-<book>`, kept across updates and refreshed whenever its files load online). `<book>/offline-files.json` lists what a book needs.
